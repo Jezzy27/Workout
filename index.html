@@ -49,12 +49,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-day.checked.today::after{background:rgba(255,255,255,0.7)}
 .cal-day.draft{border:1.5px solid var(--coral);color:var(--text)}
 .stats-row{display:flex;gap:10px;padding:16px 24px 4px}
-.stat-card{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:14px 8px;border:.5px solid var(--border);text-align:center;position:relative}
-.stat-card.linked::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid var(--coral-m)}
+.stat-card{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:14px 8px;border:.5px solid var(--border);border-bottom:2.5px solid var(--coral);text-align:center;position:relative}
+.stat-card.linked::after{content:'';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid var(--coral-m)}
 .stat-num{font-size:28px;font-weight:600;color:var(--coral);line-height:1}
 .stat-label{font-size:12px;color:var(--muted);margin-top:5px}
 .stat-card.done .stat-num{color:var(--green)}
-.stat-card.done{border-color:rgba(45,125,79,0.25);background:#f2faf5}
+.stat-card.done{border-color:rgba(45,125,79,0.25);border-bottom-color:var(--green);background:#f2faf5}
 .cal-card{background:var(--card);margin:12px 24px 12px;border-radius:16px;border:.5px solid var(--border);padding:10px 12px 12px}
 .cal-card .cal-nav{padding:0 0 8px}
 .cal-card .cal-grid{padding:0}
