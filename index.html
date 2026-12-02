@@ -8,23 +8,6 @@
 <meta name="apple-mobile-web-app-title" content="訓練紀錄">
 <link rel="apple-touch-icon" href="1.jpg">
 <title>PROFIT</title>
-<script>
-// iOS 主畫面 App（black-translucent）會把可用高度少算一個狀態列高度，底部露出一截。
-// 只在從主畫面打開、且算出來比螢幕矮時，用螢幕實際高度撐滿；iOS 修好後自動不作用。
-(function(){
-  if(!navigator.standalone)return;
-  function fit(){
-    const portrait=window.innerHeight>=window.innerWidth;
-    const full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
-    const r=document.documentElement;
-    if(full>window.innerHeight)r.style.setProperty('--app-h',full+'px');
-    else r.style.removeProperty('--app-h');
-  }
-  fit();
-  window.addEventListener('resize',fit);
-  window.addEventListener('orientationchange',()=>setTimeout(fit,300));
-})();
-</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -34,8 +17,9 @@
   --muted:#9E8E85;--card:#FFF;--border:rgba(92,64,51,0.1);--text:#2C1F1A;--green:#2D7D4F
 }
 html,body{height:100%;background:#F0EDE8}
+@media (max-width:430px){html,body{background:var(--cream)}}
 body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;display:flex;justify-content:center;align-items:flex-start}
-#app{position:fixed;top:0;height:var(--app-h,100%);left:0;right:0;margin:0 auto;width:100%;max-width:430px;background:var(--cream);display:flex;flex-direction:column;overflow:hidden}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:430px;background:var(--cream);display:flex;flex-direction:column;overflow:hidden}
 .screen{display:none;flex-direction:column;flex:1;height:100%;overflow:hidden;position:relative}.screen.active{display:flex}
 .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 .tabs-wrap{background:transparent;padding-bottom:env(safe-area-inset-bottom);position:absolute;bottom:0;left:0;right:0}.tabs-spacer{height:calc(97px + env(safe-area-inset-bottom));flex-shrink:0;pointer-events:none}.tabs{display:flex;padding:10px 12px;gap:4px;border-radius:24px;background:var(--cream);box-shadow:0 2px 20px rgba(0,0,0,0.10);border:.5px solid var(--border);margin:10px 16px}
