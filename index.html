@@ -40,8 +40,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-day.checked{background:var(--coral);color:#fff}
 .cal-day.checked.today::after{background:rgba(255,255,255,0.7)}
 .cal-day.draft{border:1.5px solid var(--coral);color:var(--text)}
-.stats-row{display:flex;gap:12px;padding:16px 24px 4px}
-.stat-card{flex:1;background:var(--card);border-radius:16px;padding:14px 16px;border:.5px solid var(--border);text-align:center}
+.stats-row{display:flex;gap:10px;padding:16px 24px 4px}
+.stat-card{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:14px 8px;border:.5px solid var(--border);text-align:center;position:relative}
+.stat-card.linked::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid var(--coral-m)}
 .stat-num{font-size:28px;font-weight:600;color:var(--coral);line-height:1}
 .stat-label{font-size:12px;color:var(--muted);margin-top:5px}
 .stat-card.done .stat-num{color:var(--green)}
@@ -224,7 +225,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
     <div class="stats-row">
       <div class="stat-card" id="stat-card-year">
         <div class="stat-num" id="stat-year">0</div>
-        <div class="stat-label">本月次數</div>
+        <div class="stat-label" id="stat-year-label">今年次數</div>
+      </div>
+      <div class="stat-card linked" id="stat-card-month">
+        <div class="stat-num" id="stat-month">0</div>
+        <div class="stat-label" id="stat-month-label">本月次數</div>
       </div>
       <div class="stat-card" id="stat-card-week" onclick="setWeekGoal()" style="cursor:pointer">
         <div class="stat-num" id="stat-week">0/3</div>
@@ -915,15 +920,21 @@ function setWeekGoal(){
   showModal('每週目標',`<div style="padding:4px 0 8px"><p style="font-size:14px;color:var(--muted);margin-bottom:16px;text-align:center">設定每週訓練目標次數</p><div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.max(1,parseInt(i.value||1)-1)">－</button><input id="gi" type="number" class="nval" style="width:64px;text-align:center;font-size:22px;font-weight:600" value="${cur}" min="1" max="14"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.min(14,parseInt(i.value||1)+1)">＋</button></div><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="var v=parseInt(document.getElementById('gi').value);if(v>0&&v<=14){saveWeekGoal(v);closeModal();renderStats();showToast('已更新週目標');}">儲存</button></div></div>`);
 }
 function renderStats(){
-  const logs=loadLogs(),now=new Date(),year=now.getFullYear(),month=now.getMonth();
-  const monthCount=logs.filter(l=>{const p=l.date.split('/');return parseInt(p[0])===year&&parseInt(p[1])-1===month;}).length;
+  const logs=loadLogs(),now=new Date();
+  // 今年／本月跟著日曆目前顯示的年月
+  const yearCount=logs.filter(l=>parseInt(l.date.split('/')[0])===calYear).length;
+  const monthCount=logs.filter(l=>{const p=l.date.split('/');return parseInt(p[0])===calYear&&parseInt(p[1])-1===calMonth;}).length;
+  const isThisYear=calYear===now.getFullYear(),isThisMonth=isThisYear&&calMonth===now.getMonth();
   const dow=now.getDay();
   const mon=new Date(now);mon.setDate(now.getDate()-(dow===0?6:dow-1));mon.setHours(0,0,0,0);
   const sun=new Date(mon);sun.setDate(mon.getDate()+6);sun.setHours(23,59,59,999);
   const weekLogs=logs.filter(l=>{const p=l.date.split('/');const d=new Date(p[0],p[1]-1,p[2]);return d>=mon&&d<=sun;});
   const weekCount=weekLogs.length;
   const goal=loadWeekGoal(),done=weekCount>=goal;
-  document.getElementById('stat-year').textContent=monthCount;
+  document.getElementById('stat-year').textContent=yearCount;
+  document.getElementById('stat-year-label').textContent=isThisYear?'今年次數':`${calYear} 年次數`;
+  document.getElementById('stat-month').textContent=monthCount;
+  document.getElementById('stat-month-label').textContent=isThisMonth?'本月次數':`${calMonth+1} 月次數`;
   document.getElementById('stat-week').textContent=`${Math.min(weekCount,goal)}/${goal}`;
   document.getElementById('stat-card-week').classList.toggle('done',done);
   // 本週各肌群組數
@@ -990,6 +1001,22 @@ function openDay(ds){
         </div>`;
       }).join('')}
     </div>${noteHtml}`;
+  }else{
+    const draft=loadDraft(ds);
+    if(draft){
+      const exs=Object.entries(draft.session||{}).filter(([,sets])=>sets&&sets.length);
+      const note=(draft.note||'').trim();
+      if(exs.length||note){
+        summary=`<div style="font-size:12px;color:var(--coral);margin-bottom:8px">草稿（尚未儲存）</div>
+        ${exs.length?`<div style="margin-bottom:14px;border:.5px dashed rgba(224,90,58,0.4);border-radius:12px;overflow:hidden">
+          ${exs.map(([name,sets])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:.5px solid var(--border)">
+            <span style="font-size:14px;color:var(--text)">${name}</span>
+            <span style="font-size:13px;color:var(--muted)">${sets.length}組</span>
+          </div>`).join('')}
+        </div>`:''}
+        ${note?`<div style="margin-bottom:14px;background:var(--cream);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap">${note}</div>`:''}`;
+      }
+    }
   }
   showModal(`${label} 的訓練`,`
     ${summary}
