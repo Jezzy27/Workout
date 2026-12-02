@@ -160,6 +160,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .modal-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:16px}
 .modal h3{font-size:17px;font-weight:500;color:var(--text);margin-bottom:0;flex-shrink:0}
 .share-screen{background:#0d0a08}
+/* 手機橫放時蓋上提示（iOS 網頁 App 無法鎖定直式）；只針對手機高度，電腦不受影響 */
+#rotate-hint{display:none;position:fixed;inset:0;z-index:10000;background:var(--cream);flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);font-size:15px}
+#rotate-hint svg{color:var(--coral)}
+@media (orientation:landscape) and (max-height:500px){#rotate-hint{display:flex}}
 .share-top{display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 16px 10px;flex-shrink:0}
 .share-top button{background:none;border:none;color:#fff;font-size:15px;cursor:pointer;padding:6px 4px;display:flex;align-items:center;gap:6px}
 .share-stage-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 12px}
@@ -372,6 +376,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 </div>
 
 <!-- SETTINGS -->
+<div id="rotate-hint"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>請把手機轉回直向</div>
 <div id="s-share" class="screen share-screen">
   <div class="share-top">
     <button onclick="closeShare()">← 返回</button>
