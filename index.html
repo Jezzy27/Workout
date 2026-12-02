@@ -2003,6 +2003,17 @@ function addDbTouchDrag(){
 }
 
 initApp();
+// iOS 主畫面 App 剛打開時少算狀態列高度，要捲動一下才會重算。
+// 這裡模擬「捲動 1px 再捲回來」，讓 iOS 一打開就重算高度（只在主畫面 App 執行）。
+function nudgeViewport(){
+  if(!navigator.standalone)return;
+  const b=document.body;
+  b.style.minHeight='calc(100% + 1px)';
+  window.scrollTo(0,1);
+  requestAnimationFrame(()=>{window.scrollTo(0,0);b.style.minHeight='';});
+}
+window.addEventListener('load',()=>{nudgeViewport();setTimeout(nudgeViewport,300);});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(nudgeViewport,100);});
 </script>
 </body>
 </html>
