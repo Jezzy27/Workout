@@ -49,24 +49,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-day.checked.today::after{background:rgba(255,255,255,0.7)}
 .cal-day.draft{border:1.5px solid var(--coral);color:var(--text)}
 .stats-row{display:flex;gap:10px;padding:16px 24px 4px}
-.stat-card{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:14px 8px;border:.5px solid var(--border);border-bottom:2.5px solid var(--coral);text-align:center;position:relative}
+.stat-card{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:9px 8px 8px;border:.5px solid var(--border);border-bottom:2.5px solid var(--coral);text-align:center;position:relative}
 .stat-card.linked::after{content:'';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid var(--coral-m)}
-.stat-num{font-size:28px;font-weight:600;color:var(--coral);line-height:1}
-.stat-label{font-size:12px;color:var(--muted);margin-top:5px}
+.stat-num{font-size:26px;font-weight:600;color:var(--coral);line-height:1}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
 .stat-card.done .stat-num{color:var(--green)}
 .stat-card.done{border-color:rgba(45,125,79,0.25);border-bottom-color:var(--green);background:#f2faf5}
 .cal-card{background:var(--card);margin:12px 24px 12px;border-radius:16px;border:.5px solid var(--border);padding:10px 12px 12px}
 .cal-card .cal-nav{padding:0 0 8px}
 .cal-card .cal-grid{padding:0}
-.week-muscle-card{background:var(--card);margin:0 24px 12px;border-radius:16px;border:.5px solid var(--border);padding:10px 14px}
-.week-muscle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.week-muscle-card{background:var(--card);margin:0 24px 12px;border-radius:16px;border:.5px solid var(--border);padding:7px 14px 10px}
+.week-muscle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
 .week-muscle-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.5px}
-.week-muscle-edit{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:6px;display:flex;align-items:center;gap:4px}
+.week-muscle-edit{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:0 6px;border-radius:6px;display:flex;align-items:center;gap:4px}
 .week-muscle-edit:hover{background:var(--border)}
 .week-muscle-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.wmc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:10px;background:var(--cream)}
-.wmc-num{font-size:18px;font-weight:600;color:var(--coral);line-height:1}.wmc-num.ok{color:var(--green)}
-.wmc-label{font-size:11px;color:var(--muted);text-align:center;line-height:1.3}
+.wmc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:10px;background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);box-shadow:0 2px 8px rgba(224,90,58,0.22)}
+.wmc.ok{background:linear-gradient(145deg,#5FAE80 0%,var(--green) 100%);box-shadow:0 2px 8px rgba(45,125,79,0.22)}
+.wmc-num{font-size:16px;font-weight:600;color:#fff;line-height:1}
+.wmc-label{font-size:11px;color:rgba(255,255,255,0.9);text-align:center;line-height:1.3}
 .week-muscle-empty{font-size:12px;color:var(--muted);text-align:center;padding:12px 0;font-style:italic}
 .cal-hint{text-align:center;font-size:13px;color:var(--muted);padding:0 24px 16px}
 .workout-date-banner{margin:0 20px 10px;background:var(--coral-l);border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
@@ -154,6 +155,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .modal{background:var(--cream);border-radius:24px 24px 0 0;padding:20px;padding-bottom:max(24px,env(safe-area-inset-bottom));width:100%;max-height:80vh;overflow-y:auto;animation:modalUp .28s cubic-bezier(.25,.46,.45,.94) both}
 .modal-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:16px}
 .modal h3{font-size:17px;font-weight:500;color:var(--text);margin-bottom:0;flex-shrink:0}
+.share-screen{background:#0d0a08}
+.share-top{display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 16px 10px;flex-shrink:0}
+.share-top button{background:none;border:none;color:#fff;font-size:15px;cursor:pointer;padding:6px 4px;display:flex;align-items:center;gap:6px}
+.share-stage-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 12px}
+.share-stage{position:relative;border-radius:18px;overflow:hidden;background:#1a1410}
+.share-stage video,.share-stage img,.share-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.share-stage video.mirror{transform:scaleX(-1)}
+.share-ctrl{flex-shrink:0;display:flex;align-items:center;justify-content:space-around;padding:16px 24px max(18px,env(safe-area-inset-bottom))}
+.share-side{background:none;border:none;color:rgba(255,255,255,.85);font-size:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;width:64px}
+.share-shutter{width:70px;height:70px;border-radius:50%;border:4px solid #fff;background:transparent;padding:4px;cursor:pointer}
+.share-shutter::after{content:'';display:block;width:100%;height:100%;border-radius:50%;background:#fff;transition:transform .1s}
+.share-shutter:active::after{transform:scale(.9)}
+.share-main{flex:1;max-width:200px;padding:14px;border:none;border-radius:14px;background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);color:#fff;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(224,90,58,.35)}
 .muscle-tag{font-size:11px;background:var(--coral-l);color:var(--coral);padding:3px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
 .modal-input{width:100%;padding:13px 14px;border:.5px solid var(--border);border-radius:12px;font-size:16px;background:var(--card);color:var(--text);outline:none;margin-bottom:10px;-webkit-appearance:none}
 .modal-btns{display:flex;gap:8px;margin-top:6px}
@@ -353,6 +367,31 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 </div>
 
 <!-- SETTINGS -->
+<div id="s-share" class="screen share-screen">
+  <div class="share-top">
+    <button onclick="closeShare()">← 返回</button>
+    <button id="share-flip" onclick="flipShareCamera()" aria-label="切換鏡頭"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13.5a3 3 0 0 1 5.2-2"/><polyline points="14.5 9.5 14.5 11.5 12.5 11.5"/><path d="M15 12.5a3 3 0 0 1-5.2 2"/><polyline points="9.5 16.5 9.5 14.5 11.5 14.5"/></svg></button>
+  </div>
+  <div class="share-stage-wrap" id="share-stage-wrap">
+    <div class="share-stage" id="share-stage">
+      <video id="share-video" playsinline muted autoplay></video>
+      <img id="share-result" alt="" style="display:none">
+      <canvas id="share-overlay" width="1080" height="1920"></canvas>
+    </div>
+  </div>
+  <div class="share-ctrl" id="share-ctrl-live">
+    <button class="share-side" onclick="document.getElementById('share-file').click()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>相簿</button>
+    <button class="share-shutter" onclick="captureShare()" aria-label="拍照"></button>
+    <button class="share-side" onclick="composeShare(null)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="4" y1="20" x2="20" y2="4"/></svg>無照片</button>
+  </div>
+  <div class="share-ctrl" id="share-ctrl-result" style="display:none">
+    <button class="share-side" onclick="retakeShare()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>重拍</button>
+    <button class="share-main" onclick="exportShare()">分享／儲存</button>
+    <span style="width:64px"></span>
+  </div>
+  <input type="file" id="share-file" accept="image/*" style="display:none" onchange="pickSharePhoto(this)">
+</div>
+
 <div id="s-settings" class="screen">
   <div class="settings-header"><h1>設定</h1></div>
   <div class="backup-status" id="backup-status"></div>
@@ -1043,7 +1082,7 @@ function renderStats(){
     document.getElementById('week-muscle-row').innerHTML=pins.map(({m,target})=>{
       const s=muscleSets[m]||0;
       const ok=target>0&&s>=target;
-      return`<div class="wmc"><span class="wmc-num${ok?' ok':''}">${s}</span><span class="wmc-label">${m}</span></div>`;
+      return`<div class="wmc${ok?' ok':''}"><span class="wmc-num">${s}</span><span class="wmc-label">${m}</span></div>`;
     }).join('');
   }
 }
@@ -1120,10 +1159,13 @@ function openDay(ds){
           :'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="margin-right:6px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>記錄訓練'}
       </button>
       ${existing?`<div style="display:flex;gap:8px">
-        <button style="flex:1;padding:12px 8px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="closeModal();moveDay('${ds}')">
+        <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="closeModal();openShare('${ds}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>分享
+        </button>
+        <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="closeModal();moveDay('${ds}')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>搬移日期
         </button>
-        <button style="flex:1;padding:12px 8px;border:.5px solid rgba(224,90,58,0.3);background:var(--card);border-radius:12px;font-size:13px;color:var(--coral);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="confirmDeleteDay('${ds}')">
+        <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid rgba(224,90,58,0.3);background:var(--card);border-radius:12px;font-size:13px;color:var(--coral);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="confirmDeleteDay('${ds}')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>刪除紀錄
         </button>
       </div>`:''}
@@ -2048,6 +2090,220 @@ function addDbTouchDrag(){
     }
     musDrag=null;musInsertBefore=null;
   });
+}
+
+
+// ══ 分享圖：取景器 + 框 ══
+// 人形肌群圖（只畫右半邊 x>=100，左半邊鏡像；正面、背面各一個 200×420 的座標系）
+const BODY_OUTLINE='M100,6 C110,6 117,14 117,27 C117,38 113,46 109,50 L109,57 C116,62 126,64 136,65 C149,66 157,76 158,90 C159,100 158,106 157,112 C160,126 160,140 156,152 C162,166 163,186 158,212 C162,222 162,236 157,242 C152,245 147,242 146,236 C145,228 146,220 148,214 C144,200 140,184 140,168 C140,160 140,154 140,150 C139,138 138,124 137,112 C135,122 134,140 131,160 C129,172 130,184 134,196 C138,214 138,238 133,258 C130,272 126,282 124,290 C130,310 132,330 129,354 C127,372 124,386 122,396 C128,402 132,410 128,414 L108,414 C106,404 108,398 110,394 C106,372 105,350 106,328 C106,312 107,300 107,290 C104,272 102,250 102,226 C102,214 101,206 100,202';
+const BODY_FRONT={
+  traps:'M109,57 C116,62 126,64 134,66 C124,68 116,68 110,66 Z',
+  sideDelt:'M136,66 C149,67 157,77 157,91 C157,100 155,106 151,110 C147,100 144,88 140,78 C139,73 138,69 136,66 Z',
+  frontDelt:'M122,68 C130,66 137,69 140,78 C143,88 144,98 143,106 C136,96 128,84 120,74 Z',
+  chest:'M101,72 C110,68 120,70 127,76 C134,84 138,96 136,106 C128,114 114,116 104,112 C101,108 101,100 101,94 Z',
+  abs:'M101,117 L114,117 C116,132 116,152 115,172 C114,184 110,194 101,200 Z',
+  obliques:'M117,117 C126,117 131,121 132,130 C132,146 130,162 128,176 C124,186 119,194 116,198 C118,174 118,146 117,117 Z',
+  biceps:'M140,111 C146,110 154,114 155,124 C157,136 156,146 152,152 C147,154 143,152 141,146 C139,134 139,122 140,111 Z',
+  forearms:'M142,157 C150,156 157,161 159,173 C161,188 159,202 156,211 L149,211 C145,200 142,186 141,171 C141,165 141,161 142,157 Z',
+  quads:'M104,205 C112,199 126,197 133,205 C137,221 136,240 131,258 C128,270 124,280 120,286 L110,286 C105,270 102,248 102,228 C102,216 103,209 104,205 Z',
+  calves:'M109,300 C116,296 125,300 128,312 C130,330 128,350 124,368 C122,378 121,386 120,392 L112,392 C108,374 107,350 107,330 C107,318 107,308 109,300 Z'
+};
+const BODY_FRONT_DETAIL=['M101,134 L115,133','M101,152 L116,151','M101,170 L115,169','M119,212 C119,240 117,262 114,284','M104,62 C106,66 110,68 114,68'];
+const BODY_BACK={
+  traps:'M100,52 L109,57 C116,62 126,64 136,66 C126,72 118,82 113,96 C109,106 104,116 100,126 Z',
+  rearDelt:'M131,70 C138,66 145,68 149,75 C151,85 150,96 147,105 C141,94 136,82 131,70 Z',
+  sideDelt:'M140,66 C151,67 157,77 157,91 C157,100 155,106 151,110 C152,96 151,83 148,74 C146,70 143,67 140,66 Z',
+  lats:'M114,98 C120,86 130,80 140,84 C140,102 136,120 131,136 C126,150 118,162 108,172 C106,154 108,124 114,98 Z',
+  lowerBack:'M101,130 C104,126 108,118 112,108 C110,132 108,152 108,174 C106,182 103,190 101,194 Z',
+  triceps:'M141,111 C148,109 155,114 156,124 C157,136 155,146 151,153 C146,154 142,150 141,144 C139,132 139,121 141,111 Z',
+  forearms:BODY_FRONT.forearms,
+  glutes:'M101,193 C110,187 124,187 132,195 C137,205 137,215 134,225 C126,235 112,237 102,233 C101,221 101,207 101,193 Z',
+  hamstrings:'M103,237 C112,239 124,237 133,231 C136,247 134,265 130,279 C127,287 124,291 121,295 L108,295 C104,279 102,259 103,237 Z',
+  calves:'M107,301 C116,297 126,301 129,313 C131,329 129,345 124,359 C122,371 121,383 120,392 L112,392 C108,374 105,352 105,330 C105,316 105,307 107,301 Z'
+};
+const BODY_BACK_DETAIL=['M118,242 C118,262 116,280 114,293','M117,305 C117,320 116,336 115,352'];
+// 資料庫肌群名稱 → 圖上的區塊
+function muscleRegions(name){
+  const r=[];
+  if(/胸/.test(name))r.push('chest');
+  if(/下背/.test(name))r.push('lowerBack');else if(/背/.test(name))r.push('lats','traps','lowerBack');
+  if(/斜方/.test(name))r.push('traps');
+  if(/前束/.test(name))r.push('frontDelt');else if(/中束|側束/.test(name))r.push('sideDelt');else if(/後束/.test(name))r.push('rearDelt');else if(/肩/.test(name))r.push('frontDelt','sideDelt','rearDelt');
+  if(/二頭/.test(name))r.push('biceps');
+  if(/三頭/.test(name))r.push('triceps');
+  if(/前臂/.test(name))r.push('forearms');
+  if(/核心|腹/.test(name))r.push('abs','obliques');
+  if(/臀/.test(name))r.push('glutes');
+  if(/小腿/.test(name))r.push('calves');else if(/股四|大腿前/.test(name))r.push('quads');else if(/腿後|膕/.test(name))r.push('hamstrings');else if(/腿/.test(name))r.push('quads','hamstrings','calves');
+  return r;
+}
+// 在 canvas 上畫正面＋背面人形；x,y 為左上角，w 為總寬
+function drawBody(ctx,active,x,y,w){
+  const s=w/410;
+  const sil=new Path2D(BODY_OUTLINE+' L100,6 Z'),outline=new Path2D(BODY_OUTLINE);
+  const both=(fn)=>{fn();ctx.save();ctx.translate(200,0);ctx.scale(-1,1);fn();ctx.restore();};
+  [[BODY_FRONT,BODY_FRONT_DETAIL,0],[BODY_BACK,BODY_BACK_DETAIL,210]].forEach(([parts,details,dx])=>{
+    ctx.save();ctx.translate(x+dx*s,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
+    both(()=>{ctx.fillStyle='rgba(255,255,255,0.07)';ctx.fill(sil);});
+    Object.entries(parts).forEach(([k,d])=>{
+      const p=new Path2D(d),on=active.has(k);
+      both(()=>{
+        if(on){ctx.fillStyle='#FF6B2C';ctx.fill(p);}
+        ctx.strokeStyle=`rgba(255,255,255,${on?0.7:0.42})`;ctx.lineWidth=0.8;ctx.stroke(p);
+      });
+    });
+    details.forEach(d=>{const p=new Path2D(d);both(()=>{ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=0.7;ctx.stroke(p);});});
+    both(()=>{ctx.strokeStyle='rgba(255,255,255,0.92)';ctx.lineWidth=1.3;ctx.stroke(outline);});
+    ctx.restore();
+  });
+}
+function shareInfo(ds){
+  const log=loadLogs().find(l=>l.date===ds)||{exercises:[]};
+  const db=loadDB(),exToMuscle={};
+  Object.entries(db).forEach(([m,cats])=>Object.values(cats).forEach(exs=>exs.forEach(ex=>{exToMuscle[ex]=m;})));
+  const regions=new Set();let sets=0,vol=0;
+  (log.exercises||[]).forEach(e=>{
+    const m=exToMuscle[e.name];if(m)muscleRegions(m).forEach(r=>regions.add(r));
+    (e.sets||[]).forEach(st=>{sets++;vol+=(parseFloat(st.w)||0)*(parseInt(st.r)||0);});
+  });
+  const p=ds.split('/');
+  return{date:new Date(+p[0],p[1]-1,+p[2]),regions,sets,vol:Math.round(vol)};
+}
+function drawSpaced(ctx,text,x,y,sp){for(const ch of text){ctx.fillText(ch,x,y);x+=ctx.measureText(ch).width+sp;}}
+const SHARE_FONT='-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif';
+// 框：日期、TODAY'S WORKOUT、數據、人形。畫在 1080×1920 的座標上
+function drawShareOverlay(ctx,info){
+  const W=1080,H=1920;
+  const g=ctx.createLinearGradient(0,H*0.5,0,H);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(0.45,'rgba(0,0,0,0.38)');g.addColorStop(1,'rgba(0,0,0,0.68)');
+  ctx.fillStyle=g;ctx.fillRect(0,H*0.5,W,H*0.5);
+  // 日期
+  const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const d=info.date;
+  ctx.shadowColor='rgba(0,0,0,0.35)';ctx.shadowBlur=12;
+  ctx.fillStyle='#E05A3A';ctx.fillRect(66,186,8,80);
+  ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';
+  ctx.font=`700 44px ${SHARE_FONT}`;drawSpaced(ctx,`${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,96,226,1);
+  ctx.fillStyle='rgba(255,255,255,0.82)';ctx.font=`400 26px ${SHARE_FONT}`;drawSpaced(ctx,DOW[d.getDay()],98,262,10);
+  // TODAY'S WORKOUT
+  ctx.fillStyle='#fff';ctx.font=`italic 900 70px ${SHARE_FONT}`;
+  ctx.fillText("TODAY'S",80,1440);ctx.fillText('WORKOUT',80,1514);
+  // 數據
+  ctx.fillStyle='rgba(255,255,255,0.85)';ctx.font=`600 28px ${SHARE_FONT}`;
+  drawSpaced(ctx,`${info.sets} SETS · ${info.vol.toLocaleString('en-US')} KG`,84,1570,3);
+  ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  // 人形
+  drawBody(ctx,info.regions,548,1368,476);
+  // 簽名：App 的 Pro 字樣（與首頁裝飾同一組線條）
+  ctx.save();ctx.translate(84,H-170);ctx.scale(0.5,0.5);
+  ctx.strokeStyle='rgba(255,255,255,0.85)';ctx.lineWidth=18;ctx.lineCap='round';ctx.lineJoin='round';
+  ['M74,52 A26,26 0 1 1 22,52 A26,26 0 1 1 74,52','M22,52 V112','M86,98 V64 Q86,30 118,28','M181,58 A27,27 0 1 1 127,58 A27,27 0 1 1 181,58'].forEach(d=>ctx.stroke(new Path2D(d)));
+  ctx.restore();
+}
+let _share={ds:null,info:null,stream:null,facing:'environment',blob:null,url:null};
+function fitShareStage(){
+  const wrap=document.getElementById('share-stage-wrap'),st=document.getElementById('share-stage');
+  if(!wrap||!wrap.clientHeight)return;
+  const maxW=wrap.clientWidth-24,maxH=wrap.clientHeight;
+  let w=maxW,h=w*16/9;if(h>maxH){h=maxH;w=h*9/16;}
+  st.style.width=w+'px';st.style.height=h+'px';
+}
+window.addEventListener('resize',()=>{if(document.getElementById('s-share')?.classList.contains('active'))fitShareStage();});
+function openShare(ds){
+  _share.ds=ds;_share.info=shareInfo(ds);
+  go('s-share');fitShareStage();
+  const oc=document.getElementById('share-overlay'),ctx=oc.getContext('2d');
+  ctx.clearRect(0,0,1080,1920);drawShareOverlay(ctx,_share.info);
+  showShareLive();startShareCamera();
+}
+function showShareLive(){
+  document.getElementById('share-result').style.display='none';
+  document.getElementById('share-video').style.display='';
+  document.getElementById('share-overlay').style.display='';
+  document.getElementById('share-ctrl-live').style.display='';
+  document.getElementById('share-ctrl-result').style.display='none';
+  document.getElementById('share-flip').style.visibility='';
+}
+async function startShareCamera(){
+  stopShareCamera();
+  const v=document.getElementById('share-video');
+  v.classList.toggle('mirror',_share.facing==='user');
+  if(!navigator.mediaDevices?.getUserMedia){showToast('無法開啟相機，可從相簿選照片');return;}
+  try{
+    _share.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:_share.facing},width:{ideal:1920},height:{ideal:1920}}});
+    if(!document.getElementById('s-share').classList.contains('active')){stopShareCamera();return;}
+    v.srcObject=_share.stream;await v.play().catch(()=>{});
+  }catch(e){showToast('無法開啟相機，可從相簿選照片');}
+}
+function stopShareCamera(){
+  if(_share.stream){_share.stream.getTracks().forEach(t=>t.stop());_share.stream=null;}
+  const v=document.getElementById('share-video');if(v)v.srcObject=null;
+}
+function flipShareCamera(){_share.facing=_share.facing==='environment'?'user':'environment';startShareCamera();}
+function closeShare(){
+  stopShareCamera();
+  if(_share.url){URL.revokeObjectURL(_share.url);_share.url=null;}
+  _share.blob=null;
+  go('s-home');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',(t.getAttribute('onclick')||'').includes("'s-home'")));syncPill(-1);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.getElementById('s-share')?.classList.contains('active'))return;
+  if(document.visibilityState==='hidden')stopShareCamera();
+  else if(document.getElementById('share-ctrl-live').style.display!=='none')startShareCamera();
+});
+// 把來源（video / img / null）以 cover 方式畫滿 1080×1920，再疊上框
+function composeShare(src,mirror){
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;
+  const ctx=c.getContext('2d');
+  if(src){
+    const sw=src.videoWidth||src.naturalWidth,sh=src.videoHeight||src.naturalHeight;
+    const sc=Math.max(1080/sw,1920/sh),dw=sw*sc,dh=sh*sc;
+    ctx.save();
+    if(mirror){ctx.translate(1080,0);ctx.scale(-1,1);}
+    ctx.drawImage(src,(1080-dw)/2,(1920-dh)/2,dw,dh);
+    ctx.restore();
+  }else{
+    const g=ctx.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#3a2a22');g.addColorStop(1,'#140e0b');
+    ctx.fillStyle=g;ctx.fillRect(0,0,1080,1920);
+    const r=ctx.createRadialGradient(1080,0,0,1080,0,1300);r.addColorStop(0,'rgba(232,149,109,0.55)');r.addColorStop(1,'rgba(232,149,109,0)');
+    ctx.fillStyle=r;ctx.fillRect(0,0,1080,1920);
+  }
+  drawShareOverlay(ctx,_share.info);
+  stopShareCamera();
+  c.toBlob(b=>{
+    if(!b){showToast('圖片產生失敗');return;}
+    _share.blob=b;if(_share.url)URL.revokeObjectURL(_share.url);_share.url=URL.createObjectURL(b);
+    const img=document.getElementById('share-result');img.src=_share.url;img.style.display='';
+    document.getElementById('share-video').style.display='none';
+    document.getElementById('share-overlay').style.display='none';
+    document.getElementById('share-ctrl-live').style.display='none';
+    document.getElementById('share-ctrl-result').style.display='';
+    document.getElementById('share-flip').style.visibility='hidden';
+  },'image/jpeg',0.92);
+}
+function captureShare(){
+  const v=document.getElementById('share-video');
+  if(!_share.stream||!v.videoWidth){showToast('相機還沒準備好');return;}
+  composeShare(v,_share.facing==='user');
+}
+function pickSharePhoto(input){
+  const f=input.files&&input.files[0];input.value='';if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{composeShare(img,false);URL.revokeObjectURL(url);};
+  img.onerror=()=>{showToast('無法讀取這張照片');URL.revokeObjectURL(url);};
+  img.src=url;
+}
+function retakeShare(){showShareLive();startShareCamera();}
+async function exportShare(){
+  if(!_share.blob)return;
+  const d=_share.info.date,name=`PROFIT-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.jpg`;
+  const file=new File([_share.blob],name,{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});}catch(e){if(e.name!=='AbortError')showToast('分享失敗：'+e.message);}
+  }else{
+    const a=document.createElement('a');a.href=_share.url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  }
 }
 
 initApp();
