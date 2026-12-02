@@ -36,6 +36,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-header{padding: max(24px, calc(env(safe-area-inset-top) + 24px)) 24px 12px 24px}
 .cal-header h1,.pr-header h1,.inbody-header h1,.settings-header h1{font-size:26px;font-weight:500;color:var(--text);display:flex;align-items:center}
 .cal-header h1::before,.pr-header h1::before,.inbody-header h1::before,.settings-header h1::before{content:'';width:5px;height:22px;background:var(--coral);border-radius:1px;transform:skewX(-20deg);margin:0 14px 0 4px;flex-shrink:0}
+#s-home .cal-header{position:relative}
+.taunt{position:absolute;left:47px;right:24px;bottom:-8px;height:16px;line-height:16px;font-size:12px;color:var(--coral-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.taunt span{display:inline-block;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
+.taunt span.show{opacity:.85;transform:translateY(0)}
 .cal-sub{font-size:13px;color:var(--muted);margin-top:4px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px}
 .cal-month{font-size:16px;font-weight:500;color:var(--text)}
@@ -248,6 +252,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
     <div class="home-deco"><svg viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><circle cx="48" cy="52" r="26"/><path d="M22 52V112"/><path d="M86 98V64Q86 30 118 28"/><circle cx="154" cy="58" r="27"/></svg></div>
     <div class="cal-header">
       <h1>訓練日記</h1>
+      <div class="taunt"><span id="taunt-text"></span></div>
     </div>
     <div class="stats-row">
       <div class="stat-card" id="stat-card-year">
@@ -427,7 +432,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
         <div class="settings-row" onclick="exportData()">
           <div class="settings-row-left">
             <div class="settings-icon" style="background:#E6F4ED;color:#3DAA78"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c-.6 0-1-.4-1-1V4.4L8.7 6.7a1 1 0 0 1-1.4-1.4l4-4a1 1 0 0 1 1.4 0l4 4a1 1 0 0 1-1.4 1.4L13 4.4V13c0 .6-.4 1-1 1z"/><path d="M3 17a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3z"/></svg></div>
-            <div><div class="settings-row-title">匯出備份</div><div class="settings-row-sub">下載 JSON 檔案到手機</div></div>
+            <div><div class="settings-row-title">匯出備份</div><div class="settings-row-sub">可存到 iCloud 雲碟或「檔案」App</div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
@@ -684,6 +689,7 @@ async function initApp() {
     document.getElementById('s-login').classList.remove('active');
     document.getElementById('s-home').classList.add('active');syncPill(-1);
     renderCal();
+    checkBackupReminder();
   } else {
     document.getElementById('s-login').classList.add('active');
   }
@@ -1813,11 +1819,11 @@ function moveEx(fromM,fromC,e,toM,toC){
   if(!db[toM][toC].includes(e))db[toM][toC].push(e);
   saveDB(db);manageDB();showToast(`「${e}」已移至 ${toM} › ${toC}`);
 }
-function showToast(msg){
+function showToast(msg,ms){
   let t=document.getElementById('toast');
   if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.getElementById('app').appendChild(t);}
   t.textContent=msg;t.classList.add('show');
-  clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),2500);
+  clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),ms||2500);
 }
 function confirmDelExFromSettings(m,c,e){
   showModal('確認刪除',`
@@ -1858,16 +1864,49 @@ function renderSettings(){
   document.getElementById('profile-sub').textContent=parts.length?parts.join('・'):'尚未設定';
 }
 function exportData(){
-  const payload={version:2,exported:new Date().toLocaleString('zh-TW'),logs:loadLogs(),db:loadDB(),inbody:loadInBody(),profile:loadProfile()};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
+  const payload={version:3,exported:new Date().toLocaleString('zh-TW'),logs:loadLogs(),db:loadDB(),inbody:loadInBody(),profile:loadProfile(),
+    settings:{pins:loadPins(),assist:loadAssist(),muscle_pins:loadMusclePins(),week_goal:loadWeekGoal(),pr_muscles:loadPRMuscles()}};
   const n=new Date();
-  a.href=url;a.download=`workout_backup_${n.getFullYear()}${String(n.getMonth()+1).padStart(2,'0')}${String(n.getDate()).padStart(2,'0')}.json`;
-  a.click();URL.revokeObjectURL(url);
-  const ts=new Date().toLocaleString('zh-TW');
-  localStorage.setItem('wt_last_backup',ts);
-  showStatus('✅ 備份成功！檔案已下載');renderSettings();
+  const name=`workout_backup_${n.getFullYear()}${String(n.getMonth()+1).padStart(2,'0')}${String(n.getDate()).padStart(2,'0')}.json`;
+  const json=JSON.stringify(payload,null,2);
+  const done=()=>{
+    localStorage.setItem('wt_last_backup',new Date().toLocaleString('zh-TW'));
+    localStorage.setItem('wt_last_backup_ts',String(Date.now()));
+    showStatus('✅ 備份成功！');renderSettings();
+  };
+  // iPhone：叫出分享選單，可直接「儲存到檔案」（iCloud 雲碟）；其他裝置：直接下載
+  const file=new File([json],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file]}).then(done).catch(e=>{if(e.name!=='AbortError')showToast('備份失敗：'+e.message);});
+    return;
+  }
+  const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+  done();
+}
+// 匯入後把雲端改成跟備份一模一樣：先上傳備份內容，再刪掉雲端多出來的訓練紀錄
+async function syncImportToCloud(){
+  if(!_user)return;
+  await pushAllToCloud();
+  const keep=new Set(loadLogs().map(l=>l.date));
+  const{data,error}=await _sb.from('workout_logs').select('date').eq('user_id',_user.id);
+  if(error){showToast('⚠️ 同步失敗：'+error.message);return;}
+  const extra=(data||[]).map(r=>r.date).filter(d=>!keep.has(d));
+  if(extra.length){
+    const{error:e2}=await _sb.from('workout_logs').delete().eq('user_id',_user.id).in('date',extra);
+    if(e2)showToast('⚠️ 同步失敗：'+e2.message);
+  }
+}
+// 超過 30 天沒備份（或從未備份）就提醒，一天最多提醒一次
+function checkBackupReminder(){
+  if(!loadLogs().length)return;
+  const today=fmtDate(new Date());
+  if(localStorage.getItem('wt_backup_nag')===today)return;
+  const ts=parseInt(localStorage.getItem('wt_last_backup_ts'));
+  const days=ts?Math.floor((Date.now()-ts)/86400000):null;
+  if(days!==null&&days<30)return;
+  localStorage.setItem('wt_backup_nag',today);
+  setTimeout(()=>showToast(days===null?'還沒備份過資料，到「設定」備份一下吧':`已經 ${days} 天沒備份了，到「設定」備份一下吧`,4500),1200);
 }
 function importData(event){
   const file=event.target.files[0];if(!file)return;
@@ -1877,10 +1916,20 @@ function importData(event){
       const data=JSON.parse(e.target.result);
       if(!data.logs||!data.db){alert('檔案格式不正確');return}
       if(!confirm(`確定要匯入備份嗎？\n這會覆蓋目前所有資料。\n備份日期：${data.exported||'未知'}`))return;
-      saveLogs(data.logs);saveDB(data.db);
-      if(data.inbody)saveInBody(data.inbody);
-      if(data.profile)saveProfile(data.profile);
-      showStatus('✅ 匯入成功！資料已還原');renderSettings();
+      localStorage.setItem('wt_logs',JSON.stringify(data.logs));
+      localStorage.setItem('wt_db',JSON.stringify(data.db));
+      if(data.inbody)localStorage.setItem('wt_inbody',JSON.stringify(data.inbody));
+      if(data.profile)localStorage.setItem('wt_profile',JSON.stringify(data.profile));
+      const st=data.settings;
+      if(st){
+        if(st.pins!=null)localStorage.setItem('wt_pins',JSON.stringify(st.pins));
+        if(st.assist!=null)localStorage.setItem('wt_assist',JSON.stringify(st.assist));
+        if(st.muscle_pins!=null)localStorage.setItem('wt_muscle_pins',JSON.stringify(st.muscle_pins));
+        if(st.week_goal!=null)localStorage.setItem('wt_week_goal',st.week_goal);
+        if(st.pr_muscles!=null)localStorage.setItem('wt_pr_muscles',JSON.stringify(st.pr_muscles));
+      }
+      showStatus('✅ 匯入成功！資料已還原，正在同步到雲端…');renderSettings();
+      syncImportToCloud();
     }catch(err){alert('讀取檔案失敗')}
   };
   reader.readAsText(file);event.target.value='';
@@ -2305,6 +2354,17 @@ async function exportShare(){
     const a=document.createElement('a');a.href=_share.url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   }
 }
+
+// ── 首頁標題下的小字：每 10 秒隨機換一句（淡出 → 換字 → 由下往上浮現），不和上一句重複 ──
+const TAUNTS=['細狗 我看你還是別練了吧～','蛤！你有在健身哦？','練成這樣 幹你打藥哦！？','該練腿了 三秒俠～','別在自慰逃避一切了 去健身！','我看不出來你有在練欸～','你有在健身應該很多女人追吧？','女生不喜歡壯的 她們只喜歡薄肌','女生根本看不出來什麼是壯好不','幹你玻璃哦 一天到晚在受傷','你練成這樣要不要乾脆放棄啊','欸兄弟 別練了～你不適合','全健身房就你TM最牛','別再看女人了 色狗'];
+(function(){
+  const el=document.getElementById('taunt-text');if(!el)return;
+  let last=-1;
+  const pick=()=>{let i;do{i=Math.floor(Math.random()*TAUNTS.length);}while(i===last&&TAUNTS.length>1);last=i;return TAUNTS[i];};
+  const show=()=>{el.textContent=pick();requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));};
+  show();
+  setInterval(()=>{el.classList.remove('show');setTimeout(show,650);},10000);
+})();
 
 initApp();
 </script>
