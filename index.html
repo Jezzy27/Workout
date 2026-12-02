@@ -144,6 +144,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 
 .settings-section{padding:16px 20px 0}
 .settings-label{font-size:13px;color:var(--muted);margin-bottom:10px}
+#stats-mpins,#stats-prm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 170px)}
 .settings-card{background:var(--card);border-radius:16px;border:.5px solid var(--border);overflow:hidden;margin-bottom:16px}
 .settings-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:.5px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .settings-row:last-child{border-bottom:none}
@@ -407,25 +408,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
   <div class="backup-status" id="backup-status"></div>
   <div class="scroll">
     <div class="settings-section">
-      <div class="settings-label">帳號</div>
-      <div class="settings-card">
-        <div class="settings-row" onclick="editProfile()">
-          <div class="settings-row-left">
-            <div class="settings-icon" style="background:#EEF0FA;color:#5C6BC0"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8z"/></svg></div>
-            <div><div class="settings-row-title">基本資料</div><div class="settings-row-sub" id="profile-sub">尚未設定</div></div>
-          </div>
-          <span class="settings-arrow">›</span>
-        </div>
-        <div class="settings-row" onclick="doLogout()">
-          <div class="settings-row-left">
-            <div class="settings-icon" style="background:#F1EFE8;color:#8B7B5E"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 13v-2H7V8l-5 4 5 4v-3z"/><path d="M20 3h-9a2 2 0 0 0-2 2v4h2V5h9v14h-9v-4H9v4a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg></div>
-            <div><div class="settings-row-title">登出</div><div class="settings-row-sub" id="settings-email"></div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="settings-section">
-      <div class="settings-label">資料管理</div>
+      <div class="settings-label">訓練設定</div>
       <div class="settings-card">
         <div class="settings-row" onclick="manageDB()">
           <div class="settings-row-left">
@@ -434,10 +417,48 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
           </div>
           <span class="settings-arrow">›</span>
         </div>
+        <div class="settings-row" onclick="setWeekGoal()">
+          <div class="settings-row-left">
+            <div class="settings-icon" style="background:#FAEAE5;color:#C2623A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+            <div><div class="settings-row-title">每週目標</div><div class="settings-row-sub" id="stats-goal"></div></div>
+          </div>
+          <span class="settings-arrow">›</span>
+        </div>
+        <div class="settings-row" onclick="editMusclePins()">
+          <div class="settings-row-left">
+            <div class="settings-icon" style="background:#FAEAE5;color:#C2623A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+            <div><div class="settings-row-title">首頁追蹤肌群</div><div class="settings-row-sub" id="stats-mpins"></div></div>
+          </div>
+          <span class="settings-arrow">›</span>
+        </div>
+        <div class="settings-row" onclick="editPRMuscles()">
+          <div class="settings-row-left">
+            <div class="settings-icon" style="background:#FAEAE5;color:#C2623A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></div>
+            <div><div class="settings-row-title">趨勢頁肌群</div><div class="settings-row-sub" id="stats-prm"></div></div>
+          </div>
+          <span class="settings-arrow">›</span>
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">個人</div>
+      <div class="settings-card">
+        <div class="settings-row" onclick="editProfile()">
+          <div class="settings-row-left">
+            <div class="settings-icon" style="background:#EEF0FA;color:#5C6BC0"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8z"/></svg></div>
+            <div><div class="settings-row-title">基本資料</div><div class="settings-row-sub" id="profile-sub">尚未設定</div></div>
+          </div>
+          <span class="settings-arrow">›</span>
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">備份與同步</div>
+      <div class="settings-card">
         <div class="settings-row" onclick="exportData()">
           <div class="settings-row-left">
             <div class="settings-icon" style="background:#E6F4ED;color:#3DAA78"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c-.6 0-1-.4-1-1V4.4L8.7 6.7a1 1 0 0 1-1.4-1.4l4-4a1 1 0 0 1 1.4 0l4 4a1 1 0 0 1-1.4 1.4L13 4.4V13c0 .6-.4 1-1 1z"/><path d="M3 17a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3z"/></svg></div>
-            <div><div class="settings-row-title">匯出備份</div><div class="settings-row-sub">可存到 iCloud 雲碟或「檔案」App</div></div>
+            <div><div class="settings-row-title">匯出備份</div><div class="settings-row-sub" id="stats-backup">從未備份</div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
@@ -451,42 +472,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
         <div class="settings-row" onclick="pushAllToCloud()">
           <div class="settings-row-left">
             <div class="settings-icon" style="background:#E8F4FD;color:#2E86C1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
-            <div><div class="settings-row-title">強制同步到雲端</div><div class="settings-row-sub">登入時會自動同步，這裡可手動補推</div></div>
+            <div><div class="settings-row-title">強制同步到雲端</div><div class="settings-row-sub" id="stats-logs">載入中...</div></div>
           </div>
         </div>
       </div>
       <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)">
     </div>
     <div class="settings-section">
-      <div class="settings-label">資料狀態</div>
+      <div class="settings-label">帳號</div>
       <div class="settings-card">
-        <div class="settings-row" style="cursor:default">
+        <div class="settings-row" onclick="doLogout()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#F1EFE8;color:#8B7B5E"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="5" height="9" rx="1"/><rect x="10" y="8" width="5" height="13" rx="1"/><rect x="17" y="4" width="5" height="17" rx="1"/></svg></div>
-            <div><div class="settings-row-title">訓練紀錄</div><div class="settings-row-sub" id="stats-logs">載入中...</div></div>
-          </div>
-        </div>
-        <div class="settings-row" style="cursor:default">
-          <div class="settings-row-left">
-            <div class="settings-icon" style="background:#F1EFE8;color:#8B7B5E"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v5.5l3.5 3.5" stroke="rgba(255,255,255,0.85)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
-            <div><div class="settings-row-title">上次備份</div><div class="settings-row-sub" id="stats-backup">從未備份</div></div>
+            <div class="settings-icon" style="background:#F1EFE8;color:#8B7B5E"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 13v-2H7V8l-5 4 5 4v-3z"/><path d="M20 3h-9a2 2 0 0 0-2 2v4h2V5h9v14h-9v-4H9v4a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg></div>
+            <div><div class="settings-row-title">登出</div><div class="settings-row-sub" id="settings-email"></div></div>
           </div>
         </div>
       </div>
     </div>
-    <div class="settings-section">
-      <div class="settings-label">危險操作</div>
-      <div class="settings-card">
-        <div class="settings-row" onclick="clearAllData()">
-          <div class="settings-row-left">
-            <div class="settings-icon" style="background:#FCE8E8;color:#D44040"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 3h8a1 1 0 0 1 1 1v1H7V4a1 1 0 0 1 1-1z"/><rect x="2" y="6" width="20" height="2.5" rx="1.2"/><path d="M5 9.5l1.2 11.5a1 1 0 0 0 1 .9h9.6a1 1 0 0 0 1-.9L19 9.5H5z"/></svg></div>
-            <div><div class="settings-row-title" style="color:var(--coral)">清除所有資料</div><div class="settings-row-sub">刪除全部訓練紀錄</div></div>
-          </div>
-          <span class="settings-arrow">›</span>
-        </div>
-      </div>
-    </div>
-    <div style="text-align:center;padding:20px 20px 8px;color:var(--muted);font-size:12px">__BUILD_TIME__</div>
+    <div style="text-align:center;padding:20px 20px 8px;color:var(--muted);font-size:12px">版本 __BUILD_TIME__</div>
     <div style="height:20px"></div>
     <div class="tabs-spacer"></div>
   </div>
@@ -737,6 +740,7 @@ function prMuscleOrder(db){
   const ordered=[...(cfg.order||[]).filter(m=>all.includes(m)),...all.filter(m=>!(cfg.order||[]).includes(m))];
   return{ordered,hidden:(cfg.hidden||[]).filter(m=>all.includes(m))};
 }
+function refreshSettingsIfOpen(){if(document.getElementById('s-settings')?.classList.contains('active'))renderSettings();}
 function prVisibleMuscles(db){const{ordered,hidden}=prMuscleOrder(db);return ordered.filter(m=>!hidden.includes(m));}
 const PENCIL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>';
 function renderPRFilters(muscles){
@@ -773,7 +777,7 @@ function savePRMusclesFromModal(){
   if(hidden.length===order.length){showToast('至少要顯示一個肌群');return;}
   savePRMuscles({order,hidden});
   closeModal();
-  renderPR();
+  renderPR();refreshSettingsIfOpen();
 }
 function loadProfile(){try{return JSON.parse(localStorage.getItem('wt_profile'))||{}}catch(e){return{}}}
 function saveProfile(d){try{localStorage.setItem('wt_profile',JSON.stringify(d));syncProfile();}catch(e){}}
@@ -1060,7 +1064,7 @@ function loadWeekGoal(){const v=parseInt(localStorage.getItem('wt_week_goal'));r
 function saveWeekGoal(v){localStorage.setItem('wt_week_goal',v);syncSettings();}
 function setWeekGoal(){
   const cur=loadWeekGoal();
-  showModal('每週目標',`<div style="padding:4px 0 8px"><p style="font-size:14px;color:var(--muted);margin-bottom:16px;text-align:center">設定每週訓練目標次數</p><div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.max(1,parseInt(i.value||1)-1)">－</button><input id="gi" type="number" class="nval" style="width:64px;text-align:center;font-size:22px;font-weight:600" value="${cur}" min="1" max="14"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.min(14,parseInt(i.value||1)+1)">＋</button></div><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="var v=parseInt(document.getElementById('gi').value);if(v>0&&v<=14){saveWeekGoal(v);closeModal();renderStats();showToast('已更新週目標');}">儲存</button></div></div>`);
+  showModal('每週目標',`<div style="padding:4px 0 8px"><p style="font-size:14px;color:var(--muted);margin-bottom:16px;text-align:center">設定每週訓練目標次數</p><div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.max(1,parseInt(i.value||1)-1)">－</button><input id="gi" type="number" class="nval" style="width:64px;text-align:center;font-size:22px;font-weight:600" value="${cur}" min="1" max="14"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.min(14,parseInt(i.value||1)+1)">＋</button></div><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="var v=parseInt(document.getElementById('gi').value);if(v>0&&v<=14){saveWeekGoal(v);closeModal();renderStats();refreshSettingsIfOpen();showToast('已更新週目標');}">儲存</button></div></div>`);
 }
 function renderStats(){
   const logs=loadLogs(),now=new Date();
@@ -1759,7 +1763,7 @@ function saveMusclePinsFromModal(){
   });
   saveMusclePins(pins);
   closeModal();
-  renderStats();
+  renderStats();refreshSettingsIfOpen();
 }
 function addMuscleFromSettings(){
   showModal('新增肌群',`<input class="modal-input" id="m-inp" placeholder="例：核心"><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmAddMuscleS()">新增</button></div>`);
@@ -1857,10 +1861,15 @@ function renderSettings(){
   if(emailEl&&_user)emailEl.textContent=_user.email;
   const logs=loadLogs(),db=loadDB();
   const totalEx=Object.values(db).reduce((a,cats)=>a+Object.values(cats).reduce((b,exs)=>b+exs.length,0),0);
-  document.getElementById('stats-logs').textContent=`共 ${logs.length} 筆訓練紀錄`;
+  document.getElementById('stats-logs').textContent=`共 ${logs.length} 筆訓練紀錄・平常會自動同步`;
   document.getElementById('stats-db').textContent=`${Object.keys(db).length} 個肌群，${totalEx} 個動作`;
   const lb=localStorage.getItem('wt_last_backup');
-  document.getElementById('stats-backup').textContent=lb||'從未備份';
+  document.getElementById('stats-backup').textContent=lb?`上次備份：${lb}`:'從未備份';
+  document.getElementById('stats-goal').textContent=`每週 ${loadWeekGoal()} 次`;
+  const mpins=loadMusclePins()||[];
+  document.getElementById('stats-mpins').textContent=mpins.length?mpins.map(p=>p.m).join('、'):'尚未設定';
+  const prv=prVisibleMuscles(db);
+  document.getElementById('stats-prm').textContent=prv.join('、');
   const p=loadProfile();
   const parts=[];
   if(p.height)parts.push(`${p.height}cm`);
@@ -1938,20 +1947,6 @@ function importData(event){
     }catch(err){alert('讀取檔案失敗')}
   };
   reader.readAsText(file);event.target.value='';
-}
-function clearAllData(){
-  showModal('清除所有資料',`
-    <p style="color:var(--text-sub);font-size:14px;margin-bottom:16px">此操作將永久刪除全部訓練紀錄，無法復原。<br>請輸入「<strong style="color:var(--coral)">我確認要刪除</strong>」以繼續。</p>
-    <input class="modal-input" id="clear-confirm-inp" placeholder="我確認要刪除" oninput="document.getElementById('clear-confirm-btn').disabled=this.value!=='我確認要刪除'">
-    <div class="modal-btns">
-      <button class="m-cancel" onclick="closeModal()">取消</button>
-      <button class="m-ok" id="clear-confirm-btn" disabled style="background:var(--coral)" onclick="execClearAllData()">確認刪除</button>
-    </div>`);
-}
-function execClearAllData(){
-  closeModal();
-  localStorage.removeItem('wt_logs');localStorage.removeItem('wt_last_backup');
-  showStatus('🗑 已清除所有訓練紀錄');renderSettings();
 }
 function showStatus(msg){const el=document.getElementById('backup-status');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3000)}
 
