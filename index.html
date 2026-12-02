@@ -34,8 +34,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .home-deco{position:absolute;top:0;left:0;right:0;height:300px;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(120% 90% at 100% 12%,rgba(232,149,109,0.48) 0%,rgba(232,149,109,0.18) 45%,rgba(232,149,109,0) 75%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 72px);mask-image:linear-gradient(to bottom,transparent 0,#000 72px)}
 .home-deco svg{position:absolute;top:22px;right:-22px;width:220px;opacity:.8;transform:rotate(12deg);transform-origin:50% 50%}
 .cal-header{padding: max(24px, calc(env(safe-area-inset-top) + 24px)) 24px 12px 24px}
-.cal-header h1{font-size:26px;font-weight:500;color:var(--text);display:flex;align-items:center}
-.cal-header h1::before{content:'';width:5px;height:22px;background:var(--coral);border-radius:1px;transform:skewX(-20deg);margin:0 14px 0 4px;flex-shrink:0}
+.cal-header h1,.pr-header h1,.inbody-header h1,.settings-header h1{font-size:26px;font-weight:500;color:var(--text);display:flex;align-items:center}
+.cal-header h1::before,.pr-header h1::before,.inbody-header h1::before,.settings-header h1::before{content:'';width:5px;height:22px;background:var(--coral);border-radius:1px;transform:skewX(-20deg);margin:0 14px 0 4px;flex-shrink:0}
 .cal-sub{font-size:13px;color:var(--muted);margin-top:4px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px}
 .cal-month{font-size:16px;font-weight:500;color:var(--text)}
@@ -61,7 +61,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .week-muscle-card{background:var(--card);margin:0 24px 12px;border-radius:16px;border:.5px solid var(--border);padding:10px 14px}
 .week-muscle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .week-muscle-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.5px}
-.week-muscle-edit{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:6px}
+.week-muscle-edit{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:6px;display:flex;align-items:center;gap:4px}
 .week-muscle-edit:hover{background:var(--border)}
 .week-muscle-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wmc{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:10px;background:var(--cream)}
@@ -115,10 +115,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .treset{flex:1;padding:16px;background:var(--card);border:.5px solid var(--border);border-radius:14px;font-size:15px;color:var(--text);cursor:pointer}
 .tclose{font-size:14px;color:var(--coral);cursor:pointer;padding:8px}
 .pr-header{padding: max(24px, calc(env(safe-area-inset-top) + 24px)) 24px 12px 24px}
-.pr-header h1{font-size:26px;font-weight:500;color:var(--text)}
+
 .filter-row{display:flex;gap:8px;padding:10px 20px;overflow-x:auto;scrollbar-width:none}.filter-row::-webkit-scrollbar{display:none}
 .fchip{padding:7px 16px;border-radius:20px;border:.5px solid var(--border);background:var(--card);font-size:13px;color:var(--text);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .fchip.on{background:var(--coral-l);color:var(--coral);border-color:var(--coral-m)}
+.fchip-edit{flex-shrink:0;width:34px;padding:0;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);border-color:transparent;box-shadow:0 2px 8px rgba(224,90,58,0.25)}
 .vol-toggle{display:flex;margin:0 20px 4px;background:rgba(92,64,51,0.08);border-radius:20px;padding:3px}
 .vol-toggle-btn{flex:1;padding:7px;border:none;border-radius:17px;font-size:13px;background:transparent;color:var(--muted);cursor:pointer;transition:all .15s}
 .vol-toggle-btn.on{background:var(--card);color:var(--coral);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
@@ -131,11 +132,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .prcard-left .prtrend{font-size:12px;color:var(--green);margin-top:2px}
 .prcard-right .prval{font-size:22px;font-weight:500;color:var(--coral)}.prcard-right .prlabel{font-size:11px;color:var(--muted);text-align:right}
 .inbody-header{padding: max(24px, calc(env(safe-area-inset-top) + 24px)) 24px 12px 24px;display:flex;align-items:flex-end;justify-content:space-between}
-.inbody-header h1{font-size:26px;font-weight:500;color:var(--text)}
+
 .inbody-add-btn{background:var(--coral);color:#fff;border:none;border-radius:12px;padding:8px 16px;font-size:14px;cursor:pointer}
 .inbody-chart-card{margin:8px 20px;background:var(--card);border-radius:16px;padding:14px;border:.5px solid var(--border)}
 .settings-header{padding: max(24px, calc(env(safe-area-inset-top) + 24px)) 24px 12px 24px}
-.settings-header h1{font-size:26px;font-weight:500;color:var(--text)}
+
 .settings-section{padding:16px 20px 0}
 .settings-label{font-size:13px;color:var(--muted);margin-bottom:10px}
 .settings-card{background:var(--card);border-radius:16px;border:.5px solid var(--border);overflow:hidden;margin-bottom:16px}
@@ -259,7 +260,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
     <div class="week-muscle-card" id="week-muscle-card">
       <div class="week-muscle-header">
         <span class="week-muscle-title">本週總組數</span>
-        <button class="week-muscle-edit" onclick="editMusclePins()">✏️ 編輯</button>
+        <button class="week-muscle-edit" onclick="editMusclePins()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>編輯</button>
       </div>
       <div class="week-muscle-row" id="week-muscle-row"></div>
     </div>
@@ -499,7 +500,7 @@ async function doLogout() {
   try { await _sb.auth.signOut(); } catch(e) { console.error(e); }
 }
 function clearLocalCache() {
-  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal'].forEach(k => localStorage.removeItem(k));
+  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles'].forEach(k => localStorage.removeItem(k));
   // 草稿保留不清除，登入後由 pullFromCloud 合併（避免登出時刪掉未同步的草稿）
 }
 
@@ -536,7 +537,7 @@ async function pullFromCloud() {
   if (localStorage.getItem('wt_db')) syncDB();
   else if (db.data?.data) localStorage.setItem('wt_db', JSON.stringify(db.data.data));
 
-  const hasLocalSettings = ['wt_pins','wt_assist','wt_muscle_pins','wt_week_goal'].some(k => localStorage.getItem(k) !== null);
+  const hasLocalSettings = ['wt_pins','wt_assist','wt_muscle_pins','wt_week_goal','wt_pr_muscles'].some(k => localStorage.getItem(k) !== null);
   if (hasLocalSettings) syncSettings();
   else if (settings.data?.data) {
     const s = settings.data.data;
@@ -544,6 +545,7 @@ async function pullFromCloud() {
     if (s.assist != null) localStorage.setItem('wt_assist', JSON.stringify(s.assist));
     if (s.muscle_pins != null) localStorage.setItem('wt_muscle_pins', JSON.stringify(s.muscle_pins));
     if (s.week_goal != null) localStorage.setItem('wt_week_goal', s.week_goal);
+    if (s.pr_muscles != null) localStorage.setItem('wt_pr_muscles', JSON.stringify(s.pr_muscles));
   }
 
   if (localStorage.getItem('wt_profile')) syncProfile();
@@ -589,7 +591,7 @@ async function syncDB() {
 }
 async function syncSettings() {
   if (!_user) return;
-  const { error } = await _sb.from('workout_settings').upsert({ user_id: _user.id, data: { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal() }, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+  const { error } = await _sb.from('workout_settings').upsert({ user_id: _user.id, data: { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal(), pr_muscles: loadPRMuscles() }, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
   if (error) showToast('⚠️ 同步失敗：' + error.message);
 }
 async function syncProfile() {
@@ -677,6 +679,52 @@ function loadAssist(){try{return JSON.parse(localStorage.getItem('wt_assist'))||
 function saveAssist(d){try{localStorage.setItem('wt_assist',JSON.stringify(d));syncSettings();}catch(e){}}
 function loadMusclePins(){try{return JSON.parse(localStorage.getItem('wt_muscle_pins'))||null}catch(e){return null}}
 function saveMusclePins(d){try{localStorage.setItem('wt_muscle_pins',JSON.stringify(d));syncSettings();}catch(e){}}
+// 趨勢頁肌群列：order 為自訂順序、hidden 為不顯示的肌群；資料庫新增的肌群自動排在最後並顯示
+function loadPRMuscles(){try{return JSON.parse(localStorage.getItem('wt_pr_muscles'))||null}catch(e){return null}}
+function savePRMuscles(d){try{localStorage.setItem('wt_pr_muscles',JSON.stringify(d));syncSettings();}catch(e){}}
+function prMuscleOrder(db){
+  const all=Object.keys(db),cfg=loadPRMuscles()||{order:[],hidden:[]};
+  const ordered=[...(cfg.order||[]).filter(m=>all.includes(m)),...all.filter(m=>!(cfg.order||[]).includes(m))];
+  return{ordered,hidden:(cfg.hidden||[]).filter(m=>all.includes(m))};
+}
+function prVisibleMuscles(db){const{ordered,hidden}=prMuscleOrder(db);return ordered.filter(m=>!hidden.includes(m));}
+const PENCIL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>';
+function renderPRFilters(muscles){
+  document.getElementById('pr-filters').innerHTML=muscles.map(t=>`<div class="fchip ${t===prFilter?'on':''}" onclick="setPRFilter('${t}')">${t}</div>`).join('')
+    +`<div class="fchip fchip-edit" onclick="editPRMuscles()" aria-label="編輯肌群">${PENCIL_SVG}</div>`;
+}
+function editPRMuscles(){
+  const{ordered,hidden}=prMuscleOrder(loadDB());
+  const rows=ordered.map(m=>`<div class="modal-item pin-row" data-muscle="${m}" draggable="true"
+       style="padding:10px 0;cursor:default"
+       ondragstart="pinDragStart(event,'${m}')" ondragend="pinDragEnd(event)"
+       ondragover="pinDragOver(event)" ondragleave="pinDragLeave(event)" ondrop="pinDrop(event,'${m}')">
+    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;width:100%">
+      <span class="pin-handle" style="color:var(--muted);font-size:16px;cursor:grab;user-select:none;flex-shrink:0">⠿</span>
+      <input type="checkbox" id="prm-cb-${m}" ${hidden.includes(m)?'':'checked'} style="width:18px;height:18px;accent-color:var(--coral);flex-shrink:0">
+      <span style="font-size:14px;color:var(--text);font-weight:500">${m}</span>
+    </label>
+  </div>`).join('');
+  showModal('趨勢頁肌群',`
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">勾選要顯示的肌群，拖曳 ⠿ 調整順序</div>
+    <div class="modal-list" id="pin-list" style="max-height:55vh">${rows}</div>
+    <div class="modal-btns">
+      <button class="m-cancel" onclick="closeModal()">取消</button>
+      <button class="m-ok" onclick="savePRMusclesFromModal()">儲存</button>
+    </div>`);
+  addPinTouchDrag();
+}
+function savePRMusclesFromModal(){
+  const order=[],hidden=[];
+  document.querySelectorAll('#pin-list .pin-row').forEach(row=>{
+    const m=row.dataset.muscle;order.push(m);
+    if(!document.getElementById(`prm-cb-${m}`)?.checked)hidden.push(m);
+  });
+  if(hidden.length===order.length){showToast('至少要顯示一個肌群');return;}
+  savePRMuscles({order,hidden});
+  closeModal();
+  renderPR();
+}
 function loadProfile(){try{return JSON.parse(localStorage.getItem('wt_profile'))||{}}catch(e){return{}}}
 function saveProfile(d){try{localStorage.setItem('wt_profile',JSON.stringify(d));syncProfile();}catch(e){}}
 function editProfile(){
@@ -867,9 +915,9 @@ function calcVolumeData(logs,db){
 }
 function renderVolume(){
   const logs=loadLogs(),db=loadDB();
-  const muscles=Object.keys(db);
+  const muscles=prVisibleMuscles(db);
   if(!muscles.includes(prFilter))prFilter=muscles[0]||'';
-  document.getElementById('pr-filters').innerHTML=muscles.map(t=>`<div class="fchip ${t===prFilter?'on':''}" onclick="setPRFilter('${t}')">${t}</div>`).join('');
+  renderPRFilters(muscles);
   document.getElementById('pr-hint').style.display='none';
   if(!logs.length){
     document.getElementById('pr-chart-card').style.display='none';
@@ -1326,9 +1374,9 @@ function renderPR(){
     Object.entries(db).forEach(([muscle,cats])=>{Object.values(cats).forEach(exs=>{if(exs.includes(e.name))exMap[e.name].muscle=muscle})});
   })});
   Object.values(exMap).forEach(v=>{v.history.sort((a,b)=>new Date(a.date)-new Date(b.date))});
-  const muscles=[...Object.keys(db)];
+  const muscles=prVisibleMuscles(db);
   if(!muscles.includes(prFilter))prFilter=muscles[0]||'';
-  document.getElementById('pr-filters').innerHTML=muscles.map(t=>`<div class="fchip ${t===prFilter?'on':''}" onclick="setPRFilter('${t}')">${t}</div>`).join('');
+  renderPRFilters(muscles);
   const pins=loadPins(),assist=loadAssist();
   const filtered=Object.entries(exMap).filter(([,v])=>v.muscle===prFilter);
   filtered.sort(([a],[b])=>{const pa=pins.includes(a),pb=pins.includes(b);return pa===pb?0:pa?-1:1});
