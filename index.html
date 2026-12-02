@@ -2,9 +2,9 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="訓練紀錄">
 <link rel="apple-touch-icon" href="1.jpg">
 <title>PROFIT</title>
@@ -19,8 +19,8 @@
 html,body{height:100%;background:#F0EDE8}
 @media (max-width:430px){html,body{background:var(--cream)}}
 body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;display:flex;justify-content:center;align-items:flex-start}
-#app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;width:100%;max-width:430px;background:var(--cream);display:flex;flex-direction:column;overflow:hidden}
-.screen{display:none;flex-direction:column;flex:1;height:100%;overflow:hidden;position:relative}.screen.active{display:flex}
+#app{width:100%;max-width:430px;height:100dvh;background:var(--cream);display:flex;flex-direction:column;position:relative;overflow:hidden}
+.screen{display:none;flex-direction:column;flex:1;height:100dvh;overflow:hidden;position:relative}.screen.active{display:flex}
 .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 .tabs-wrap{background:transparent;padding-bottom:env(safe-area-inset-bottom);position:absolute;bottom:0;left:0;right:0}.tabs-spacer{height:calc(97px + env(safe-area-inset-bottom));flex-shrink:0;pointer-events:none}.tabs{display:flex;padding:10px 12px;gap:4px;border-radius:24px;background:var(--cream);box-shadow:0 2px 20px rgba(0,0,0,0.10);border:.5px solid var(--border);margin:10px 16px}
 .tab{flex:1;padding:9px 0;border:none;background:transparent;font-size:12px;color:var(--muted);cursor:pointer;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -31,8 +31,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .nav{display:flex;align-items:center;justify-content:space-between;padding:max(20px,env(safe-area-inset-top)) 20px 10px}
 .nav h2{font-size:18px;font-weight:500;color:var(--text)}.nav-back{font-size:14px;color:var(--coral);cursor:pointer}
 #s-home .scroll{position:relative;z-index:0}
-.home-deco{position:absolute;top:0;left:0;right:0;height:300px;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,rgba(232,149,109,0.48) 0%,rgba(232,149,109,0.18) 45%,rgba(232,149,109,0) 75%)}
-.home-deco svg{position:absolute;top:calc(env(safe-area-inset-top) - 20px);right:-22px;width:220px;opacity:.8;transform:rotate(12deg);transform-origin:50% 50%}
+.home-deco{position:absolute;top:0;left:0;right:0;height:300px;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(120% 90% at 100% 12%,rgba(232,149,109,0.48) 0%,rgba(232,149,109,0.18) 45%,rgba(232,149,109,0) 75%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 72px);mask-image:linear-gradient(to bottom,transparent 0,#000 72px)}
+.home-deco svg{position:absolute;top:22px;right:-22px;width:220px;opacity:.8;transform:rotate(12deg);transform-origin:50% 50%}
 .cal-header{padding: max(24px, calc(env(safe-area-inset-top) + 24px)) 24px 12px 24px}
 .cal-header h1{font-size:26px;font-weight:500;color:var(--text);display:flex;align-items:center}
 .cal-header h1::before{content:'';width:5px;height:22px;background:var(--coral);border-radius:1px;transform:skewX(-20deg);margin:0 14px 0 4px;flex-shrink:0}
@@ -163,7 +163,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .modal-item-name{font-size:14px;color:var(--text)}.modal-item-del{font-size:13px;color:var(--coral);background:none;border:none;cursor:pointer;padding:4px 8px}
 .toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--text);color:#fff;font-size:13px;padding:10px 20px;border-radius:20px;white-space:nowrap;z-index:200;opacity:0;transition:opacity .2s}
 .toast.show{opacity:1}
-.login-screen{display:none;flex:1;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:12dvh;height:100%;background:var(--cream);padding-left:28px;padding-right:28px;padding-bottom:32px}.login-screen.active{display:flex}
+.login-screen{display:none;flex:1;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:12dvh;height:100dvh;background:var(--cream);padding-left:28px;padding-right:28px;padding-bottom:32px}.login-screen.active{display:flex}
 .login-logo{font-size:36px;font-weight:700;color:var(--coral);letter-spacing:-1px;margin-bottom:6px}
 .login-sub{font-size:14px;color:var(--muted);margin-bottom:40px}
 .login-card{width:100%;max-width:400px;background:var(--card);border-radius:20px;border:.5px solid var(--border);padding:24px}
@@ -2003,17 +2003,6 @@ function addDbTouchDrag(){
 }
 
 initApp();
-// iOS 主畫面 App 剛打開時少算狀態列高度，要捲動一下才會重算。
-// 這裡模擬「捲動 1px 再捲回來」，讓 iOS 一打開就重算高度（只在主畫面 App 執行）。
-function nudgeViewport(){
-  if(!navigator.standalone)return;
-  const b=document.body;
-  b.style.minHeight='calc(100% + 1px)';
-  window.scrollTo(0,1);
-  requestAnimationFrame(()=>{window.scrollTo(0,0);b.style.minHeight='';});
-}
-window.addEventListener('load',()=>{nudgeViewport();setTimeout(nudgeViewport,300);});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(nudgeViewport,100);});
 </script>
 </body>
 </html>
