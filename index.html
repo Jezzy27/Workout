@@ -23,7 +23,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 .tabs-wrap{background:transparent;padding-bottom:env(safe-area-inset-bottom);position:absolute;bottom:0;left:0;right:0}.tabs-spacer{height:calc(97px + env(safe-area-inset-bottom));flex-shrink:0;pointer-events:none}.tabs{display:flex;padding:10px 12px;gap:4px;border-radius:24px;background:var(--cream);box-shadow:0 2px 20px rgba(0,0,0,0.10);border:.5px solid var(--border);margin:10px 16px}
 .tab{flex:1;padding:9px 0;border:none;background:transparent;font-size:12px;color:var(--muted);cursor:pointer;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tab.on{background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);color:#fff;box-shadow:0 4px 12px rgba(224,90,58,0.3)}.ti{display:flex;align-items:center;justify-content:center;width:22px;height:22px}
+.tabs{position:relative}.tab{position:relative;z-index:1;transition:color .3s ease}
+.tab.on{color:#fff}
+.tab-pill{position:absolute;top:10px;bottom:10px;left:0;width:0;border-radius:12px;background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);box-shadow:0 4px 12px rgba(224,90,58,0.3);pointer-events:none;z-index:0;will-change:transform}
+.tab-pill.anim{transition:transform .42s cubic-bezier(.34,1.25,.5,1),width .42s cubic-bezier(.34,1.25,.5,1)}.ti{display:flex;align-items:center;justify-content:center;width:22px;height:22px}
 .nav{display:flex;align-items:center;justify-content:space-between;padding:max(20px,env(safe-area-inset-top)) 20px 10px}
 .nav h2{font-size:18px;font-weight:500;color:var(--text)}.nav-back{font-size:14px;color:var(--coral);cursor:pointer}
 #s-home .scroll{position:relative;z-index:0}
@@ -637,7 +640,7 @@ async function initApp() {
     _user = session.user;
     await pullFromCloud();
     document.getElementById('s-login').classList.remove('active');
-    document.getElementById('s-home').classList.add('active');
+    document.getElementById('s-home').classList.add('active');syncPill(-1);
     renderCal();
   } else {
     document.getElementById('s-login').classList.add('active');
@@ -647,7 +650,7 @@ async function initApp() {
       _user = session.user;
       await pullFromCloud();
       document.getElementById('s-login').classList.remove('active');
-      document.getElementById('s-home').classList.add('active');
+      document.getElementById('s-home').classList.add('active');syncPill(-1);
       renderCal();
     } else if (event === 'SIGNED_OUT') {
       _user = null;
@@ -913,16 +916,43 @@ function renderVolCards(){
 function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  syncPill(-1);
   if(id==='s-home')renderCal();
   if(id==='s-pr')renderPR();
   if(id==='s-inbody')renderInBody();
   if(id==='s-settings')renderSettings();
 }
+// 底部分頁的橘色滑塊：每個畫面各有一條 tab bar，切換時在新畫面從舊位置滑到新位置
+function placePill(bar,idx,animate){
+  if(!bar)return;
+  let pill=bar.querySelector('.tab-pill');
+  if(!pill){pill=document.createElement('div');pill.className='tab-pill';bar.prepend(pill);}
+  const btn=bar.querySelectorAll('.tab')[idx];
+  if(!btn||!btn.offsetWidth)return;
+  pill.classList.toggle('anim',!!animate);
+  pill.style.width=btn.offsetWidth+'px';
+  pill.style.transform=`translateX(${btn.offsetLeft}px)`;
+}
+function activeTabIdx(bar){return bar?[...bar.querySelectorAll('.tab')].findIndex(t=>t.classList.contains('on')):-1;}
+function syncPill(animateFrom){
+  const scr=document.querySelector('.screen.active'),bar=scr&&scr.querySelector('.tabs');
+  if(!bar)return;
+  const idx=activeTabIdx(bar);if(idx<0)return;
+  if(animateFrom>=0&&animateFrom!==idx){
+    placePill(bar,animateFrom,false);
+    void bar.offsetWidth;
+    placePill(bar,idx,true);
+  }else placePill(bar,idx,false);
+}
 function goTab(id,btn){
+  const curScr=document.querySelector('.screen.active');
+  const fromIdx=activeTabIdx(curScr&&curScr.querySelector('.tabs'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
   document.querySelectorAll(`.tab[onclick*="'${id}'"]`).forEach(t=>t.classList.add('on'));
   go(id);
+  syncPill(fromIdx);
 }
+window.addEventListener('resize',()=>syncPill(-1));
 
 function changeMonth(d){calMonth+=d;if(calMonth>11){calMonth=0;calYear++}if(calMonth<0){calMonth=11;calYear--}renderCal()}
 function fmtDate(d){return`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
