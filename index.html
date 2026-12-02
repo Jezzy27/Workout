@@ -23,11 +23,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 .tabs-wrap{background:transparent;padding-bottom:env(safe-area-inset-bottom);position:absolute;bottom:0;left:0;right:0}.tabs-spacer{height:calc(97px + env(safe-area-inset-bottom));flex-shrink:0;pointer-events:none}.tabs{display:flex;padding:10px 12px;gap:4px;border-radius:24px;background:var(--cream);box-shadow:0 2px 20px rgba(0,0,0,0.10);border:.5px solid var(--border);margin:10px 16px}
 .tab{flex:1;padding:9px 0;border:none;background:transparent;font-size:12px;color:var(--muted);cursor:pointer;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tab.on{background:var(--coral-l);color:var(--coral)}.ti{display:flex;align-items:center;justify-content:center;width:22px;height:22px}
+.tab.on{background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);color:#fff;box-shadow:0 4px 12px rgba(224,90,58,0.3)}.ti{display:flex;align-items:center;justify-content:center;width:22px;height:22px}
 .nav{display:flex;align-items:center;justify-content:space-between;padding:max(20px,env(safe-area-inset-top)) 20px 10px}
 .nav h2{font-size:18px;font-weight:500;color:var(--text)}.nav-back{font-size:14px;color:var(--coral);cursor:pointer}
+#s-home .scroll{position:relative;z-index:0}
+.home-deco{position:absolute;top:0;left:0;right:0;height:300px;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,rgba(232,149,109,0.48) 0%,rgba(232,149,109,0.18) 45%,rgba(232,149,109,0) 75%)}
+.home-deco svg{position:absolute;top:calc(env(safe-area-inset-top) - 20px);right:-22px;width:220px;opacity:.8;transform:rotate(12deg);transform-origin:50% 50%}
 .cal-header{padding: max(24px, calc(env(safe-area-inset-top) + 24px)) 24px 12px 24px}
-.cal-header h1{font-size:26px;font-weight:500;color:var(--text)}
+.cal-header h1{font-size:26px;font-weight:500;color:var(--text);display:flex;align-items:center}
+.cal-header h1::before{content:'';width:5px;height:22px;background:var(--coral);border-radius:1px;transform:skewX(-20deg);margin:0 14px 0 4px;flex-shrink:0}
 .cal-sub{font-size:13px;color:var(--muted);margin-top:4px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px}
 .cal-month{font-size:16px;font-weight:500;color:var(--text)}
@@ -47,6 +51,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .stat-label{font-size:12px;color:var(--muted);margin-top:5px}
 .stat-card.done .stat-num{color:var(--green)}
 .stat-card.done{border-color:rgba(45,125,79,0.25);background:#f2faf5}
+.cal-card{background:var(--card);margin:12px 24px 12px;border-radius:16px;border:.5px solid var(--border);padding:10px 12px 12px}
+.cal-card .cal-nav{padding:0 0 8px}
+.cal-card .cal-grid{padding:0}
 .week-muscle-card{background:var(--card);margin:0 24px 12px;border-radius:16px;border:.5px solid var(--border);padding:10px 14px}
 .week-muscle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .week-muscle-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.5px}
@@ -219,6 +226,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 <!-- HOME -->
 <div id="s-home" class="screen">
   <div class="scroll">
+    <div class="home-deco"><svg viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><circle cx="48" cy="52" r="26"/><path d="M22 52V112"/><path d="M86 98V64Q86 30 118 28"/><circle cx="154" cy="58" r="27"/></svg></div>
     <div class="cal-header">
       <h1>訓練日記</h1>
     </div>
@@ -236,12 +244,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
         <div class="stat-label">本週目標 ›</div>
       </div>
     </div>
-    <div class="cal-nav">
-      <button class="cal-arrow" onclick="changeMonth(-1)">‹</button>
-      <span class="cal-month" id="cal-month-label"></span>
-      <button class="cal-arrow" onclick="changeMonth(1)">›</button>
+    <div class="cal-card">
+      <div class="cal-nav">
+        <button class="cal-arrow" onclick="changeMonth(-1)">‹</button>
+        <span class="cal-month" id="cal-month-label"></span>
+        <button class="cal-arrow" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
     </div>
-    <div class="cal-grid" id="cal-grid"></div>
     <div class="week-muscle-card" id="week-muscle-card">
       <div class="week-muscle-header">
         <span class="week-muscle-title">本週總組數</span>
@@ -250,8 +260,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
       <div class="week-muscle-row" id="week-muscle-row"></div>
     </div>
     <div style="height:12px"></div>
+    <div class="tabs-spacer"></div>
   </div>
-  <div class="tabs-spacer"></div><div class="tabs-wrap"><div class="tabs">
+  <div class="tabs-wrap"><div class="tabs">
     <button class="tab on" onclick="goTab('s-home',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>日曆</button>
     <button class="tab" onclick="goTab('s-pr',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></span>趨勢</button>
     <button class="tab" onclick="goTab('s-inbody',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>InBody</button>
@@ -307,8 +318,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
     </div>
     <div id="pr-hint" style="padding:10px 20px 6px;font-size:13px;color:var(--muted)">點選動作查看趨勢</div>
     <div class="pr-cards" id="pr-cards"></div>
+    <div class="tabs-spacer"></div>
   </div>
-  <div class="tabs-spacer"></div><div class="tabs-wrap"><div class="tabs">
+  <div class="tabs-wrap"><div class="tabs">
     <button class="tab" onclick="goTab('s-home',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>日曆</button>
     <button class="tab on" onclick="goTab('s-pr',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></span>趨勢</button>
     <button class="tab" onclick="goTab('s-inbody',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>InBody</button>
@@ -325,8 +337,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
   <div class="scroll">
     <div id="ib-charts"></div>
     <div style="height:20px"></div>
+    <div class="tabs-spacer"></div>
   </div>
-  <div class="tabs-spacer"></div><div class="tabs-wrap"><div class="tabs">
+  <div class="tabs-wrap"><div class="tabs">
     <button class="tab" onclick="goTab('s-home',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>日曆</button>
     <button class="tab" onclick="goTab('s-pr',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></span>趨勢</button>
     <button class="tab on" onclick="goTab('s-inbody',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>InBody</button>
@@ -421,8 +434,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
     </div>
     <div style="text-align:center;padding:20px 20px 8px;color:var(--muted);font-size:12px">__BUILD_TIME__</div>
     <div style="height:20px"></div>
+    <div class="tabs-spacer"></div>
   </div>
-  <div class="tabs-spacer"></div><div class="tabs-wrap"><div class="tabs">
+  <div class="tabs-wrap"><div class="tabs">
     <button class="tab" onclick="goTab('s-home',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>日曆</button>
     <button class="tab" onclick="goTab('s-pr',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></span>趨勢</button>
     <button class="tab" onclick="goTab('s-inbody',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>InBody</button>
