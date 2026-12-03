@@ -1557,7 +1557,6 @@ function manageDB(restoreScroll){
           <span>${m}</span>
         </span>
         <div style="display:flex;gap:4px">
-          <button class="db-btn-xs" onclick="addCatFromSettings('${dbEsc(m)}')">＋ 類別</button>
           <button class="db-btn-xs" style="color:var(--coral)" onclick="confirmDelMuscle('${dbEsc(m)}')">刪除</button>
         </div>
       </div>
@@ -1736,7 +1735,6 @@ function manageMuscle(m){
     </div>
     <div class="modal-btns">
       <button class="m-cancel" onclick="manageDB()">返回</button>
-      <button class="m-ok" onclick="addCatFromSettings('${m}')">＋ 新增類別</button>
     </div>`);
 }
 let _pinDrag=null;
@@ -1829,13 +1827,6 @@ function addMuscleFromSettings(){
 function confirmAddMuscleS(){
   const v=document.getElementById('m-inp').value.trim();if(!v)return;
   const db=loadDB();if(!db[v])db[v]={'自由重量':[],'器械':[]};saveDB(db);renderSettings();manageDB();
-}
-function addCatFromSettings(m){
-  showModal(`新增類別到「${m}」`,`<input class="modal-input" id="c-inp" placeholder="例：複合動作"><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmAddCatS('${m}')">新增</button></div>`);
-}
-function confirmAddCatS(m){
-  const v=document.getElementById('c-inp').value.trim();if(!v)return;
-  const db=loadDB();if(!db[m][v])db[m][v]=[];saveDB(db);manageDB();
 }
 function addExFromSettings(m,c){
   showModal(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱"><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmAddExS('${m}','${c}')">新增</button></div>`);
