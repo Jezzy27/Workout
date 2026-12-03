@@ -375,9 +375,14 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
   <div class="scroll">
     <div class="pr-header"><h1>數據</h1></div>
     <div class="vol-toggle" id="data-range">
-      <button class="vol-toggle-btn on" data-r="week" onclick="setDataRange('week')">本週</button>
-      <button class="vol-toggle-btn" data-r="month" onclick="setDataRange('month')">本月</button>
-      <button class="vol-toggle-btn" data-r="year" onclick="setDataRange('year')">今年</button>
+      <button class="vol-toggle-btn on" data-r="week" onclick="setDataRange('week')">週</button>
+      <button class="vol-toggle-btn" data-r="month" onclick="setDataRange('month')">月</button>
+      <button class="vol-toggle-btn" data-r="year" onclick="setDataRange('year')">年</button>
+    </div>
+    <div class="cal-nav" style="padding:2px 20px 12px">
+      <button class="cal-arrow" onclick="shiftDataRange(-1)">‹</button>
+      <span class="cal-month" id="data-range-label"></span>
+      <button class="cal-arrow" id="data-next" onclick="shiftDataRange(1)">›</button>
     </div>
     <div class="data-card">
       <div class="data-card-title"><span id="data-body-title">肌群熱力圖</span><span class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</span></div>
@@ -2367,29 +2372,43 @@ const TAUNTS=['細狗 我看你還是別練了吧～','蛤！你有在健身哦�
 })();
 
 // ══ 數據頁：肌群熱力圖 ══
-let dataRange='week';
+let dataRange='week',dataOffset=0;
 function setDataRange(r){
-  dataRange=r;
+  dataRange=r;dataOffset=0;
   document.querySelectorAll('#data-range .vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
   renderData();
 }
-function dataRangeStart(r){
+function shiftDataRange(d){if(dataOffset+d>0)return;dataOffset+=d;renderData();}
+// 依目前的範圍與偏移量（0＝本週／本月／今年，-1＝上一個…）算出起訖日與標題
+function dataPeriod(){
   const now=new Date();now.setHours(0,0,0,0);
-  if(r==='week'){const d=now.getDay();now.setDate(now.getDate()-(d===0?6:d-1));return now;}
-  if(r==='month')return new Date(now.getFullYear(),now.getMonth(),1);
-  return new Date(now.getFullYear(),0,1);
+  const fmt=d=>`${d.getMonth()+1}/${d.getDate()}`;
+  if(dataRange==='week'){
+    const dw=now.getDay(),start=new Date(now);start.setDate(now.getDate()-(dw===0?6:dw-1)+dataOffset*7);
+    const end=new Date(start);end.setDate(start.getDate()+6);
+    const label=dataOffset===0?'本週':dataOffset===-1?'上週':`${start.getFullYear()!==now.getFullYear()?start.getFullYear()+'/':''}${fmt(start)} – ${fmt(end)}`;
+    return{start,end,label:dataOffset>=-1?`${label}（${fmt(start)} – ${fmt(end)}）`:label};
+  }
+  if(dataRange==='month'){
+    const start=new Date(now.getFullYear(),now.getMonth()+dataOffset,1),end=new Date(start.getFullYear(),start.getMonth()+1,0);
+    return{start,end,label:`${start.getFullYear()} 年 ${start.getMonth()+1} 月`};
+  }
+  const y=now.getFullYear()+dataOffset;
+  return{start:new Date(y,0,1),end:new Date(y,11,31),label:`${y} 年`};
 }
 function renderData(){
   const logs=loadLogs(),db=loadDB(),exToMuscle={};
   Object.entries(db).forEach(([m,cats])=>Object.values(cats).forEach(exs=>exs.forEach(e=>{exToMuscle[e]=m;})));
-  const start=dataRangeStart(dataRange),today=new Date();today.setHours(0,0,0,0);
+  const{start,end,label}=dataPeriod(),today=new Date();today.setHours(0,0,0,0);
+  document.getElementById('data-range-label').textContent=label;
+  const nx=document.getElementById('data-next');nx.disabled=dataOffset>=0;nx.style.opacity=dataOffset>=0?.3:1;
   const toDate=ds=>{const p=ds.split('/');return new Date(+p[0],p[1]-1,+p[2]);};
   const sets={},last={};
   logs.forEach(l=>{
     const d=toDate(l.date);
     (l.exercises||[]).forEach(e=>{
       const m=exToMuscle[e.name];if(!m)return;
-      if(d>=start&&d<=today)sets[m]=(sets[m]||0)+(e.sets||[]).length;
+      if(d>=start&&d<=end)sets[m]=(sets[m]||0)+(e.sets||[]).length;
       if(d<=today&&(!last[m]||d>last[m]))last[m]=d;
     });
   });
