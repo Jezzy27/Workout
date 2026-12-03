@@ -201,19 +201,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 /* 動作資料庫拖曳編輯器 */
 .db-section{border:.5px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden}
 .db-muscle-hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#F0EDE8;font-size:15px;font-weight:500;color:var(--text)}
-.db-cat-zone{padding:8px 12px;border-top:.5px solid var(--border);min-height:40px;transition:background .12s,outline .12s}
-.db-cat-zone.drop-hover{background:var(--coral-l);outline:2px dashed var(--coral);border-radius:4px}
-.db-cat-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.db-cat-zone{padding:8px 12px;border-top:.5px solid var(--border);min-height:40px}
+.db-cat-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
 .db-cat-lbl{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px}
-.db-ex-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:.5px solid var(--border);cursor:grab}
+.db-ex-row{display:flex;align-items:center;gap:4px;padding:2px 0;border-bottom:.5px solid var(--border)}
 .db-ex-row:last-child{border-bottom:none}
-.db-ex-row.dragging{opacity:.3;background:var(--cream)}
-.db-section.dragging{opacity:.4}
-.db-section.section-drop-hover{outline:2px dashed var(--coral);border-radius:12px;background:var(--coral-l)}
-.db-insert-line{height:3px;background:var(--coral);border-radius:2px;margin:2px 4px;flex-shrink:0;}
-.db-handle{color:var(--muted);font-size:16px;user-select:none;flex-shrink:0}
-.db-ex-lbl{flex:1;font-size:14px;color:var(--text);cursor:pointer}
-.db-ex-lbl:hover{text-decoration:underline dotted;text-underline-offset:3px}
+.db-insert-line{height:3px;background:var(--coral);border-radius:2px;margin:3px 4px;pointer-events:none}
+.db-handle{color:var(--muted);font-size:16px;user-select:none;-webkit-user-select:none;flex-shrink:0;touch-action:none;cursor:grab;padding:10px 10px 10px 4px;line-height:1}
+.db-ex-lbl{flex:1;font-size:14px;color:var(--text);cursor:pointer;padding:9px 0}
+.db-drag-ghost{position:fixed;z-index:9999;pointer-events:none;background:var(--card);border-radius:10px;box-shadow:0 8px 24px rgba(44,31,26,0.18);opacity:.95}
+.db-dragging-src{opacity:.25}
+body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
 .db-btn-xs{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 6px;border-radius:6px}
 .db-btn-del{font-size:13px;color:var(--coral);background:none;border:none;cursor:pointer;padding:3px 6px}
 .db-drop-hint{font-size:12px;color:var(--muted);text-align:center;padding:6px 0;font-style:italic}
@@ -422,7 +420,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
     <div class="settings-section">
       <div class="settings-label">訓練設定</div>
       <div class="settings-card">
-        <div class="settings-row" onclick="manageDB()">
+        <div class="settings-row" onclick="manageDB(0)">
           <div class="settings-row-left">
             <div class="settings-icon" style="background:#F1EFE8;color:#8B7B5E"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="10.5" width="4" height="3" rx="1.2"/><rect x="19" y="10.5" width="4" height="3" rx="1.2"/><rect x="5" y="8.5" width="3" height="7" rx="1"/><rect x="16" y="8.5" width="3" height="7" rx="1"/><rect x="8" y="11" width="8" height="2" rx="1"/></svg></div>
             <div><div class="settings-row-title">動作資料庫</div><div class="settings-row-sub" id="stats-db">載入中...</div></div>
@@ -1545,118 +1543,178 @@ function showPRChart(name,exMap,fromRender){
   if(!fromRender){renderPR();card.scrollIntoView({behavior:'smooth'});}
 }
 
-let _dbDrag=null;
-function manageDB(restoreScroll=0){
+// ── 動作資料庫 ──
+// 拖曳：用 Pointer Events（手機、電腦共用）。只拖 ⠿ 把手；橘線顯示插入位置；放開後直接移動 DOM，再依畫面順序存回資料庫（不重畫）
+let _dbLastScroll=0;
+function dbEsc(t){return String(t).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+function manageDB(restoreScroll){
   const db=loadDB();
   const html=Object.entries(db).map(([m,cats])=>`
-    <div class="db-section" data-muscle="${m}"
-         ondragover="dbSectionDragOver(event)"
-         ondragleave="dbSectionDragLeave(event)"
-         ondrop="dbSectionDrop(event,'${m}')">
+    <div class="db-section" data-muscle="${m}">
       <div class="db-muscle-hd">
-        <span style="display:flex;align-items:center;gap:8px">
-          <span class="db-handle" style="cursor:grab;font-size:18px">⠿</span>
+        <span style="display:flex;align-items:center;gap:2px">
+          <span class="db-handle" data-kind="muscle" style="font-size:18px">⠿</span>
           <span>${m}</span>
         </span>
         <div style="display:flex;gap:4px">
-          <button class="db-btn-xs" onclick="addCatFromSettings('${m}')">＋ 類別</button>
-          <button class="db-btn-xs" style="color:var(--coral)" onclick="confirmDelMuscle('${m}')">刪除</button>
+          <button class="db-btn-xs" onclick="addCatFromSettings('${dbEsc(m)}')">＋ 類別</button>
+          <button class="db-btn-xs" style="color:var(--coral)" onclick="confirmDelMuscle('${dbEsc(m)}')">刪除</button>
         </div>
       </div>
       ${Object.entries(cats).map(([cat,exs])=>`
-        <div class="db-cat-zone" data-muscle="${m}" data-cat="${cat}"
-             ondragover="dbDragOver(event)"
-             ondragleave="dbDragLeave(event)"
-             ondrop="dbDrop(event,'${m}','${cat}')">
+        <div class="db-cat-zone" data-muscle="${m}" data-cat="${cat}">
           <div class="db-cat-hd">
             <span class="db-cat-lbl">${cat}</span>
-            <button class="db-btn-xs" onclick="addExFromSettings('${m}','${cat}')">＋</button>
+            <button class="db-btn-xs" onclick="addExFromSettings('${dbEsc(m)}','${dbEsc(cat)}')">＋</button>
           </div>
-          ${exs.length===0?'<div class="db-drop-hint">拖曳動作到這裡</div>':''}
-          ${exs.map(e=>`
-            <div class="db-ex-row" draggable="true" data-muscle="${m}" data-cat="${cat}" data-name="${e}"
-                 ondragstart="dbDragStart(event,'${m}','${cat}','${e}')"
-                 ondragend="dbDragEnd(event)">
-              <span class="db-handle">⠿</span>
-              <span class="db-ex-lbl" onclick="renameExPrompt('${m}','${cat}','${e}')">${e}</span>
-              <button class="db-btn-del" onclick="confirmDelExFromSettings('${m}','${cat}','${e}')">✕</button>
-            </div>`).join('')}
+          <div class="db-ex-list">
+            ${exs.length===0?'<div class="db-drop-hint">拖曳動作到這裡</div>':''}
+            ${exs.map(e=>`
+              <div class="db-ex-row" data-name="${e}">
+                <span class="db-handle" data-kind="ex">⠿</span>
+                <span class="db-ex-lbl" onclick="dbExMenu(this)">${e}</span>
+                <button class="db-btn-del" onclick="dbExDel(this)">✕</button>
+              </div>`).join('')}
+          </div>
         </div>`).join('')}
     </div>`).join('');
   showModal('動作資料庫',`
-    <div id="db-scroll-list" style="max-height:58vh;overflow-y:auto;margin:0 -4px 10px;padding:0 4px">
+    <div id="db-scroll-list" style="max-height:62vh;overflow-y:auto;margin:0 -4px 10px;padding:0 4px">
       ${html}
     </div>
     <div class="modal-btns">
       <button class="m-cancel" onclick="closeModal()">關閉</button>
       <button class="m-ok" onclick="addMuscleFromSettings()">＋ 新增肌群</button>
     </div>`);
-  addDbTouchDrag();
-  if(restoreScroll){const sc=document.getElementById('db-scroll-list');if(sc)sc.scrollTop=restoreScroll;}
+  const sc=document.getElementById('db-scroll-list');
+  if(restoreScroll===undefined)restoreScroll=_dbLastScroll;
+  _dbLastScroll=restoreScroll||0;
+  if(sc){
+    sc.scrollTop=_dbLastScroll;
+    sc.addEventListener('scroll',()=>{_dbLastScroll=sc.scrollTop;},{passive:true});
+    sc.addEventListener('pointerdown',dbPointerDown);
+  }
 }
-function dbDragStart(event,m,cat,name){
-  _dbDrag={type:'ex',m,cat,name};
-  event.dataTransfer.effectAllowed='move';
-  event.stopPropagation();
-  setTimeout(()=>event.target.classList.add('dragging'),0);
+function dbRowInfo(el){
+  const row=el.closest('.db-ex-row'),zone=el.closest('.db-cat-zone');
+  return{m:zone.dataset.muscle,c:zone.dataset.cat,e:row.dataset.name};
 }
-function dbDragEnd(event){event.target.classList.remove('dragging');}
-function dbDragOver(event){
-  if(!_dbDrag||_dbDrag.type!=='ex')return;
-  event.preventDefault();
-  event.stopPropagation();
-  event.currentTarget.classList.add('drop-hover');
+// 點動作名稱：重新命名／移動到…／刪除
+function dbExMenu(el){
+  const{m,c,e}=dbRowInfo(el);
+  const btn='display:block;width:100%;padding:14px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:15px;color:var(--text);cursor:pointer;margin-bottom:8px';
+  showModal(e,`
+    <div style="font-size:12px;color:var(--muted);margin:-6px 0 14px">${m} › ${c}</div>
+    <button style="${btn}" onclick="renameExPrompt('${dbEsc(m)}','${dbEsc(c)}','${dbEsc(e)}')">重新命名</button>
+    <button style="${btn}" onclick="moveExPrompt('${dbEsc(m)}','${dbEsc(c)}','${dbEsc(e)}')">移動到其他類別…</button>
+    <button style="${btn};color:var(--coral)" onclick="confirmDelExFromSettings('${dbEsc(m)}','${dbEsc(c)}','${dbEsc(e)}')">刪除</button>
+    <div class="modal-btns"><button class="m-cancel" onclick="manageDB()">返回</button></div>`);
 }
-function dbDragLeave(event){event.currentTarget.classList.remove('drop-hover');}
-function dbDrop(event,m,cat){
-  event.preventDefault();
-  event.stopPropagation();
-  event.currentTarget.classList.remove('drop-hover');
-  if(!_dbDrag||_dbDrag.type!=='ex')return;
-  const {m:fromM,cat:fromC,name}=_dbDrag;
-  _dbDrag=null;
-  if(fromM===m&&fromC===cat)return;
-  const db=loadDB();
-  db[fromM][fromC]=db[fromM][fromC].filter(e=>e!==name);
-  if(!db[m][cat])db[m][cat]=[];
-  if(!db[m][cat].includes(name))db[m][cat].push(name);
-  saveDB(db);
-  showToast(`「${name}」→ ${m} › ${cat}`);
-  manageDB();
+function dbExDel(el){const{m,c,e}=dbRowInfo(el);confirmDelExFromSettings(m,c,e);}
+// 依畫面上的順序重建資料庫並儲存
+function dbSaveFromDOM(){
+  const sc=document.getElementById('db-scroll-list');if(!sc)return;
+  const old=loadDB(),db={};
+  sc.querySelectorAll('.db-section').forEach(sec=>{
+    const m=sec.dataset.muscle;db[m]={};
+    sec.querySelectorAll('.db-cat-zone').forEach(z=>{
+      db[m][z.dataset.cat]=[...z.querySelectorAll('.db-ex-row')].map(r=>r.dataset.name);
+    });
+  });
+  // 安全檢查：肌群數、動作總數都一致才存，避免畫面異常時寫壞資料
+  const count=d=>Object.values(d).reduce((a,cats)=>a+Object.values(cats).reduce((b,x)=>b+x.length,0),0);
+  if(count(db)!==count(old)||Object.keys(db).length!==Object.keys(old).length)return;
+  if(JSON.stringify(db)!==JSON.stringify(old))saveDB(db);
+  // 更新空類別的提示
+  sc.querySelectorAll('.db-ex-list').forEach(list=>{
+    const has=list.querySelector('.db-ex-row'),hint=list.querySelector('.db-drop-hint');
+    if(has&&hint)hint.remove();
+    if(!has&&!hint){const h=document.createElement('div');h.className='db-drop-hint';h.textContent='拖曳動作到這裡';list.appendChild(h);}
+  });
 }
-function dbMuscleDragStart(event,m){
-  _dbDrag={type:'muscle',m};
-  event.dataTransfer.effectAllowed='move';
-  setTimeout(()=>event.currentTarget.closest('.db-section').classList.add('dragging'),0);
+let _dbd=null;
+function dbPointerDown(ev){
+  const handle=ev.target.closest('.db-handle');
+  if(!handle||_dbd)return;
+  if(ev.pointerType==='mouse'&&ev.button!==0)return;
+  ev.preventDefault();
+  const sc=document.getElementById('db-scroll-list');
+  const kind=handle.dataset.kind;
+  const item=kind==='muscle'?handle.closest('.db-section'):handle.closest('.db-ex-row');
+  const vis=kind==='muscle'?item.querySelector('.db-muscle-hd'):item;
+  const r=vis.getBoundingClientRect();
+  const ghost=vis.cloneNode(true);
+  ghost.classList.add('db-drag-ghost');
+  ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';ghost.style.width=r.width+'px';
+  if(kind==='ex')ghost.style.padding='0 10px';
+  document.body.appendChild(ghost);
+  item.classList.add('db-dragging-src');
+  document.body.classList.add('db-dragging');
+  const line=document.createElement('div');line.className='db-insert-line';
+  _dbd={kind,item,ghost,line,sc,offY:ev.clientY-r.top,x:ev.clientX,y:ev.clientY,raf:0,id:ev.pointerId};
+  window.addEventListener('pointermove',dbPointerMove,{passive:false});
+  window.addEventListener('pointerup',dbPointerUp);
+  window.addEventListener('pointercancel',dbPointerCancel);
+  dbPlaceLine();
+  _dbd.raf=requestAnimationFrame(dbAutoScroll);
 }
-function dbMuscleDragEnd(event){
-  event.currentTarget.closest('.db-section').classList.remove('dragging');
+function dbPointerMove(ev){
+  if(!_dbd||ev.pointerId!==_dbd.id)return;
+  ev.preventDefault();
+  _dbd.x=ev.clientX;_dbd.y=ev.clientY;
+  _dbd.ghost.style.top=(ev.clientY-_dbd.offY)+'px';
+  dbPlaceLine();
 }
-function dbSectionDragOver(event){
-  if(!_dbDrag||_dbDrag.type!=='muscle')return;
-  event.preventDefault();
-  event.currentTarget.classList.add('section-drop-hover');
+// 依手指位置決定橘線放在哪
+function dbPlaceLine(){
+  const d=_dbd;if(!d)return;
+  if(d.kind==='muscle'){
+    const secs=[...d.sc.querySelectorAll('.db-section')].filter(x=>x!==d.item);
+    const before=secs.find(x=>{const r=x.getBoundingClientRect();return d.y<r.top+r.height/2;});
+    if(before)d.sc.insertBefore(d.line,before);else d.sc.appendChild(d.line);
+    return;
+  }
+  // 動作：找手指所在（或最近）的類別，再找插入點
+  const zones=[...d.sc.querySelectorAll('.db-cat-zone')];
+  let zone=zones.find(z=>{const r=z.getBoundingClientRect();return d.y>=r.top&&d.y<=r.bottom;});
+  if(!zone){
+    let best=null,bd=1e9;
+    zones.forEach(z=>{const r=z.getBoundingClientRect();const dist=d.y<r.top?r.top-d.y:d.y-r.bottom;if(dist<bd){bd=dist;best=z;}});
+    zone=best;
+  }
+  if(!zone)return;
+  const list=zone.querySelector('.db-ex-list');
+  const rows=[...list.querySelectorAll('.db-ex-row')].filter(x=>x!==d.item);
+  const before=rows.find(x=>{const r=x.getBoundingClientRect();return d.y<r.top+r.height/2;});
+  if(before)list.insertBefore(d.line,before);
+  else{const hint=list.querySelector('.db-drop-hint');if(hint)list.insertBefore(d.line,hint);else list.appendChild(d.line);}
 }
-function dbSectionDragLeave(event){event.currentTarget.classList.remove('section-drop-hover');}
-function dbSectionDrop(event,toM){
-  event.preventDefault();
-  event.currentTarget.classList.remove('section-drop-hover');
-  if(!_dbDrag||_dbDrag.type!=='muscle')return;
-  const fromM=_dbDrag.m;
-  _dbDrag=null;
-  if(fromM===toM)return;
-  const db=loadDB();
-  const keys=Object.keys(db);
-  const fi=keys.indexOf(fromM),ti=keys.indexOf(toM);
-  if(fi===-1||ti===-1)return;
-  keys.splice(fi,1);
-  keys.splice(keys.indexOf(toM),0,fromM);
-  const newDb={};
-  keys.forEach(k=>newDb[k]=db[k]);
-  saveDB(newDb);
-  showToast(`「${fromM}」已移至「${toM}」前面`);
-  manageDB();
+// 手指靠近清單上下緣時持續捲動（手指不動也會捲），越靠近邊緣越快
+function dbAutoScroll(){
+  const d=_dbd;if(!d)return;
+  const r=d.sc.getBoundingClientRect(),edge=70;
+  let v=0;
+  if(d.y<r.top+edge)v=-Math.ceil(Math.min(1,(r.top+edge-d.y)/edge)*14);
+  else if(d.y>r.bottom-edge)v=Math.ceil(Math.min(1,(d.y-(r.bottom-edge))/edge)*14);
+  if(v){const before=d.sc.scrollTop;d.sc.scrollTop+=v;if(d.sc.scrollTop!==before)dbPlaceLine();}
+  d.raf=requestAnimationFrame(dbAutoScroll);
 }
+function dbEndDrag(commit){
+  const d=_dbd;if(!d)return;
+  _dbd=null;
+  cancelAnimationFrame(d.raf);
+  window.removeEventListener('pointermove',dbPointerMove);
+  window.removeEventListener('pointerup',dbPointerUp);
+  window.removeEventListener('pointercancel',dbPointerCancel);
+  d.ghost.remove();
+  d.item.classList.remove('db-dragging-src');
+  document.body.classList.remove('db-dragging');
+  if(commit&&d.line.parentNode)d.line.parentNode.insertBefore(d.item,d.line);
+  d.line.remove();
+  if(commit)dbSaveFromDOM();
+}
+function dbPointerUp(ev){if(_dbd&&ev.pointerId===_dbd.id)dbEndDrag(true);}
+function dbPointerCancel(ev){if(_dbd&&ev.pointerId===_dbd.id)dbEndDrag(false);}
 function manageMuscle(m){
   const db=loadDB(),cats=db[m]||{};
   showModal(`${m}`,`
@@ -1992,152 +2050,6 @@ function addPinTouchDrag(){
     list.querySelectorAll('.pin-row').forEach(r=>r.classList.remove('pin-drop-hover'));
     if(lastTarget&&lastTarget!==dragEl)list.insertBefore(dragEl,lastTarget);
     dragEl=null;lastTarget=null;
-  });
-}
-function addDbTouchDrag(){
-  const body=document.getElementById('modal-body');
-  if(!body||body._dbTouchAdded)return;
-  body._dbTouchAdded=true;
-  // ── Exercise rows（db-ex-row → db-cat-zone）──
-  let exDrag=null,exGhost=null,exOffsetY=0,exTarget=null;
-  body.addEventListener('touchstart',e=>{
-    const handle=e.target.closest('.db-ex-row .db-handle');
-    if(!handle)return;
-    e.preventDefault();
-    exDrag=handle.closest('.db-ex-row');
-    if(!exDrag)return;
-    const rect=exDrag.getBoundingClientRect();
-    exOffsetY=e.touches[0].clientY-rect.top;
-    exGhost=exDrag.cloneNode(true);
-    exGhost.style.cssText=`position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;z-index:9999;pointer-events:none;opacity:.85;background:var(--cream);border-radius:8px;`;
-    document.body.appendChild(exGhost);
-    exDrag.style.opacity='.3';
-  },{passive:false});
-  body.addEventListener('touchmove',e=>{
-    if(!exDrag||!exGhost)return;
-    e.preventDefault();
-    const t=e.touches[0];
-    exGhost.style.top=(t.clientY-exOffsetY)+'px';
-    // auto-scroll
-    const sc=document.getElementById('db-scroll-list');
-    if(sc){
-      const sr=sc.getBoundingClientRect(),edgeZone=60,scrollSpeed=10;
-      if(t.clientY<sr.top+edgeZone)sc.scrollTop-=scrollSpeed;
-      else if(t.clientY>sr.bottom-edgeZone)sc.scrollTop+=scrollSpeed;
-    }
-    exGhost.style.display='none';
-    const el=document.elementFromPoint(t.clientX,t.clientY);
-    exGhost.style.display='';
-    const zone=el?.closest('.db-cat-zone');
-    body.querySelectorAll('.db-cat-zone').forEach(z=>z.classList.remove('drop-hover'));
-    exTarget=zone||null;
-    if(exTarget)exTarget.classList.add('drop-hover');
-  },{passive:false});
-  body.addEventListener('touchend',e=>{
-    if(!exDrag)return;
-    if(exGhost){exGhost.remove();exGhost=null;}
-    exDrag.style.opacity='';
-    body.querySelectorAll('.db-cat-zone').forEach(z=>z.classList.remove('drop-hover'));
-    if(exTarget){
-      const toM=exTarget.dataset.muscle,toC=exTarget.dataset.cat;
-      const fromM=exDrag.dataset.muscle,fromC=exDrag.dataset.cat,name=exDrag.dataset.name;
-      if(!(fromM===toM&&fromC===toC)){
-        const sc=document.getElementById('db-scroll-list');
-        const savedScroll=sc?sc.scrollTop:0;
-        const db=loadDB();
-        db[fromM][fromC]=db[fromM][fromC].filter(ex=>ex!==name);
-        if(!db[toM][toC])db[toM][toC]=[];
-        if(!db[toM][toC].includes(name))db[toM][toC].push(name);
-        saveDB(db);
-        showToast(`「${name}」→ ${toM} › ${toC}`);
-        manageDB(savedScroll);
-      }
-    }
-    exDrag=null;exTarget=null;
-  });
-  // ── Muscle sections（db-muscle-hd → db-section）──
-  let musDrag=null,musGhost=null,musOffsetY=0,musInsertBefore=null,musInsertLine=null;
-  body.addEventListener('touchstart',e=>{
-    const handle=e.target.closest('.db-muscle-hd .db-handle');
-    if(!handle)return;
-    e.preventDefault();
-    musDrag=handle.closest('.db-section');
-    if(!musDrag)return;
-    const hd=musDrag.querySelector('.db-muscle-hd');
-    const rect=hd.getBoundingClientRect();
-    musOffsetY=e.touches[0].clientY-rect.top;
-    musGhost=hd.cloneNode(true);
-    musGhost.style.cssText=`position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;z-index:9999;pointer-events:none;opacity:.9;background:var(--card);border-radius:12px;border:.5px solid var(--border);padding:0 12px;box-shadow:0 4px 16px rgba(0,0,0,0.12);`;
-    document.body.appendChild(musGhost);
-    musDrag.style.opacity='.35';
-    musInsertLine=document.createElement('div');
-    musInsertLine.className='db-insert-line';
-    musInsertBefore=null;
-  },{passive:false});
-  body.addEventListener('touchmove',e=>{
-    if(!musDrag||!musGhost)return;
-    e.preventDefault();
-    const t=e.touches[0];
-    musGhost.style.top=(t.clientY-musOffsetY)+'px';
-    // auto-scroll
-    const sc=document.getElementById('db-scroll-list');
-    if(sc){
-      const sr=sc.getBoundingClientRect(),edgeZone=60,scrollSpeed=10;
-      if(t.clientY<sr.top+edgeZone)sc.scrollTop-=scrollSpeed;
-      else if(t.clientY>sr.bottom-edgeZone)sc.scrollTop+=scrollSpeed;
-    }
-    // 計算插入位置：找第一個「中心點在手指以下」的 section（排除自己）
-    const sections=Array.from(sc?sc.querySelectorAll('.db-section'):body.querySelectorAll('.db-section')).filter(s=>s!==musDrag);
-    let newInsertBefore=null;
-    for(const sec of sections){
-      const r=sec.getBoundingClientRect();
-      if(t.clientY<r.top+r.height/2){newInsertBefore=sec;break;}
-    }
-    // 只在插入點改變時才移動 DOM，避免抖動
-    if(newInsertBefore!==musInsertBefore){
-      musInsertBefore=newInsertBefore;
-      if(musInsertBefore){
-        sc.insertBefore(musInsertLine,musInsertBefore);
-      } else {
-        sc.appendChild(musInsertLine);
-      }
-    }
-  },{passive:false});
-  body.addEventListener('touchend',e=>{
-    if(!musDrag)return;
-    if(musGhost){musGhost.remove();musGhost=null;}
-    if(musInsertLine&&musInsertLine.parentNode){musInsertLine.parentNode.removeChild(musInsertLine);}
-    musInsertLine=null;
-    musDrag.style.opacity='';
-    if(musInsertBefore!==undefined){
-      const fromM=musDrag.dataset.muscle;
-      const toM=musInsertBefore?musInsertBefore.dataset.muscle:null;
-      if(fromM){
-        const sc=document.getElementById('db-scroll-list');
-        const savedScroll=sc?sc.scrollTop:0;
-        const db=loadDB();
-        const keys=Object.keys(db);
-        const fi=keys.indexOf(fromM);
-        if(fi!==-1){
-          keys.splice(fi,1);
-          if(toM){
-            const ti2=keys.indexOf(toM);
-            if(ti2!==-1)keys.splice(ti2,0,fromM);
-            else keys.push(fromM);
-          } else {
-            keys.push(fromM); // 插到最後
-          }
-          const newDb={};keys.forEach(k=>newDb[k]=db[k]);
-          const changed=JSON.stringify(Object.keys(db))!==JSON.stringify(Object.keys(newDb));
-          if(changed){
-            saveDB(newDb);
-            showToast(toM?`「${fromM}」已移至「${toM}」前面`:`「${fromM}」已移至最後`);
-            manageDB(savedScroll);
-          }
-        }
-      }
-    }
-    musDrag=null;musInsertBefore=null;
   });
 }
 
