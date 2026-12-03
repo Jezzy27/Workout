@@ -1020,7 +1020,7 @@ function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   syncPill(-1);
-  if(id==='s-home')renderCal();
+  if(id==='s-home'){_statsFromZero=true;renderCal();}
   if(id==='s-pr')renderPR();
   if(id==='s-inbody')renderInBody();
   if(id==='s-settings')renderSettings();
@@ -1066,6 +1066,25 @@ function setWeekGoal(){
   const cur=loadWeekGoal();
   showModal('每週目標',`<div style="padding:4px 0 8px"><p style="font-size:14px;color:var(--muted);margin-bottom:16px;text-align:center">設定每週訓練目標次數</p><div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.max(1,parseInt(i.value||1)-1)">－</button><input id="gi" type="number" class="nval" style="width:64px;text-align:center;font-size:22px;font-weight:600" value="${cur}" min="1" max="14"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.min(14,parseInt(i.value||1)+1)">＋</button></div><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="var v=parseInt(document.getElementById('gi').value);if(v>0&&v<=14){saveWeekGoal(v);closeModal();renderStats();refreshSettingsIfOpen();showToast('已更新週目標');}">儲存</button></div></div>`);
 }
+// 首頁三格數字的跑動動畫：打開首頁時從 0 跑上來；切換月份時從目前的數字跑到新數字
+let _statsFromZero=true;
+function countUp(el,to,suffix,fromZero){
+  if(!el)return;
+  cancelAnimationFrame(el._raf);
+  const from=fromZero?0:(el._val||0);
+  el._val=to;
+  if(from===to||window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to+suffix;return;}
+  const dur=fromZero?900:450,t0=performance.now();
+  const step=now=>{
+    const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);
+    el.textContent=Math.round(from+(to-from)*e)+suffix;
+    if(t<1)el._raf=requestAnimationFrame(step);
+  };
+  el._raf=requestAnimationFrame(step);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&document.getElementById('s-home')?.classList.contains('active')){_statsFromZero=true;renderStats();}
+});
 function renderStats(){
   const logs=loadLogs(),now=new Date();
   // 今年／本月跟著日曆目前顯示的年月
@@ -1078,11 +1097,12 @@ function renderStats(){
   const weekLogs=logs.filter(l=>{const p=l.date.split('/');const d=new Date(p[0],p[1]-1,p[2]);return d>=mon&&d<=sun;});
   const weekCount=weekLogs.length;
   const goal=loadWeekGoal(),done=weekCount>=goal;
-  document.getElementById('stat-year').textContent=yearCount;
+  const fromZero=_statsFromZero;_statsFromZero=false;
+  countUp(document.getElementById('stat-year'),yearCount,'',fromZero);
   document.getElementById('stat-year-label').textContent=isThisYear?'今年次數':`${calYear} 年次數`;
-  document.getElementById('stat-month').textContent=monthCount;
+  countUp(document.getElementById('stat-month'),monthCount,'',fromZero);
   document.getElementById('stat-month-label').textContent=isThisMonth?'本月次數':`${calMonth+1} 月次數`;
-  document.getElementById('stat-week').textContent=`${Math.min(weekCount,goal)}/${goal}`;
+  countUp(document.getElementById('stat-week'),Math.min(weekCount,goal),`/${goal}`,fromZero);
   document.getElementById('stat-card-week').classList.toggle('done',done);
   // 本週各肌群組數
   const db=loadDB();
