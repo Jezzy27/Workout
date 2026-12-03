@@ -157,7 +157,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 @keyframes modalUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .backup-status{margin:12px 20px 0;background:var(--coral-l);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--coral);display:none}
 .modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(44,31,26,0.5);display:flex;align-items:flex-end;z-index:100}
-.modal{background:var(--cream);border-radius:24px 24px 0 0;padding:20px;padding-bottom:max(24px,env(safe-area-inset-bottom));width:100%;max-height:80vh;overflow-y:auto;animation:modalUp .28s cubic-bezier(.25,.46,.45,.94) both}
+.modal{background:var(--cream);border-radius:24px 24px 0 0;padding:20px;padding-bottom:max(24px,env(safe-area-inset-bottom));width:100%;max-height:min(80vh,calc(var(--vvh,100vh) - 24px));overflow-y:auto;animation:modalUp .28s cubic-bezier(.25,.46,.45,.94) both}
 .modal-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:16px}
 .modal h3{font-size:17px;font-weight:500;color:var(--text);margin-bottom:0;flex-shrink:0}
 .share-screen{background:#0d0a08}
@@ -1409,7 +1409,7 @@ function finishWorkout(){
   saveLogs(logs);syncLog(entry);clearDraft(workoutDate);go('s-home');
 }
 
-function addMuscle(){showModal('新增肌群',`<input class="modal-input" id="m-inp" placeholder="例：核心"><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddMuscle()">新增</button></div>`)}
+function addMuscle(){showModal('新增肌群',`<input class="modal-input" id="m-inp" placeholder="例：核心" data-autofocus><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddMuscle()">新增</button></div>`)}
 function confirmAddMuscle(){const v=document.getElementById('m-inp').value.trim();if(!v)return;const db=loadDB();if(!db[v])db[v]={'器械':[],'自由重量':[]};saveDB(db);closeModal();selMuscle(v)}
 function editMuscle(m){
   const db=loadDB(),cats=db[m]||{};
@@ -1418,7 +1418,7 @@ function editMuscle(m){
 function delCategory(m,c){const db=loadDB();if(db[m]&&db[m][c]){delete db[m][c];saveDB(db)}closeModal();renderExLists()}
 function addCategory(m){showModal(`新增類別到「${m}」`,`<input class="modal-input" id="c-inp" placeholder="例：複合動作"><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddCat('${m}')">新增</button></div>`)}
 function confirmAddCat(m){const v=document.getElementById('c-inp').value.trim();if(!v)return;const db=loadDB();if(!db[m][v])db[m][v]=[];saveDB(db);closeModal();renderExLists()}
-function addExercise(m,c){showModal(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱"><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddEx('${m}','${c}')">新增</button></div>`)}
+function addExercise(m,c){showModal(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱" data-autofocus><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddEx('${m}','${c}')">新增</button></div>`)}
 function confirmAddEx(m,c){const v=document.getElementById('e-inp').value.trim();if(!v)return;const db=loadDB();if(!db[m][c].includes(v))db[m][c].push(v);saveDB(db);closeModal();renderExLists()}
 function confirmDelExercise(m,c,e){
   showModal('確認刪除動作',`
@@ -1839,14 +1839,14 @@ function saveMusclePinsFromModal(){
   renderStats();refreshSettingsIfOpen();
 }
 function addMuscleFromSettings(){
-  showModal('新增肌群',`<input class="modal-input" id="m-inp" placeholder="例：核心"><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmAddMuscleS()">新增</button></div>`);
+  showModal('新增肌群',`<input class="modal-input" id="m-inp" placeholder="例：核心" data-autofocus><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmAddMuscleS()">新增</button></div>`);
 }
 function confirmAddMuscleS(){
   const v=document.getElementById('m-inp').value.trim();if(!v)return;
   const db=loadDB();if(!db[v])db[v]={'器械':[],'自由重量':[]};saveDB(db);renderSettings();manageDB();
 }
 function addExFromSettings(m,c){
-  showModal(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱"><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmAddExS('${m}','${c}')">新增</button></div>`);
+  showModal(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱" data-autofocus><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmAddExS('${m}','${c}')">新增</button></div>`);
 }
 function confirmAddExS(m,c){
   const v=document.getElementById('e-inp').value.trim();if(!v)return;
@@ -1872,8 +1872,7 @@ function moveExPrompt(m,c,e){
     <div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button></div>`);
 }
 function renameExPrompt(m,c,e){
-  showModal(`改名「${e}」`,`<input class="modal-input" id="ren-inp" placeholder="新名稱" value="${e}"><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmRenameEx('${m}','${c}','${e}')">確認</button></div>`);
-  setTimeout(()=>{const inp=document.getElementById('ren-inp');if(inp){inp.focus();inp.select();}},100);
+  showModal(`改名「${e}」`,`<input class="modal-input" id="ren-inp" placeholder="新名稱" value="${e}" data-autofocus><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmRenameEx('${m}','${c}','${e}')">確認</button></div>`);
 }
 function confirmRenameEx(m,c,oldName){
   const newName=document.getElementById('ren-inp').value.trim();
@@ -2016,7 +2015,23 @@ function importData(event){
 }
 function showStatus(msg){const el=document.getElementById('backup-status');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3000)}
 
-function showModal(title,body){document.getElementById('modal-title').textContent=title;document.getElementById('modal-title-tags').innerHTML='';document.getElementById('modal-body').innerHTML=body;document.getElementById('modal').style.display='flex'}
+function showModal(title,body){
+  document.getElementById('modal-title').textContent=title;document.getElementById('modal-title-tags').innerHTML='';
+  const mb=document.getElementById('modal-body');mb.innerHTML=body;document.getElementById('modal').style.display='flex';
+  // 要打字的視窗：在點擊當下立刻聚焦，iPhone 才會跳出鍵盤（延遲聚焦只會選取文字、不出鍵盤）
+  const af=mb.querySelector('[data-autofocus]');
+  if(af){af.focus();if(af.value)af.select();}
+}
+// 鍵盤跳出時，讓底部視窗貼在鍵盤上方（依可見區域調整彈窗背景的位置與高度）
+if(window.visualViewport){
+  const vv=window.visualViewport;
+  const fitModal=()=>{
+    const m=document.getElementById('modal');if(!m)return;
+    m.style.top=vv.offsetTop+'px';m.style.height=vv.height+'px';m.style.bottom='auto';
+    m.style.setProperty('--vvh',vv.height+'px');
+  };
+  vv.addEventListener('resize',fitModal);vv.addEventListener('scroll',fitModal);
+}
 function closeModal(e){if(!e||e.target===document.getElementById('modal')){if(document.activeElement)document.activeElement.blur();document.getElementById('modal').style.display='none';window.scrollTo(0,0);}}
 
 // ── iOS Touch Drag（替代 HTML5 draggable，因 iOS Safari 不支援）──
