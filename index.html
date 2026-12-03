@@ -104,6 +104,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .nval{flex:1;text-align:center;font-size:14px;font-weight:500;color:var(--text);background:var(--cream);border:.5px solid var(--border);border-radius:7px;padding:6px 2px;min-width:0;-webkit-appearance:none;outline:none}
 .nval::-webkit-inner-spin-button,.nval::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .nval[type=number]{-moz-appearance:textfield}
+.scroll.kb-pad{padding-bottom:50vh}
 .tbtn{width:32px;height:32px;background:var(--coral-l);border:none;border-radius:7px;color:var(--coral);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 .set-actions{display:flex;justify-content:space-between;margin-top:6px}
 .sa-btn{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;padding:6px 0}
@@ -1358,19 +1359,39 @@ function getLastWeight(name){
 function addToSession(n){
   if(!session[n]){const last=getLastWeight(n);session[n]=[{w:last?last.w:20,r:last?last.r:10}]}
   renderRecCards();autoSaveDraft();
+  // 新增後捲到這個動作的卡片
+  const card=[...document.querySelectorAll('#rec-cards .excard')].find(c=>c.dataset.ex===n);
+  const sc=card&&card.closest('.scroll');
+  if(sc){const d=card.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;sc.scrollBy({top:d,behavior:'smooth'});}
+}
+// 點重量／次數欄位：全選、底部加留白，等鍵盤出來後把欄位捲到可見區域上半部
+function nvalFocus(el){
+  el.select();
+  const sc=el.closest('.scroll');if(!sc)return;
+  sc.classList.add('kb-pad');
+  setTimeout(()=>{
+    if(document.activeElement!==el)return;
+    const vv=window.visualViewport,top=vv?vv.offsetTop:0,h=vv?vv.height:window.innerHeight;
+    const r=el.getBoundingClientRect();
+    sc.scrollBy({top:r.top-(top+h*0.4),behavior:'smooth'});
+  },350);
+}
+function nvalBlur(el){
+  const sc=el.closest('.scroll');if(!sc)return;
+  setTimeout(()=>{if(!(document.activeElement&&document.activeElement.classList.contains('nval')))sc.classList.remove('kb-pad');},150);
 }
 function renderRecCards(){
   const keys=Object.keys(session).reverse();
   document.getElementById('ex-empty').style.display=keys.length?'none':'block';
   document.getElementById('rec-cards').innerHTML=keys.map(name=>{
     const sets=session[name];
-    return`<div class="excard">
+    return`<div class="excard" data-ex="${name}">
       <div class="excard-head"><span class="excard-name">${name}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')">🗑</button></div>
       <div class="set-cols"><span></span><div class="set-col-lbl">重量(kg)</div><div class="set-col-lbl">次數</div><span></span></div>
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
-        <div class="nctrl"><button class="nbtn" onclick="adjW('${name}',${i},-1)">−</button><input class="nval" type="number" inputmode="decimal" value="${s.w}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="this.select();setTimeout(()=>this.scrollIntoView({behavior:'smooth',block:'center'}),350)"><button class="nbtn" onclick="adjW('${name}',${i},1)">＋</button></div>
-        <div class="nctrl"><button class="nbtn" onclick="adj('${name}',${i},'r',-1)">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="this.select()"><button class="nbtn" onclick="adj('${name}',${i},'r',1)">＋</button></div>
+        <div class="nctrl"><button class="nbtn" onclick="adjW('${name}',${i},-1)">−</button><input class="nval" type="number" inputmode="decimal" value="${s.w}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adjW('${name}',${i},1)">＋</button></div>
+        <div class="nctrl"><button class="nbtn" onclick="adj('${name}',${i},'r',-1)">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',1)">＋</button></div>
       </div>`).join('')}
       <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button><button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
