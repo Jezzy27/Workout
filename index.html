@@ -1588,7 +1588,7 @@ function manageDB(restoreScroll){
             ${exs.map(e=>`
               <div class="db-ex-row" data-name="${e}">
                 <span class="db-handle" data-kind="ex">⠿</span>
-                <span class="db-ex-lbl" onclick="dbExMenu(this)">${e}</span>
+                <span class="db-ex-lbl" onclick="dbExRename(this)">${e}</span>
                 <button class="db-btn-del" onclick="dbExDel(this)">✕</button>
               </div>`).join('')}
           </div>
@@ -1615,17 +1615,8 @@ function dbRowInfo(el){
   const row=el.closest('.db-ex-row'),zone=el.closest('.db-cat-zone');
   return{m:zone.dataset.muscle,c:zone.dataset.cat,e:row.dataset.name};
 }
-// 點動作名稱：重新命名／移動到…／刪除
-function dbExMenu(el){
-  const{m,c,e}=dbRowInfo(el);
-  const btn='display:block;width:100%;padding:14px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:15px;color:var(--text);cursor:pointer;margin-bottom:8px';
-  showModal(e,`
-    <div style="font-size:12px;color:var(--muted);margin:-6px 0 14px">${m} › ${c}</div>
-    <button style="${btn}" onclick="renameExPrompt('${dbEsc(m)}','${dbEsc(c)}','${dbEsc(e)}')">重新命名</button>
-    <button style="${btn}" onclick="moveExPrompt('${dbEsc(m)}','${dbEsc(c)}','${dbEsc(e)}')">移動到其他類別…</button>
-    <button style="${btn};color:var(--coral)" onclick="confirmDelExFromSettings('${dbEsc(m)}','${dbEsc(c)}','${dbEsc(e)}')">刪除</button>
-    <div class="modal-btns"><button class="m-cancel" onclick="manageDB()">返回</button></div>`);
-}
+// 點動作名稱：直接改名
+function dbExRename(el){const{m,c,e}=dbRowInfo(el);renameExPrompt(m,c,e);}
 function dbExDel(el){const{m,c,e}=dbRowInfo(el);confirmDelExFromSettings(m,c,e);}
 // 依畫面上的順序重建資料庫並儲存
 function dbSaveFromDOM(){
