@@ -162,6 +162,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .modal-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:16px}
 .modal h3{font-size:17px;font-weight:500;color:var(--text);margin-bottom:0;flex-shrink:0}
 .share-screen{background:#0d0a08}
+.data-card{margin:0 20px 14px;background:var(--card);border-radius:16px;border:.5px solid var(--border);padding:14px 16px}
+.data-card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.data-legend{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);font-weight:400}
+.data-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.dm-row{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--border)}
+.dm-row:last-child{border-bottom:none}
+.dm-name{font-size:13px;color:var(--text)}
+.dm-bar{height:8px;border-radius:4px;background:#F1ECE7;overflow:hidden}
+.dm-bar span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#F0997A,var(--coral))}
+.dm-sets{font-size:13px;font-weight:600;color:var(--coral);text-align:right}
+.dm-last{grid-column:2/4;font-size:11px;color:var(--muted);margin-top:-4px}
+.dm-last.stale{color:var(--coral)}
 /* 手機橫放時蓋上提示（iOS 網頁 App 無法鎖定直式）；只針對手機高度，電腦不受影響 */
 #rotate-hint{display:none;position:fixed;inset:0;z-index:10000;background:var(--cream);flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);font-size:15px}
 #rotate-hint svg{color:var(--coral)}
@@ -293,6 +305,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
   <div class="tabs-wrap"><div class="tabs">
     <button class="tab on" onclick="goTab('s-home',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>日曆</button>
     <button class="tab" onclick="goTab('s-pr',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></span>趨勢</button>
+    <button class="tab" onclick="goTab('s-data',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="10"/></svg></span>數據</button>
     <button class="tab" onclick="goTab('s-inbody',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>InBody</button>
     <button class="tab" onclick="goTab('s-settings',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>設定</button>
   </div></div>
@@ -351,12 +364,41 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
   <div class="tabs-wrap"><div class="tabs">
     <button class="tab" onclick="goTab('s-home',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>日曆</button>
     <button class="tab on" onclick="goTab('s-pr',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></span>趨勢</button>
+    <button class="tab" onclick="goTab('s-data',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="10"/></svg></span>數據</button>
     <button class="tab" onclick="goTab('s-inbody',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>InBody</button>
     <button class="tab" onclick="goTab('s-settings',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>設定</button>
   </div></div>
 </div>
 
 <!-- INBODY -->
+<div id="s-data" class="screen">
+  <div class="scroll">
+    <div class="pr-header"><h1>數據</h1></div>
+    <div class="vol-toggle" id="data-range">
+      <button class="vol-toggle-btn on" data-r="week" onclick="setDataRange('week')">本週</button>
+      <button class="vol-toggle-btn" data-r="month" onclick="setDataRange('month')">本月</button>
+      <button class="vol-toggle-btn" data-r="year" onclick="setDataRange('year')">今年</button>
+    </div>
+    <div class="data-card">
+      <div class="data-card-title"><span id="data-body-title">肌群熱力圖</span><span class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</span></div>
+      <canvas id="data-body" style="display:block;width:100%"></canvas>
+    </div>
+    <div class="data-card">
+      <div class="data-card-title"><span>各肌群組數</span></div>
+      <div id="data-muscles"></div>
+    </div>
+    <div style="height:20px"></div>
+    <div class="tabs-spacer"></div>
+  </div>
+  <div class="tabs-wrap"><div class="tabs">
+    <button class="tab" onclick="goTab('s-home',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>日曆</button>
+    <button class="tab" onclick="goTab('s-pr',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></span>趨勢</button>
+    <button class="tab on" onclick="goTab('s-data',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="10"/></svg></span>數據</button>
+    <button class="tab" onclick="goTab('s-inbody',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>InBody</button>
+    <button class="tab" onclick="goTab('s-settings',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>設定</button>
+  </div></div>
+</div>
+
 <div id="s-inbody" class="screen">
   <div class="inbody-header">
     <h1>InBody</h1>
@@ -370,6 +412,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
   <div class="tabs-wrap"><div class="tabs">
     <button class="tab" onclick="goTab('s-home',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>日曆</button>
     <button class="tab" onclick="goTab('s-pr',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></span>趨勢</button>
+    <button class="tab" onclick="goTab('s-data',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="10"/></svg></span>數據</button>
     <button class="tab on" onclick="goTab('s-inbody',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>InBody</button>
     <button class="tab" onclick="goTab('s-settings',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>設定</button>
   </div></div>
@@ -495,6 +538,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
   <div class="tabs-wrap"><div class="tabs">
     <button class="tab" onclick="goTab('s-home',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></span>日曆</button>
     <button class="tab" onclick="goTab('s-pr',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></span>趨勢</button>
+    <button class="tab" onclick="goTab('s-data',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="13"/><line x1="12" y1="20" x2="12" y2="5"/><line x1="18" y1="20" x2="18" y2="10"/></svg></span>數據</button>
     <button class="tab" onclick="goTab('s-inbody',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="3"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg></span>InBody</button>
     <button class="tab on" onclick="goTab('s-settings',this)"><span class="ti"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>設定</button>
   </div></div>
@@ -1044,6 +1088,7 @@ function go(id){
   if(id==='s-home')renderCal();
   if(id==='s-pr')renderPR();
   if(id==='s-inbody')renderInBody();
+  if(id==='s-data')renderData();
   if(id==='s-settings')renderSettings();
 }
 // 底部分頁的橘色滑塊：每個畫面各有一條 tab bar，切換時在新畫面從舊位置滑到新位置
@@ -2139,22 +2184,25 @@ function muscleRegions(name){
   return r;
 }
 // 在 canvas 上畫正面＋背面人形；x,y 為左上角，w 為總寬
-function drawBody(ctx,active,x,y,w){
+// active：Set（亮的區塊）或 Map（區塊 → 0~1 的深淺）；opt 可換配色（預設為深色照片上的白線版）
+function drawBody(ctx,active,x,y,w,opt){
+  const o=Object.assign({sil:'rgba(255,255,255,0.07)',part:'rgba(255,255,255,0.42)',partOn:'rgba(255,255,255,0.7)',detail:'rgba(255,255,255,0.3)',outline:'rgba(255,255,255,0.92)',hot:a=>`rgba(255,107,44,${a})`},opt||{});
+  const lv=k=>active instanceof Map?(active.get(k)||0):(active.has(k)?1:0);
   const s=w/410;
   const sil=new Path2D(BODY_OUTLINE+' L100,6 Z'),outline=new Path2D(BODY_OUTLINE);
   const both=(fn)=>{fn();ctx.save();ctx.translate(200,0);ctx.scale(-1,1);fn();ctx.restore();};
   [[BODY_FRONT,BODY_FRONT_DETAIL,0],[BODY_BACK,BODY_BACK_DETAIL,210]].forEach(([parts,details,dx])=>{
     ctx.save();ctx.translate(x+dx*s,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
-    both(()=>{ctx.fillStyle='rgba(255,255,255,0.07)';ctx.fill(sil);});
+    both(()=>{ctx.fillStyle=o.sil;ctx.fill(sil);});
     Object.entries(parts).forEach(([k,d])=>{
-      const p=new Path2D(d),on=active.has(k);
+      const p=new Path2D(d),a=lv(k);
       both(()=>{
-        if(on){ctx.fillStyle='#FF6B2C';ctx.fill(p);}
-        ctx.strokeStyle=`rgba(255,255,255,${on?0.7:0.42})`;ctx.lineWidth=0.8;ctx.stroke(p);
+        if(a>0){ctx.fillStyle=o.hot(a);ctx.fill(p);}
+        ctx.strokeStyle=a>0?o.partOn:o.part;ctx.lineWidth=0.8;ctx.stroke(p);
       });
     });
-    details.forEach(d=>{const p=new Path2D(d);both(()=>{ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=0.7;ctx.stroke(p);});});
-    both(()=>{ctx.strokeStyle='rgba(255,255,255,0.92)';ctx.lineWidth=1.3;ctx.stroke(outline);});
+    details.forEach(d=>{const p=new Path2D(d);both(()=>{ctx.strokeStyle=o.detail;ctx.lineWidth=0.7;ctx.stroke(p);});});
+    both(()=>{ctx.strokeStyle=o.outline;ctx.lineWidth=1.3;ctx.stroke(outline);});
     ctx.restore();
   });
 }
@@ -2317,6 +2365,54 @@ const TAUNTS=['細狗 我看你還是別練了吧～','蛤！你有在健身哦�
   show();
   setInterval(()=>{el.classList.remove('show');setTimeout(show,650);},10000);
 })();
+
+// ══ 數據頁：肌群熱力圖 ══
+let dataRange='week';
+function setDataRange(r){
+  dataRange=r;
+  document.querySelectorAll('#data-range .vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
+  renderData();
+}
+function dataRangeStart(r){
+  const now=new Date();now.setHours(0,0,0,0);
+  if(r==='week'){const d=now.getDay();now.setDate(now.getDate()-(d===0?6:d-1));return now;}
+  if(r==='month')return new Date(now.getFullYear(),now.getMonth(),1);
+  return new Date(now.getFullYear(),0,1);
+}
+function renderData(){
+  const logs=loadLogs(),db=loadDB(),exToMuscle={};
+  Object.entries(db).forEach(([m,cats])=>Object.values(cats).forEach(exs=>exs.forEach(e=>{exToMuscle[e]=m;})));
+  const start=dataRangeStart(dataRange),today=new Date();today.setHours(0,0,0,0);
+  const toDate=ds=>{const p=ds.split('/');return new Date(+p[0],p[1]-1,+p[2]);};
+  const sets={},last={};
+  logs.forEach(l=>{
+    const d=toDate(l.date);
+    (l.exercises||[]).forEach(e=>{
+      const m=exToMuscle[e.name];if(!m)return;
+      if(d>=start&&d<=today)sets[m]=(sets[m]||0)+(e.sets||[]).length;
+      if(d<=today&&(!last[m]||d>last[m]))last[m]=d;
+    });
+  });
+  // 人形：同一區塊可能來自多個肌群，組數相加；深淺依最多的區塊分三級
+  const reg=new Map();
+  Object.entries(sets).forEach(([m,n])=>muscleRegions(m).forEach(r=>reg.set(r,(reg.get(r)||0)+n)));
+  const maxR=Math.max(0,...reg.values()),lv=new Map();
+  reg.forEach((v,k)=>{if(v>0)lv.set(k,[0.3,0.6,0.95][Math.min(2,Math.ceil(v/maxR*3)-1)]);});
+  const cv=document.getElementById('data-body');
+  const w=cv.clientWidth||300,bw=w*0.86,h=Math.round(bw*420/410)+4,dpr=window.devicePixelRatio||1;
+  cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  drawBody(ctx,lv,(w-bw)/2,2,bw,{sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`});
+  // 各肌群：組數長條 + 上次練是幾天前（超過 7 天標橘色）
+  const muscles=Object.keys(db),maxS=Math.max(1,...muscles.map(m=>sets[m]||0));
+  document.getElementById('data-muscles').innerHTML=muscles.map(m=>{
+    const n=sets[m]||0;
+    const days=last[m]?Math.round((today-last[m])/86400000):null;
+    const lastTxt=days===null?'還沒練過':days===0?'今天有練':`${days} 天前練過`;
+    return`<div class="dm-row"><span class="dm-name">${m}</span><div class="dm-bar"><span style="width:${n/maxS*100}%"></span></div><span class="dm-sets"${n?'':' style="color:var(--muted);font-weight:400"'}>${n} 組</span><span></span><span class="dm-last${days===null||days>=7?' stale':''}">${lastTxt}</span></div>`;
+  }).join('');
+}
+window.addEventListener('resize',()=>{if(document.getElementById('s-data')?.classList.contains('active'))renderData();});
 
 initApp();
 </script>
