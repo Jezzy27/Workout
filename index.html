@@ -748,9 +748,7 @@ function loadLogs(){try{return JSON.parse(localStorage.getItem('wt_logs'))||[]}c
 function saveLogs(d){try{localStorage.setItem('wt_logs',JSON.stringify(d))}catch(e){}}
 function loadPins(){try{return JSON.parse(localStorage.getItem('wt_pins'))||[]}catch(e){return[]}}
 function savePins(d){try{localStorage.setItem('wt_pins',JSON.stringify(d));syncSettings();}catch(e){}}
-// 輔助動作（重量越輕越強）；從未設定過時預設包含「輔助引體向上」
-const DEFAULT_ASSIST=['輔助引體向上'];
-function loadAssist(){try{const v=JSON.parse(localStorage.getItem('wt_assist'));return v||[...DEFAULT_ASSIST]}catch(e){return[...DEFAULT_ASSIST]}}
+function loadAssist(){try{return JSON.parse(localStorage.getItem('wt_assist'))||[]}catch(e){return[]}}
 function saveAssist(d){try{localStorage.setItem('wt_assist',JSON.stringify(d));syncSettings();}catch(e){}}
 function loadMusclePins(){try{return JSON.parse(localStorage.getItem('wt_muscle_pins'))||null}catch(e){return null}}
 function saveMusclePins(d){try{localStorage.setItem('wt_muscle_pins',JSON.stringify(d));syncSettings();}catch(e){}}
