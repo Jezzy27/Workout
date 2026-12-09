@@ -468,6 +468,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 <!-- INBODY -->
 <div id="s-data" class="screen">
   <div class="scroll">
+    <div class="pr-sticky">
     <div class="pr-header"><h1>分析</h1></div>
     <div class="vol-toggle" id="data-range">
       <button class="vol-toggle-btn on" data-r="week" onclick="setDataRange('week')">週</button>
@@ -478,6 +479,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <button class="cal-arrow" onclick="shiftDataRange(-1)">‹</button>
       <span class="cal-month" id="data-range-label"></span>
       <button class="cal-arrow" id="data-next" onclick="shiftDataRange(1)">›</button>
+    </div>
     </div>
     <div class="data-card">
       <div class="data-card-title"><span id="data-body-title">肌群熱力圖</span><span class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</span></div>
