@@ -171,6 +171,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .data-card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .data-legend{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);font-weight:400}
 .data-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.data-sub{font-size:11px;color:var(--muted);font-weight:400}
+.dt-row{display:grid;grid-template-columns:20px 1fr auto;align-items:center;column-gap:10px;row-gap:6px;padding:9px 0;border-bottom:.5px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dt-row:last-child{border-bottom:none}
+.dt-rank{font-size:15px;font-weight:700;color:var(--muted);text-align:center}
+.dt-row:first-child .dt-rank{color:var(--coral)}
+.dt-name{font-size:14px;color:var(--text);display:flex;align-items:center;gap:6px;min-width:0}
+.dt-name b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dt-name .muscle-tag{font-size:10px;padding:2px 7px}
+.dt-sets{font-size:13px;font-weight:600;color:var(--coral)}
+.dt-row .dm-bar{grid-column:2/4;height:5px}
+.dt-empty{font-size:13px;color:var(--muted);text-align:center;padding:14px 0}
 .dm-row{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--border)}
 .dm-row:last-child{border-bottom:none}
 .dm-name{font-size:13px;color:var(--text)}
@@ -397,6 +408,10 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     <div class="data-card">
       <div class="data-card-title"><span id="data-body-title">肌群熱力圖</span><span class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</span></div>
       <canvas id="data-body" style="display:block;width:100%"></canvas>
+    </div>
+    <div class="data-card">
+      <div class="data-card-title"><span>最常練的動作</span><span class="data-sub">依組數</span></div>
+      <div id="data-top"></div>
     </div>
     <div style="height:20px"></div>
     <div class="tabs-spacer"></div>
@@ -1005,7 +1020,7 @@ let workoutDate='',curMuscle='',session={};
 let selectedEx=null,prChartInst=null,prFilter='',_openSwipe=null,prMode='pr',volWeekIdx=7,_volWeeks=[],_volData={};
 function setMode(m){
   prMode=m;volWeekIdx=7;
-  document.querySelectorAll('.vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  document.querySelectorAll('.vol-toggle-btn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
   selectedEx=null;_openSwipe=null;renderPR();
 }
 function changeVolWeek(delta){
@@ -2424,10 +2439,11 @@ function renderData(){
   document.getElementById('data-range-label').textContent=label;
   const nx=document.getElementById('data-next');nx.disabled=dataOffset>=0;nx.style.opacity=dataOffset>=0?.3:1;
   const toDate=ds=>{const p=ds.split('/');return new Date(+p[0],p[1]-1,+p[2]);};
-  const sets={};
+  const sets={},exSets={};
   logs.forEach(l=>{
     const d=toDate(l.date);
     (l.exercises||[]).forEach(e=>{
+      if(d>=start&&d<=end&&(e.sets||[]).length)exSets[e.name]=(exSets[e.name]||0)+e.sets.length;
       const m=exToMuscle[e.name];if(!m)return;
       if(d>=start&&d<=end)sets[m]=(sets[m]||0)+(e.sets||[]).length;
     });
@@ -2442,6 +2458,22 @@ function renderData(){
   cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';
   const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   drawBody(ctx,lv,(w-bw)/2,2,bw,{sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`});
+  // 最常練的動作 Top 5（依組數；同組數時照名稱排，結果才穩定）
+  const top=Object.entries(exSets).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5);
+  const topMax=top.length?top[0][1]:1;
+  document.getElementById('data-top').innerHTML=top.length?top.map(([n,c],i)=>{
+    const m=exToMuscle[n]||'';
+    return`<div class="dt-row" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${c/topMax*100}%"></span></div></div>`;
+  }).join(''):'<div class="dt-empty">這段期間沒有訓練紀錄</div>';
+}
+function htmlEsc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// 從分析頁點動作 → 跳到趨勢頁並顯示該動作的最大重量曲線
+function openTrendFor(name,muscle){
+  prMode='pr';_openSwipe=null;
+  document.querySelectorAll('.vol-toggle-btn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode==='pr'));
+  if(muscle&&prVisibleMuscles(loadDB()).includes(muscle)){prFilter=muscle;selectedEx=name;}
+  goTab('s-pr');
+  document.querySelector('#s-pr .scroll')?.scrollTo(0,0);
 }
 window.addEventListener('resize',()=>{if(document.getElementById('s-data')?.classList.contains('active'))renderData();});
 
