@@ -46,13 +46,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-arrow{background:none;border:.5px solid var(--border);border-radius:10px;width:32px;height:32px;cursor:pointer;color:var(--muted);font-size:16px;transition:color .15s,background .15s;-webkit-tap-highlight-color:transparent}
 .cal-arrow:active{color:var(--coral);background:var(--coral-l)}
 .cal-grid{padding:0 24px 20px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.cal-dow{text-align:center;font-size:11px;color:var(--muted);padding:4px 0}
+.cal-dow{text-align:center;font-size:11px;color:rgba(158,142,133,.65);padding:4px 0}
+.cal-card .cal-month{font-size:18px;font-weight:600;letter-spacing:-.2px}
 .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:14px;color:var(--text);cursor:pointer;position:relative;transition:background .15s}
-.cal-day:active{background:var(--coral-l)}.cal-day.other{color:rgba(158,142,133,0.4);pointer-events:none}.cal-day.other.checked{background:rgba(224,90,58,0.3);color:rgba(255,255,255,0.6)}.cal-day.other.draft{border:1.5px solid rgba(224,90,58,0.4)}
+.cal-day:active{background:var(--coral-l)}.cal-day.other{color:rgba(158,142,133,0.4);pointer-events:none}.cal-day.other.checked{background:rgba(250,234,229,0.55);color:rgba(224,90,58,0.4)}.cal-day.other.draft{border:1.5px dashed rgba(224,90,58,0.4)}
 .cal-day.today{font-weight:500;color:var(--coral)}.cal-day.today::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--coral);position:absolute;bottom:3px}
-.cal-day.checked{background:var(--coral);color:#fff}
+.cal-day.checked{background:var(--coral-l);color:var(--coral);font-weight:600}
+.cal-day.checked.today{background:var(--coral);color:#fff;box-shadow:0 4px 12px rgba(224,90,58,.3)}
 .cal-day.checked.today::after{background:rgba(255,255,255,0.7)}
-.cal-day.draft{border:1.5px solid var(--coral);color:var(--text)}
+.cal-day.draft{border:1.5px dashed var(--coral);color:var(--text)}
 .stats-row{display:flex;gap:10px;padding:16px 24px 4px}
 .stat-card{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:9px 8px 8px;border:none;border-bottom:2.5px solid var(--coral);box-shadow:0 1px 2px rgba(92,64,51,.04),0 8px 24px rgba(92,64,51,.07);text-align:center;position:relative}
 .stat-card.linked::after{content:'';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid var(--coral-m)}
