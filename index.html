@@ -71,13 +71,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .week-muscle-edit{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:0 6px;border-radius:6px;display:flex;align-items:center;gap:4px}
 .week-muscle-edit:hover{background:var(--border)}
 .week-muscle-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.wmc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:10px;background:var(--coral-l)}
-.wmc.ok{background:rgba(45,125,79,0.1)}
-.wmc.zero{background:#F3EFEB}
-.wmc-num{font-size:16px;font-weight:600;color:var(--coral);line-height:1}
+.wmc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0}
+.wmc-ring{position:relative;width:44px;height:44px}
+.wmc-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.wmc-ring .trk{stroke:#F1ECE7}
+.wmc-ring .bar{stroke:var(--coral);transition:stroke-dashoffset .6s ease}
+.wmc.ok .wmc-ring .bar{stroke:var(--green)}
+.wmc-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--coral);line-height:1}
 .wmc.ok .wmc-num{color:var(--green)}
-.wmc.zero .wmc-num{color:#B5A79E}
-.wmc-label{font-size:11px;color:var(--text);text-align:center;line-height:1.3}
+.wmc.zero .wmc-num{color:#C4B8B0}
+.wmc-label{font-size:11px;color:var(--text);text-align:center;line-height:1.3;white-space:nowrap}
 .wmc.zero .wmc-label{color:var(--muted)}
 .week-muscle-empty{font-size:12px;color:var(--muted);text-align:center;padding:12px 0;font-style:italic}
 .cal-hint{text-align:center;font-size:13px;color:var(--muted);padding:0 24px 16px}
@@ -1281,7 +1284,8 @@ function renderStats(){
     document.getElementById('week-muscle-row').innerHTML=pins.map(({m,target})=>{
       const s=muscleSets[m]||0;
       const ok=target>0&&s>=target;
-      return`<div class="wmc${ok?' ok':s?'':' zero'}"><span class="wmc-num">${s}</span><span class="wmc-label">${m}</span></div>`;
+      const C=2*Math.PI*19,pct=target>0?Math.min(1,s/target):(s>0?1:0);
+      return`<div class="wmc${ok?' ok':s?'':' zero'}"><div class="wmc-ring"><svg width="44" height="44" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="19" fill="none" stroke-width="3.5"/>${pct>0?`<circle class="bar" cx="22" cy="22" r="19" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}"/>`:''}</svg><span class="wmc-num">${s}</span></div><span class="wmc-label">${m}</span></div>`;
     }).join('');
   }
 }
