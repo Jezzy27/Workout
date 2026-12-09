@@ -398,10 +398,6 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <div class="data-card-title"><span id="data-body-title">肌群熱力圖</span><span class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</span></div>
       <canvas id="data-body" style="display:block;width:100%"></canvas>
     </div>
-    <div class="data-card">
-      <div class="data-card-title"><span>各肌群組數</span></div>
-      <div id="data-muscles"></div>
-    </div>
     <div style="height:20px"></div>
     <div class="tabs-spacer"></div>
   </div>
@@ -2424,17 +2420,16 @@ function dataPeriod(){
 function renderData(){
   const logs=loadLogs(),db=loadDB(),exToMuscle={};
   Object.entries(db).forEach(([m,cats])=>Object.values(cats).forEach(exs=>exs.forEach(e=>{exToMuscle[e]=m;})));
-  const{start,end,label}=dataPeriod(),today=new Date();today.setHours(0,0,0,0);
+  const{start,end,label}=dataPeriod();
   document.getElementById('data-range-label').textContent=label;
   const nx=document.getElementById('data-next');nx.disabled=dataOffset>=0;nx.style.opacity=dataOffset>=0?.3:1;
   const toDate=ds=>{const p=ds.split('/');return new Date(+p[0],p[1]-1,+p[2]);};
-  const sets={},last={};
+  const sets={};
   logs.forEach(l=>{
     const d=toDate(l.date);
     (l.exercises||[]).forEach(e=>{
       const m=exToMuscle[e.name];if(!m)return;
       if(d>=start&&d<=end)sets[m]=(sets[m]||0)+(e.sets||[]).length;
-      if(d<=today&&(!last[m]||d>last[m]))last[m]=d;
     });
   });
   // 人形：同一區塊可能來自多個肌群，組數相加；深淺依最多的區塊分三級
@@ -2447,14 +2442,6 @@ function renderData(){
   cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';
   const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   drawBody(ctx,lv,(w-bw)/2,2,bw,{sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`});
-  // 各肌群：組數長條 + 上次練是幾天前（超過 7 天標橘色）
-  const muscles=Object.keys(db),maxS=Math.max(1,...muscles.map(m=>sets[m]||0));
-  document.getElementById('data-muscles').innerHTML=muscles.map(m=>{
-    const n=sets[m]||0;
-    const days=last[m]?Math.round((today-last[m])/86400000):null;
-    const lastTxt=days===null?'還沒練過':days===0?'今天有練':`${days} 天前練過`;
-    return`<div class="dm-row"><span class="dm-name">${m}</span><div class="dm-bar"><span style="width:${n/maxS*100}%"></span></div><span class="dm-sets"${n?'':' style="color:var(--muted);font-weight:400"'}>${n} 組</span><span></span><span class="dm-last${days===null||days>=7?' stale':''}">${lastTxt}</span></div>`;
-  }).join('');
 }
 window.addEventListener('resize',()=>{if(document.getElementById('s-data')?.classList.contains('active'))renderData();});
 
