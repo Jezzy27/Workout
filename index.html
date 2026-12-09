@@ -192,6 +192,76 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .dm-last{grid-column:2/4;font-size:11px;color:var(--muted);margin-top:-4px}
 .dm-last.stale{color:var(--coral)}
 /* 手機橫放時蓋上提示（iOS 網頁 App 無法鎖定直式）；只針對手機高度，電腦不受影響 */
+/* 新手教學 */
+#tut{position:absolute;inset:0;z-index:950;background:var(--cream);display:flex;flex-direction:column;animation:tutIn .25s ease both}
+@keyframes tutIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.tut-top{display:flex;justify-content:space-between;align-items:center;padding:max(16px,calc(env(safe-area-inset-top) + 12px)) 20px 4px}
+.tut-count{font-size:13px;color:var(--muted)}
+.tut-skip{border:none;background:none;font-size:14px;color:var(--muted);padding:6px 4px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.tut-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tut-track::-webkit-scrollbar{display:none}
+.tut-slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;padding:0 28px;box-sizing:border-box;min-height:0}
+.tut-art{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 0}
+.tut-text{padding-bottom:8px}
+.tut-step{font-size:12px;color:var(--coral);font-weight:600;letter-spacing:1px;margin-bottom:6px}
+.tut-h{font-size:24px;font-weight:700;color:var(--text);margin-bottom:10px;letter-spacing:-.3px}
+.tut-p{font-size:14.5px;line-height:1.75;color:#6B5A50}
+.tut-p b{color:var(--text);font-weight:600}
+.tut-p ol{margin:0;padding-left:20px}
+.tut-bottom{padding:14px 28px max(20px,calc(env(safe-area-inset-bottom) + 12px));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tut-dots{display:flex;gap:6px}
+.tut-dots i{width:6px;height:6px;border-radius:3px;background:rgba(92,64,51,.18);transition:all .25s}
+.tut-dots i.on{width:18px;background:var(--coral)}
+.tut-next{border:none;background:var(--coral);color:#fff;font-size:15px;font-weight:500;padding:12px 26px;border-radius:14px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;min-width:120px}
+/* 示意圖 */
+.tm{width:100%;max-width:290px;background:var(--card);border-radius:20px;border:.5px solid var(--border);box-shadow:0 10px 30px rgba(92,64,51,.08);padding:14px;box-sizing:border-box;font-size:12px;color:var(--text)}
+.tm + .tm{margin-top:12px}
+.tm-col{display:flex;flex-direction:column;width:100%;max-width:290px;align-items:stretch}
+.tm-title{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.tm-muted{color:var(--muted);font-weight:400;font-size:11px}
+.tm-ring{position:relative}
+.tm-ring::after{content:'';position:absolute;inset:-5px;border:2px solid var(--coral);border-radius:inherit;animation:tmPulse 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes tmPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.06)}}
+.tm-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.tm-cal span{font-size:11px;padding:5px 0;border-radius:8px;color:var(--text)}
+.tm-cal .h{color:var(--muted);font-size:10px}
+.tm-cal .d{background:var(--coral-l);color:var(--coral);font-weight:600}
+.tm-cal .t{background:var(--coral);color:#fff;font-weight:600;border-radius:9px}
+.tm-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tm-chip{padding:4px 10px;border-radius:14px;border:.5px solid var(--border);font-size:11px;background:#fff}
+.tm-chip.on{background:var(--coral-l);border-color:var(--coral);color:var(--coral)}
+.tm-set{display:grid;grid-template-columns:18px 1fr 1fr;gap:8px;align-items:center;margin-top:6px}
+.tm-set .n{color:var(--muted);font-size:11px;text-align:center}
+.tm-box{background:var(--cream);border-radius:8px;padding:6px 0;text-align:center;font-weight:600;font-size:12px;border-radius:8px}
+.tm-box small{font-weight:400;color:var(--muted);font-size:10px;margin-left:2px}
+.tm-save{margin-top:12px;background:var(--coral);color:#fff;text-align:center;border-radius:10px;padding:8px 0;font-weight:500}
+.tm-lab{font-size:10.5px;color:var(--muted);margin:2px 0 6px;font-weight:500}
+.tm-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--cream);margin-bottom:6px;font-size:12px}
+.tm-row .g{color:var(--muted);font-size:14px;line-height:1;border-radius:6px;padding:2px 3px}
+.tm-row.lift{background:#fff;box-shadow:0 6px 16px rgba(92,64,51,.16);transform:translateX(6px) rotate(-1.2deg)}
+.tm-line{height:2px;background:var(--coral);border-radius:1px;margin:-2px 0 4px}
+.tm-swipe{display:flex;border-radius:12px;overflow:hidden;margin-top:10px}
+.tm-swipe .c{flex:1;background:var(--coral-l);border:1px solid var(--coral);border-radius:12px 0 0 12px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;margin-left:-40px;padding-left:50px}
+.tm-swipe .a{width:54px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:500}
+.tm-top{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:.5px solid var(--border);font-size:12px}
+.tm-top:last-child{border-bottom:none}
+.tm-top .r{font-weight:700;color:var(--muted);text-align:center}.tm-top:first-child .r{color:var(--coral)}
+.tm-top .s{color:var(--coral);font-weight:600}
+.tm-photo{width:150px;aspect-ratio:9/16;border-radius:16px;background:linear-gradient(160deg,#8a7a70,#4a3c35 55%,#2a211d);position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18);color:#fff;margin:0 auto}
+.tm-photo::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 35%,rgba(0,0,0,.6))}
+.tm-photo .pd{position:absolute;left:12px;top:12px;font-size:9px;opacity:.85}
+.tm-photo .pt{position:absolute;left:12px;bottom:40px;font-size:12px;font-weight:700;letter-spacing:.5px}
+.tm-photo .ps{position:absolute;left:12px;bottom:26px;font-size:8.5px;opacity:.85}
+.tm-photo .pl{position:absolute;right:10px;bottom:10px;font-size:10px;font-weight:700;color:var(--coral)}
+.tm-photo canvas{position:absolute;right:8px;bottom:62px;width:62px;height:64px}
+.tm-btns{display:flex;gap:6px;margin-top:12px}
+.tm-btns span{flex:1;text-align:center;padding:7px 0;border-radius:9px;border:.5px solid var(--border);font-size:11px;color:var(--muted);background:#fff}
+.tm-logo{font-size:44px;font-weight:700;color:var(--coral);letter-spacing:-1.5px;text-align:center}
+.tm-hero{display:flex;flex-direction:column;align-items:center;gap:18px}
+.tm-stats{display:flex;gap:8px}
+.tm-stat{background:#fff;border-radius:12px;border-bottom:2.5px solid var(--coral);padding:8px 12px;text-align:center;box-shadow:0 4px 14px rgba(92,64,51,.06)}
+.tm-stat b{display:block;font-size:18px;color:var(--coral)}
+.tm-stat span{font-size:10px;color:var(--muted)}
 #rotate-hint{display:none;position:fixed;inset:0;z-index:10000;background:var(--cream);flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted);font-size:15px}
 #rotate-hint svg{color:var(--coral)}
 @media (orientation:landscape) and (max-height:500px){#rotate-hint{display:flex}}
@@ -488,6 +558,13 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
           <div class="settings-row-left">
             <div class="settings-icon" style="background:#EEF0FA;color:#5C6BC0"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8z"/></svg></div>
             <div><div class="settings-row-title">基本資料</div><div class="settings-row-sub" id="profile-sub">尚未設定</div></div>
+          </div>
+          <span class="settings-arrow">›</span>
+        </div>
+        <div class="settings-row" onclick="openTutorial()">
+          <div class="settings-row-left">
+            <div class="settings-icon" style="background:var(--coral-l);color:var(--coral)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
+            <div><div class="settings-row-title">新手教學</div><div class="settings-row-sub">快速了解 App 的基本操作</div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
@@ -2478,6 +2555,82 @@ function openTrendFor(name,muscle){
   goTab('s-pr');
   document.querySelector('#s-pr .scroll')?.scrollTo(0,0);
 }
+// ===== 新手教學（設定 → 新手教學）=====
+const TUT_SLIDES=[
+  {h:'歡迎使用 PROFIT',p:'記錄每一次訓練，看見自己的進步。<br>接下來用幾頁帶你認識基本操作。',art:`<div class="tm-hero"><div class="tm-logo">PROFIT</div><div class="tm-stats"><div class="tm-stat"><b>3</b><span>本週訓練</span></div><div class="tm-stat"><b>42</b><span>本週組數</span></div><div class="tm-stat"><b>12</b><span>本月訓練</span></div></div></div>`},
+  {h:'記錄一次訓練',p:'<ol><li>在<b>日曆</b>點選日期，按<b>記錄訓練</b></li><li>選擇肌群，點動作加入訓練</li><li>輸入每一組的<b>重量</b>與<b>次數</b></li><li>完成後按<b>儲存記錄</b></li></ol>',art:'workout'},
+  {h:'動作資料庫',p:'在<b>設定 → 動作資料庫</b>管理你的動作。<br>按住右側 <b>⠿</b> 拖曳可以調整順序，點動作名稱可以改名，常用的動作排前面，記錄時更好找。',art:'db'},
+  {h:'進步趨勢',p:'選擇肌群與動作，查看<b>最大重量</b>的變化曲線，也可以切換成<b>訓練量</b>。<br>將動作卡片<b>往左滑</b>，可以置頂，或設為輔助型（重量越輕越好）。',art:'trend'},
+  {h:'分析',p:'用<b>肌群熱力圖</b>看看這週、這個月或今年各部位的訓練量，顏色越深代表練得越多。<br>下方列出<b>最常練的動作</b>，點一下可以直接看它的趨勢。',art:'data'},
+  {h:'分享訓練成果',p:'在日曆點選有紀錄的日期，按<b>分享</b>，拍一張照片或從相簿選取，當天的訓練資訊會自動套在照片上，存下來就能發文。',art:'share'}
+];
+function tutArt(k){
+  if(k==='workout'){
+    let cal='';['日','一','二','三','四','五','六'].forEach(d=>cal+=`<span class="h">${d}</span>`);
+    for(let i=1;i<=14;i++)cal+=i===10?`<span class="t tm-ring">${i}</span>`:`<span class="${[2,4,7].includes(i)?'d':''}">${i}</span>`;
+    return`<div class="tm-col"><div class="tm"><div class="tm-title">12 月<span class="tm-muted">點選日期</span></div><div class="tm-cal">${cal}</div></div>
+    <div class="tm"><div class="tm-chips"><span class="tm-chip">胸部</span><span class="tm-chip on">臀腿</span><span class="tm-chip">背部</span></div>
+    <div class="tm-title" style="margin-bottom:2px">槓鈴深蹲</div>
+    <div class="tm-set"><span class="n">1</span><span class="tm-box tm-ring">60<small>kg</small></span><span class="tm-box">8<small>次</small></span></div>
+    <div class="tm-set"><span class="n">2</span><span class="tm-box">60<small>kg</small></span><span class="tm-box">8<small>次</small></span></div>
+    <div class="tm-save">✓ 儲存記錄</div></div></div>`;
+  }
+  if(k==='db')return`<div class="tm"><div class="tm-title">胸部</div><div class="tm-lab">器械</div>
+    <div class="tm-row"><span>器械胸推</span><span class="g">⠿</span></div>
+    <div class="tm-line"></div>
+    <div class="tm-row lift"><span>蝴蝶機夾胸</span><span class="g tm-ring">⠿</span></div>
+    <div class="tm-row"><span>上斜器械胸推</span><span class="g">⠿</span></div>
+    <div class="tm-lab" style="margin-top:8px">自由重量</div>
+    <div class="tm-row"><span>槓鈴平板臥推</span><span class="g">⠿</span></div>
+    <div class="tm-row" style="background:none;border:1px dashed var(--border);color:var(--muted);justify-content:center">＋ 新增動作</div></div>`;
+  if(k==='trend')return`<div class="tm"><div class="tm-title">槓鈴深蹲<span class="tm-muted">最大重量</span></div>
+    <svg viewBox="0 0 260 90" style="width:100%;display:block"><defs><linearGradient id="tmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E05A3A" stop-opacity=".18"/><stop offset="1" stop-color="#E05A3A" stop-opacity="0"/></linearGradient></defs>
+    <path d="M8,72 C40,66 60,60 90,52 S140,48 170,34 S220,22 252,12 L252,88 L8,88Z" fill="url(#tmg)"/>
+    <path d="M8,72 C40,66 60,60 90,52 S140,48 170,34 S220,22 252,12" fill="none" stroke="#E05A3A" stroke-width="2.5" stroke-linecap="round"/>
+    ${[[8,72],[90,52],[170,34],[252,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#E05A3A"/>`).join('')}</svg>
+    <div class="tm-swipe"><div class="c"><span><b style="font-weight:500">槓鈴深蹲</b> <span style="color:var(--green);font-size:10.5px">↑ +5kg</span></span><span style="color:var(--coral);font-weight:600">85 kg</span></div><span class="a" style="background:#5B8FA8">輔助型</span><span class="a" style="background:var(--coral)">置頂</span></div></div>`;
+  if(k==='data')return`<div class="tm"><div class="tm-title">肌群熱力圖<span class="tm-muted">本週</span></div><canvas class="tut-body" style="width:100%;height:118px;display:block"></canvas>
+    <div class="tm-title" style="margin:10px 0 2px">最常練的動作</div>
+    <div class="tm-top"><span class="r">1</span><span>槓鈴深蹲</span><span class="s">12 組</span></div>
+    <div class="tm-top"><span class="r">2</span><span>滑輪高位下拉</span><span class="s">9 組</span></div>
+    <div class="tm-top"><span class="r">3</span><span>器械胸推</span><span class="s">8 組</span></div></div>`;
+  if(k==='share')return`<div class="tm-col" style="align-items:center"><div class="tm-photo"><span class="pd">2026.12.09</span><span class="pt">TODAY'S WORKOUT</span><span class="ps">18 SETS · 4,320 KG</span><canvas class="tut-share-body"></canvas><span class="pl">PRO</span></div>
+    <div class="tm" style="margin-top:14px;padding:10px"><div class="tm-btns" style="margin-top:0"><span class="tm-ring" style="color:var(--text)">分享</span><span>搬移日期</span><span>刪除紀錄</span></div></div></div>`;
+  return k;
+}
+function openTutorial(){
+  closeTutorial(true);
+  const n=TUT_SLIDES.length;
+  const el=document.createElement('div');el.id='tut';
+  el.innerHTML=`<div class="tut-top"><span class="tut-count" id="tut-count">1 / ${n}</span><button class="tut-skip" onclick="closeTutorial()">略過</button></div>
+    <div class="tut-track" id="tut-track">${TUT_SLIDES.map((s,i)=>`<div class="tut-slide"><div class="tut-art">${tutArt(s.art)}</div><div class="tut-text"><div class="tut-step">STEP ${i+1}</div><div class="tut-h">${s.h}</div><div class="tut-p">${s.p}</div></div></div>`).join('')}</div>
+    <div class="tut-bottom"><div class="tut-dots" id="tut-dots">${TUT_SLIDES.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button class="tut-next" id="tut-next" onclick="tutNext()">下一步</button></div>`;
+  (document.getElementById('app')||document.body).appendChild(el);
+  const tr=document.getElementById('tut-track');
+  tr.addEventListener('scroll',()=>{cancelAnimationFrame(tr._raf);tr._raf=requestAnimationFrame(tutSync);},{passive:true});
+  // 熱力圖與分享示意的小人形
+  requestAnimationFrame(()=>{
+    const hot=new Map([['quads',.95],['glutes',.6],['lats',.6],['chest',.3],['frontDelt',.3]]);
+    const c=el.querySelector('.tut-body');
+    if(c){const w=c.clientWidth||260,h=118,d=window.devicePixelRatio||1,bw=Math.min(w*.8,h*410/420);c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBody(x,hot,(w-bw)/2,0,bw,{sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`});}
+    const s=el.querySelector('.tut-share-body');
+    if(s){const w=62,h=64,d=window.devicePixelRatio||1;s.width=w*d;s.height=h*d;const x=s.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBody(x,new Set(['quads','glutes','hamstrings']),0,0,w);}
+  });
+}
+function tutIdx(){const tr=document.getElementById('tut-track');return tr?Math.round(tr.scrollLeft/tr.clientWidth):0;}
+function tutSync(){
+  const i=tutIdx(),n=TUT_SLIDES.length;
+  document.querySelectorAll('#tut-dots i').forEach((d,j)=>d.classList.toggle('on',j===i));
+  const c=document.getElementById('tut-count');if(c)c.textContent=`${i+1} / ${n}`;
+  const b=document.getElementById('tut-next');if(b)b.textContent=i>=n-1?'開始使用':'下一步';
+}
+function tutNext(){
+  const tr=document.getElementById('tut-track');if(!tr)return;
+  const i=tutIdx();
+  if(i>=TUT_SLIDES.length-1){closeTutorial();return;}
+  tr.scrollTo({left:(i+1)*tr.clientWidth,behavior:'smooth'});
+}
+function closeTutorial(now){const el=document.getElementById('tut');if(el)el.remove();}
 window.addEventListener('resize',()=>{if(document.getElementById('s-data')?.classList.contains('active'))renderData();});
 
 initApp();
