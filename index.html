@@ -2192,7 +2192,7 @@ function muscleRegions(name){
   if(/前臂/.test(name))r.push('forearms');
   if(/核心|腹/.test(name))r.push('abs','obliques');
   if(/臀/.test(name))r.push('glutes');
-  if(/小腿/.test(name))r.push('calves');else if(/股四|大腿前/.test(name))r.push('quads');else if(/腿後|膕/.test(name))r.push('hamstrings');else if(/腿/.test(name))r.push('quads','hamstrings','calves');
+  if(/小腿/.test(name))r.push('calves');else if(/股四|大腿前/.test(name))r.push('quads');else if(/腿後|膕/.test(name))r.push('hamstrings');else if(/腿/.test(name))r.push('quads','hamstrings');
   return r;
 }
 // 在 canvas 上畫正面＋背面人形；x,y 為左上角，w 為總寬
