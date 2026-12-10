@@ -1816,7 +1816,7 @@ function showPRChart(name,exMap,fromRender){
       const pt=ch.getDatasetMeta(0).data[sampled.length-1];if(!pt)return;
       g.save();g.beginPath();g.arc(pt.x,pt.y,10,0,Math.PI*2);g.strokeStyle=`rgba(${rgb},0.22)`;g.lineWidth=4;g.stroke();g.restore();}
   }],options:{responsive:true,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'}},scales:{y:{beginAtZero:false,reverse:isAssistChart,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10}}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
-  if(!fromRender){renderPR();card.scrollIntoView({behavior:'smooth'});}
+  if(!fromRender)renderPR(); // 圖表已固定在上方，不需再捲動
 }
 
 // ── 動作資料庫 ──
