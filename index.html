@@ -196,6 +196,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .backup-status{margin:12px 20px 0;background:var(--coral-l);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--coral);display:none}
 .modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(44,31,26,0.5);display:flex;align-items:flex-end;z-index:100}
 .modal{background:var(--cream);border-radius:24px 24px 0 0;padding:20px;padding-bottom:max(24px,env(safe-area-inset-bottom));width:100%;max-height:min(80vh,calc(var(--vvh,100vh) - 24px));overflow-y:auto;animation:modalUp .28s cubic-bezier(.25,.46,.45,.94) both}
+.mp-note{font-size:11px;color:var(--muted);opacity:.85;line-height:1.45;padding-left:4px}
 .modal-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:16px}
 .modal h3{font-size:17px;font-weight:500;color:var(--text);margin-bottom:0;flex-shrink:0}
 .share-screen{background:#0d0a08}
@@ -2157,6 +2158,8 @@ function addMuscleFromSettings(){
     ?`<span class="mp-chip has">${m} ✓</span>`
     :`<button class="mp-chip" onclick="confirmAddMuscleS('${m}')">＋ ${m}</button>`).join('')}</div></div>`).join('');
   showModal('新增肌群',`${groups}<div class="mp-tip">「臀腿」＝ 臀部＋股四頭＋腿後側，二選一使用：想粗略記錄選「臀腿」，想細分選後三個。「背部」已包含下背與斜方肌，同理。</div><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">返回</button></div>`);
+  const tg=document.getElementById('modal-title-tags');
+  tg.innerHTML='<div class="mp-note">肌群已對應熱力圖部位，記錄後就會在分析頁亮起</div>';tg.style.cssText='flex:1;align-self:center';
 }
 function confirmAddMuscleS(v){
   if(!v)return;
@@ -2375,7 +2378,7 @@ async function doResetData(){
   setTimeout(()=>location.reload(),800);
 }
 function showModal(title,body){
-  document.getElementById('modal-title').textContent=title;document.getElementById('modal-title-tags').innerHTML='';
+  document.getElementById('modal-title').textContent=title;document.getElementById('modal-title-tags').innerHTML='';document.getElementById('modal-title-tags').style.cssText='';
   const mb=document.getElementById('modal-body');mb.innerHTML=body;document.getElementById('modal').style.display='flex';
   // 要打字的視窗：在點擊當下立刻聚焦，iPhone 才會跳出鍵盤（延遲聚焦只會選取文字、不出鍵盤）
   const af=mb.querySelector('[data-autofocus]');
