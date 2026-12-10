@@ -2616,11 +2616,12 @@ function renderData(){
   const paint=m=>{ctx.clearRect(0,0,w,h);drawBody(ctx,m,(w-bw)/2,2,bw,pal);};
   const token=++_heatToken;
   if(_heatFlicker&&lv.size){
-    // 進入分析頁：每塊肌肉在隨機時間「柔和地」閃亮（淡入中帶兩次輕微明暗起伏），約 1.5 秒後定格
+    // 進入分析頁：練最多的部位先亮，其餘依組數多寡依序平滑淡入（不閃爍），約 1.5 秒定格
     _heatFlicker=false;
-    const KF=[0,.5,.34,.78,.68,1]; // 亮度起伏曲線（相對於最終深淺）
-    const sched=[...lv.keys()].map(k=>({k,st:Math.random()*500,dur:800+Math.random()*200}));
-    const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+    const order=[...lv.keys()].sort((x,y)=>(reg.get(y)||0)-(reg.get(x)||0));
+    const step=order.length>1?Math.min(140,800/(order.length-1)):0;
+    const sched=order.map((k,i)=>({k,st:i*step,dur:650}));
+    const ease=x=>1-Math.pow(1-x,3);
     const t0=Date.now(),D=1500;
     const frame=()=>{
       if(token!==_heatToken)return;
@@ -2629,7 +2630,7 @@ function renderData(){
       const m=new Map();
       sched.forEach(({k,st,dur})=>{
         const p=(t-st)/dur;if(p<=0)return;
-        let f=1;if(p<1){const x=p*(KF.length-1),i=Math.floor(x);f=KF[i]+(KF[i+1]-KF[i])*ease(x-i);}
+        const f=p>=1?1:ease(p);
         if(f>0.01)m.set(k,lv.get(k)*f);
       });
       paint(m);
