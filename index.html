@@ -867,10 +867,14 @@ async function initApp() {
   }
   _sb.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_IN') {
+      // 切回 App 時 Supabase 會更新登入狀態並再發一次 SIGNED_IN：同一個人就留在原頁面，什麼都不做
+      if (_user && session && session.user.id === _user.id) { _user = session.user; return; }
       _user = session.user;
       await pullFromCloud();
       document.getElementById('s-login').classList.remove('active');
-      document.getElementById('s-home').classList.add('active');syncPill(-1);
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('s-home').classList.add('active');
+      document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',(t.getAttribute('onclick')||'').includes("'s-home'")));syncPill(-1);
       renderCal();
     } else if (event === 'SIGNED_OUT') {
       _user = null;
