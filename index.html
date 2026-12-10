@@ -230,8 +230,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tut-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .tut-track::-webkit-scrollbar{display:none}
 .tut-slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;padding:0 28px;box-sizing:border-box;min-height:0}
-.tut-art{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 0}
-.tut-artcol{width:100%;display:flex;flex-direction:column;align-items:center}
+.tut-art{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 0;overflow:hidden}
+.tut-artcol{width:100%;display:flex;flex-direction:column;align-items:center;flex-shrink:0;transform-origin:center center}
 .tut-path{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-bottom:14px;font-size:12px;color:var(--muted)}
 .tut-path span{padding:3px 10px;border-radius:10px;background:rgba(92,64,51,.06);color:#6B4A3C}
 .tut-path span.f{background:#fff;box-shadow:0 1px 3px rgba(92,64,51,.1);font-weight:600;display:inline-flex;align-items:center;gap:4px}
@@ -2843,6 +2843,7 @@ function openTutorial(){
   tr.addEventListener('scroll',()=>{cancelAnimationFrame(tr._raf);tr._raf=requestAnimationFrame(tutSync);},{passive:true});
   // 熱力圖與分享示意的小人形
   requestAnimationFrame(()=>{
+    tutFit();
     const hot=new Map([['quads',.95],['glutes',.6],['lats',.6],['chest',.3],['frontDelt',.3]]);
     const c=el.querySelector('.tut-body');
     if(c){const w=c.clientWidth||260,h=118,d=window.devicePixelRatio||1,bw=Math.min(w*.8,h*410/420);c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBody(x,hot,(w-bw)/2,0,bw,{sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`});}
@@ -2850,6 +2851,16 @@ function openTutorial(){
     if(s){const w=62,h=64,d=window.devicePixelRatio||1;s.width=w*d;s.height=h*d;const x=s.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBody(x,new Set(['quads','glutes','hamstrings']),0,0,w);}
   });
 }
+// 螢幕高度不夠時，把示意圖（含路徑）等比例縮小到剛好放得下，避免被切掉或壓到下方文字
+function tutFit(){
+  document.querySelectorAll('#tut .tut-art').forEach(a=>{
+    const col=a.querySelector('.tut-artcol');if(!col)return;
+    col.style.transform='';
+    const avail=a.clientHeight-20,h=col.offsetHeight;
+    if(h>avail&&avail>0)col.style.transform=`scale(${(avail/h).toFixed(3)})`;
+  });
+}
+window.addEventListener('resize',()=>{if(document.getElementById('tut'))tutFit();});
 function tutIdx(){const tr=document.getElementById('tut-track');return tr?Math.round(tr.scrollLeft/tr.clientWidth):0;}
 function tutSync(){
   const i=tutIdx(),n=TUT_SLIDES.length;
