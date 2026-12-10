@@ -1088,14 +1088,47 @@ const IB_METRICS=[
 ];
 let ibChartInsts={};
 
+// 折線圖「十字線」：手指放在圖上任何位置，就選離手指最近的日期，畫一條淡虛線＋浮動數字；左右滑動跟著換。
+// 放開後保留，點圖以外的地方才消失。dates：完整日期（tooltip 標題用），unit：單位
+const _xhCharts=new Set();
+// 泡泡固定貼著被選中的點（點在上半部就放點下方，在下半部就放點上方，避免被切掉）
+if(window.Chart)Chart.Tooltip.positioners.xhPoint=function(items){if(!items.length)return false;const e=items[0].element,a=this.chart.chartArea;return{x:e.x,y:e.y,yAlign:e.y<(a.top+a.bottom)/2?'top':'bottom'};};
+function fullDate(d){const p=String(d).split(/[-/]/);return p.length>=3?`${p[0]}/${parseInt(p[1])}/${parseInt(p[2])}`:String(d);}
+function crosshair(dates,unit){
+  return{
+    plugin:{id:'xhair',
+      afterInit(ch){_xhCharts.add(ch);ch.canvas.style.touchAction='pan-y';},
+      afterDestroy(ch){_xhCharts.delete(ch);},
+      beforeDatasetsDraw(ch){
+        const a=ch.tooltip&&ch.tooltip.getActiveElements();if(!a||!a.length)return;
+        const x=a[0].element.x,{top,bottom}=ch.chartArea,g=ch.ctx;
+        g.save();g.beginPath();g.setLineDash([4,4]);g.moveTo(x,top);g.lineTo(x,bottom);g.lineWidth=1;g.strokeStyle='rgba(92,64,51,0.28)';g.stroke();g.restore();
+      }},
+    events:['mousemove','click','touchstart','touchmove'],
+    interaction:{mode:'index',intersect:false,axis:'x'},
+    tooltip:{backgroundColor:'rgba(255,255,255,0.96)',borderColor:'rgba(92,64,51,0.12)',borderWidth:1,cornerRadius:10,padding:{x:10,y:7},
+      titleColor:'#9E8E85',titleFont:{size:10.5,weight:'400'},titleMarginBottom:3,bodyColor:'#2C1F1A',bodyFont:{size:13,weight:'600'},
+      displayColors:false,position:'xhPoint',caretSize:5,caretPadding:8,animation:{duration:120},
+      callbacks:{title:it=>fullDate(dates[it[0].dataIndex]),label:it=>`${it.parsed.y}${unit?' '+unit:''}`}}
+  };
+}
+// 點圖以外的地方：清掉所有圖的十字線與數字
+document.addEventListener('pointerdown',e=>{
+  _xhCharts.forEach(ch=>{
+    if(e.target===ch.canvas)return;
+    if(ch.tooltip&&ch.tooltip.getActiveElements().length){ch.setActiveElements([]);ch.tooltip.setActiveElements([],{x:0,y:0});ch.update('none');}
+  });
+},true);
+
 // 與趨勢頁同風格的折線圖：漸層填色、不超出資料的曲線、白底空心點＋最新一筆實心光暈、線條光暈、淡虛線格線
-function styledLineChart(ctx,labels,values){
+function styledLineChart(ctx,labels,values,dates,unit){
   const rgb='224,90,58',color='#E05A3A',last=values.length-1;
+  const xh=crosshair(dates||labels,unit);
   const bg=c=>{const{ctx:g,chartArea:a}=c.chart;if(!a)return`rgba(${rgb},0.1)`;const gr=g.createLinearGradient(0,a.top,0,a.bottom);gr.addColorStop(0,`rgba(${rgb},0.26)`);gr.addColorStop(1,`rgba(${rgb},0)`);return gr;};
-  return new Chart(ctx,{type:'line',data:{labels,datasets:[{data:values,borderColor:color,backgroundColor:bg,borderWidth:2.5,tension:0.4,cubicInterpolationMode:'monotone',pointBackgroundColor:c=>c.dataIndex===last?color:'#fff',pointBorderColor:color,pointBorderWidth:2,pointRadius:c=>c.dataIndex===last?5.5:3,pointHoverRadius:6,fill:true}]},
-    plugins:[{id:'glow',beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor=`rgba(${rgb},0.35)`;g.shadowBlur=10;g.shadowOffsetY=4;},
+  return new Chart(ctx,{type:'line',data:{labels,datasets:[{data:values,borderColor:color,backgroundColor:bg,borderWidth:2.5,tension:0.4,cubicInterpolationMode:'monotone',pointBackgroundColor:c=>c.dataIndex===last?color:'#fff',pointBorderColor:color,pointBorderWidth:2,pointRadius:c=>c.dataIndex===last?5.5:3,pointHoverRadius:c=>c.dataIndex===last?5.5:3,pointHoverBackgroundColor:c=>c.dataIndex===last?color:'#fff',pointHoverBorderColor:color,pointHoverBorderWidth:2,fill:true}]},
+    plugins:[xh.plugin,{id:'glow',beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor=`rgba(${rgb},0.35)`;g.shadowBlur=10;g.shadowOffsetY=4;},
       afterDatasetDraw(ch){const g=ch.ctx;g.restore();const pt=ch.getDatasetMeta(0).data[last];if(!pt)return;g.save();g.beginPath();g.arc(pt.x,pt.y,10,0,Math.PI*2);g.strokeStyle=`rgba(${rgb},0.22)`;g.lineWidth=4;g.stroke();g.restore();}}],
-    options:{responsive:true,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'}},
+    options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'},tooltip:xh.tooltip},
       scales:{y:{beginAtZero:false,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10}}},
         x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
 }
@@ -1115,7 +1148,7 @@ function renderInBody(){
     const wrap=document.getElementById('ib-chart-wrap-'+m.key);
     if(data.length<1){wrap.innerHTML=`<div style="text-align:center;padding:20px 0;color:var(--muted);font-size:13px">尚無資料</div>`;return;}
     const canvas=document.createElement('canvas');canvas.height=150;wrap.appendChild(canvas);
-    ibChartInsts[m.key]=styledLineChart(canvas.getContext('2d'),data.map(r=>{const p=String(r.date).split(/[-/]/);return p[0].slice(-2)+'/'+parseInt(p[1]);}),data.map(r=>parseFloat(r[m.key])));
+    ibChartInsts[m.key]=styledLineChart(canvas.getContext('2d'),data.map(r=>{const p=String(r.date).split(/[-/]/);return p[0].slice(-2)+'/'+parseInt(p[1]);}),data.map(r=>parseFloat(r[m.key])),data.map(r=>r.date),m.unit);
   });
 }
 function addInBodyRecord(){
@@ -1865,14 +1898,15 @@ function showPRChart(name,exMap,fromRender){
   // 線下漸層：上方淡色 → 底部透明
   const chartBg=c=>{const{ctx:g,chartArea:a}=c.chart;if(!a)return`rgba(${rgb},0.1)`;const gr=g.createLinearGradient(0,a.top,0,a.bottom);gr.addColorStop(0,`rgba(${rgb},0.26)`);gr.addColorStop(1,`rgba(${rgb},0)`);return gr;};
   const sampled=sampleHistory(data.history,10);
-  prChartInst=new Chart(ctx,{type:'line',data:{labels:sampled.map(h=>fmtChartDate(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:chartColor,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointBorderColor:chartColor,pointBorderWidth:2,pointRadius:c=>c.dataIndex===sampled.length-1?5.5:3,pointHoverRadius:6,fill:true}]},plugins:[{id:'glow',
+  const xh=crosshair(sampled.map(h=>h.date),'kg');
+  prChartInst=new Chart(ctx,{type:'line',data:{labels:sampled.map(h=>fmtChartDate(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:chartColor,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointBorderColor:chartColor,pointBorderWidth:2,pointRadius:c=>c.dataIndex===sampled.length-1?5.5:3,pointHoverRadius:c=>c.dataIndex===sampled.length-1?5.5:3,pointHoverBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointHoverBorderColor:chartColor,pointHoverBorderWidth:2,fill:true}]},plugins:[xh.plugin,{id:'glow',
     // 線條光暈：只在畫線與點時加陰影（填色在 beforeDatasetsDraw 先畫好，不受影響）
     beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor=`rgba(${rgb},0.35)`;g.shadowBlur=10;g.shadowOffsetY=4;},
     afterDatasetDraw(ch){const g=ch.ctx;g.restore();
       // 最新一筆外圍一圈淡光暈
       const pt=ch.getDatasetMeta(0).data[sampled.length-1];if(!pt)return;
       g.save();g.beginPath();g.arc(pt.x,pt.y,10,0,Math.PI*2);g.strokeStyle=`rgba(${rgb},0.22)`;g.lineWidth=4;g.stroke();g.restore();}
-  }],options:{responsive:true,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'}},scales:{y:{beginAtZero:false,reverse:isAssistChart,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10}}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
+  }],options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'},tooltip:xh.tooltip},scales:{y:{beginAtZero:false,reverse:isAssistChart,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10}}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
   if(!fromRender)renderPR(); // 圖表已固定在上方，不需再捲動
 }
 
