@@ -1238,7 +1238,7 @@ function go(id){
   if(id==='s-home'){_ringAnim=true;renderCal();}
   if(id==='s-pr')renderPR();
   if(id==='s-inbody')renderInBody();
-  if(id==='s-data')renderData();
+  if(id==='s-data'){_heatFlicker=true;renderData();}
   if(id==='s-settings')renderSettings();
 }
 // 底部分頁的橘色滑塊：每個畫面各有一條 tab bar，切換時在新畫面從舊位置滑到新位置
@@ -2586,6 +2586,7 @@ function dataPeriod(){
   const y=now.getFullYear()+dataOffset;
   return{start:new Date(y,0,1),end:new Date(y,11,31),label:`${y} 年`};
 }
+let _heatFlicker=false,_heatToken=0;
 function renderData(){
   const logs=loadLogs(),db=loadDB(),exToMuscle={};
   Object.entries(db).forEach(([m,cats])=>Object.values(cats).forEach(exs=>exs.forEach(e=>{exToMuscle[e]=m;})));
@@ -2610,8 +2611,26 @@ function renderData(){
   const cv=document.getElementById('data-body');
   const w=cv.clientWidth||300,bw=w*0.86,h=Math.round(bw*420/410)+4,dpr=window.devicePixelRatio||1;
   cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';
-  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  drawBody(ctx,lv,(w-bw)/2,2,bw,{sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`});
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const pal={sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`};
+  const paint=(m,flash)=>{ctx.clearRect(0,0,w,h);drawBody(ctx,m,(w-bw)/2,2,bw,flash?Object.assign({},pal,{hot:a=>`rgba(255,${a>.9?140:110},${a>.9?90:70},${a})`}):pal);};
+  const token=++_heatToken;
+  if(_heatFlicker&&lv.size){
+    // 進入分析頁：每塊練過的肌肉在隨機時間零星閃 2～3 下（燈管通電感），約 0.8 秒後定格
+    _heatFlicker=false;
+    const sched=[...lv.keys()].map(k=>({k,f:Array.from({length:2+Math.floor(Math.random()*2)},()=>{const st=Math.random()*620;return[st,st+50+Math.random()*70];})}));
+    const t0=Date.now(),D=820;
+    const frame=()=>{
+      if(token!==_heatToken)return;
+      const t=Date.now()-t0;
+      if(t>=D){paint(lv,false);return;}
+      const m=new Map();
+      sched.forEach(({k,f})=>{if(f.some(([a,b])=>t>=a&&t<b))m.set(k,Math.min(1,lv.get(k)+0.3));});
+      paint(m,true);
+      setTimeout(frame,30);
+    };
+    frame();
+  }else{_heatFlicker=false;paint(lv,false);}
   // 最常練的動作 Top 5（依組數；同組數時照名稱排，結果才穩定）
   const top=Object.entries(exSets).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5);
   const topMax=top.length?top[0][1]:1;
