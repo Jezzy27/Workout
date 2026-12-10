@@ -672,6 +672,13 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     <div class="settings-section">
       <div class="settings-label">帳號</div>
       <div class="settings-card">
+        <div class="settings-row" onclick="openResetData()">
+          <div class="settings-row-left">
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div>
+            <div><div class="settings-row-title">刪除所有資料</div><div class="settings-row-sub">清除全部紀錄與設定，從頭開始</div></div>
+          </div>
+          <span class="settings-arrow">›</span>
+        </div>
         <div class="settings-row" onclick="doLogout()">
           <div class="settings-row-left">
             <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
@@ -2299,6 +2306,48 @@ function importData(event){
 }
 function showStatus(msg){const el=document.getElementById('backup-status');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3000)}
 
+// ── 刪除所有資料（重新開始）：需打字輸入確認文字才可執行 ──
+const RESET_PHRASE='我確定要刪除資料';
+function openResetData(){
+  showModal('刪除所有資料',`
+    <div style="font-size:13.5px;color:var(--text);line-height:1.7;margin-bottom:12px">
+      將永久刪除<b>這個帳號</b>在手機與雲端的所有資料，<b>無法復原</b>：<br>
+      <span style="color:var(--muted)">訓練紀錄、草稿、InBody、動作資料庫、個人資料與所有設定</span>
+    </div>
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:14px">建議先到「匯出備份」存一份，之後還能用「匯入備份」還原。</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px">請輸入「<span style="color:var(--text);font-weight:600">${RESET_PHRASE}</span>」以確認</div>
+    <input class="modal-input" id="reset-input" placeholder="${RESET_PHRASE}" autocomplete="off" oninput="resetInputChk()">
+    <div class="modal-btns">
+      <button class="m-cancel" onclick="closeModal()">取消</button>
+      <button class="m-ok" id="reset-btn" onclick="doResetData()" disabled style="opacity:.35">永久刪除</button>
+    </div>`);
+}
+function resetInputChk(){
+  const ok=document.getElementById('reset-input').value.trim()===RESET_PHRASE;
+  const b=document.getElementById('reset-btn');b.disabled=!ok;b.style.opacity=ok?1:.35;
+}
+async function doResetData(){
+  if(document.getElementById('reset-input').value.trim()!==RESET_PHRASE)return;
+  const b=document.getElementById('reset-btn');b.disabled=true;b.textContent='刪除中…';
+  // 先清雲端：雲端失敗就整個停下、不動本機，避免下次登入又把雲端舊資料合併回來
+  if(_user){
+    const uid=_user.id,now=new Date().toISOString();
+    const rs=await Promise.all([
+      _sb.from('workout_logs').delete().eq('user_id',uid),
+      _sb.from('workout_inbody').delete().eq('user_id',uid),
+      _sb.from('workout_drafts').delete().eq('user_id',uid),
+      _sb.from('workout_db').upsert({user_id:uid,data:JSON.parse(JSON.stringify(DEFAULT_DB)),updated_at:now},{onConflict:'user_id'}),
+      _sb.from('workout_settings').upsert({user_id:uid,data:{},updated_at:now},{onConflict:'user_id'}),
+      _sb.from('workout_profiles').upsert({user_id:uid,data:{},updated_at:now},{onConflict:'user_id'})
+    ]).catch(e=>[{error:e}]);
+    const err=rs.map(r=>r.error).find(Boolean);
+    if(err){b.disabled=false;b.textContent='永久刪除';showToast('⚠️ 刪除失敗：'+(err.message||err)+'，本機資料未變動');return;}
+  }
+  Object.keys(localStorage).filter(k=>k.startsWith('wt_')).forEach(k=>localStorage.removeItem(k));
+  closeModal();
+  showToast('已刪除所有資料');
+  setTimeout(()=>location.reload(),800);
+}
 function showModal(title,body){
   document.getElementById('modal-title').textContent=title;document.getElementById('modal-title-tags').innerHTML='';
   const mb=document.getElementById('modal-body');mb.innerHTML=body;document.getElementById('modal').style.display='flex';
