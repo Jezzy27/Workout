@@ -55,16 +55,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-day.checked.today{background:var(--coral);color:#fff;box-shadow:0 4px 12px rgba(224,90,58,.3)}
 .cal-day.checked.today::after{background:rgba(255,255,255,0.7)}
 .cal-day.draft{border:1.5px dashed var(--coral);color:var(--text)}
-.stats-row{display:flex;gap:10px;padding:16px 24px 4px}
+.stats-row{display:flex;gap:10px;padding:16px 18px 4px}
 .stat-card{flex:1;min-width:0;background:var(--card);border-radius:16px;padding:9px 8px 8px;border:none;border-bottom:2.5px solid var(--coral);box-shadow:0 2px 4px rgba(92,64,51,.05),0 12px 30px rgba(92,64,51,.12);text-align:center;position:relative}
 .stat-card.linked::after{content:'';position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:6px solid var(--coral-m)}
 .stat-num{font-size:26px;font-weight:600;color:var(--coral);line-height:1}
 .stat-label{font-size:12px;color:var(--muted);margin-top:4px}
 .stat-card.done .stat-num{color:var(--green)}
 .stat-card.done{border-color:rgba(45,125,79,0.25);border-bottom-color:var(--green);background:#f2faf5}
-.cal-card{background:var(--card);margin:12px 24px 12px;border-radius:16px;box-shadow:0 2px 4px rgba(92,64,51,.05),0 12px 30px rgba(92,64,51,.12);padding:10px 12px 12px}
+.cal-card{background:var(--card);margin:12px 18px 12px;border-radius:16px;box-shadow:0 2px 4px rgba(92,64,51,.05),0 12px 30px rgba(92,64,51,.12);padding:10px 12px 12px}
 .cal-card .cal-nav{padding:0 0 8px}
-.cal-card .cal-grid{padding:0}
+.cal-card .cal-grid{padding:0;row-gap:10px}
+.cal-card .cal-day{font-size:15px}
 .week-muscle-card{background:transparent;margin:0 24px 12px;border-radius:16px;padding:7px 14px 10px}
 .week-muscle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
 .week-muscle-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1.5px}
