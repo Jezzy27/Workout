@@ -197,6 +197,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .dt-name .muscle-tag{font-size:10px;padding:2px 7px}
 .dt-sets{font-size:13px;font-weight:600;color:var(--coral)}
 .dt-row .dm-bar{grid-column:2/4;height:5px}
+.dt-more{display:none}
+#data-top.expanded .dt-more{display:grid;animation:dtIn .25s ease both}
+@keyframes dtIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.dt-toggle{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;padding:10px 0 2px;border:none;background:none;font-size:12px;color:var(--muted);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dt-toggle svg{transition:transform .25s ease}
+#data-top.expanded .dt-toggle svg{transform:rotate(180deg)}
 .dt-empty{font-size:13px;color:var(--muted);text-align:center;padding:14px 0}
 .dm-row{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--border)}
 .dm-row:last-child{border-bottom:none}
@@ -2650,13 +2656,21 @@ function renderData(){
     };
     frame();
   }else{_heatFlicker=false;paint(lv);}
-  // 最常練的動作 Top 5（依組數；同組數時照名稱排，結果才穩定）
-  const top=Object.entries(exSets).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5);
+  // 最常練的動作：先顯示前 5 名，可展開到前 10 名（依組數；同組數時照名稱排，結果才穩定）
+  const top=Object.entries(exSets).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,10);
   const topMax=top.length?top[0][1]:1;
   document.getElementById('data-top').innerHTML=top.length?top.map(([n,c],i)=>{
     const m=exToMuscle[n]||'';
-    return`<div class="dt-row" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${c/topMax*100}%"></span></div></div>`;
-  }).join(''):'<div class="dt-empty">這段期間沒有訓練紀錄</div>';
+    return`<div class="dt-row${i>=5?' dt-more':''}" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${c/topMax*100}%"></span></div></div>`;
+  }).join('')+(top.length>5?`<button class="dt-toggle" onclick="toggleTopMore()"><span>展開更多</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>`:''):'<div class="dt-empty">這段期間沒有訓練紀錄</div>';
+  document.getElementById('data-top').classList.toggle('expanded',_topExpanded);
+  const tb=document.querySelector('#data-top .dt-toggle span');if(tb)tb.textContent=_topExpanded?'收合':'展開更多';
+}
+let _topExpanded=false;
+function toggleTopMore(){
+  _topExpanded=!_topExpanded;
+  const box=document.getElementById('data-top');box.classList.toggle('expanded',_topExpanded);
+  const tb=box.querySelector('.dt-toggle span');if(tb)tb.textContent=_topExpanded?'收合':'展開更多';
 }
 function htmlEsc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // 從分析頁點動作 → 跳到趨勢頁並顯示該動作的最大重量曲線
