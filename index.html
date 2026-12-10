@@ -2613,24 +2613,30 @@ function renderData(){
   cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';
   const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
   const pal={sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`};
-  const paint=(m,flash)=>{ctx.clearRect(0,0,w,h);drawBody(ctx,m,(w-bw)/2,2,bw,flash?Object.assign({},pal,{hot:a=>`rgba(255,${a>.9?140:110},${a>.9?90:70},${a})`}):pal);};
+  const paint=m=>{ctx.clearRect(0,0,w,h);drawBody(ctx,m,(w-bw)/2,2,bw,pal);};
   const token=++_heatToken;
   if(_heatFlicker&&lv.size){
-    // 進入分析頁：每塊練過的肌肉在隨機時間零星閃 2～3 下（燈管通電感），約 0.8 秒後定格
+    // 進入分析頁：每塊肌肉在隨機時間「柔和地」閃亮（淡入中帶兩次輕微明暗起伏），約 1.1 秒後定格
     _heatFlicker=false;
-    const sched=[...lv.keys()].map(k=>({k,f:Array.from({length:2+Math.floor(Math.random()*2)},()=>{const st=Math.random()*620;return[st,st+50+Math.random()*70];})}));
-    const t0=Date.now(),D=820;
+    const KF=[0,.45,.18,.7,.5,1]; // 亮度起伏曲線（相對於最終深淺）
+    const sched=[...lv.keys()].map(k=>({k,st:Math.random()*420,dur:520+Math.random()*180}));
+    const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+    const t0=Date.now(),D=1150;
     const frame=()=>{
       if(token!==_heatToken)return;
       const t=Date.now()-t0;
-      if(t>=D){paint(lv,false);return;}
+      if(t>=D){paint(lv);return;}
       const m=new Map();
-      sched.forEach(({k,f})=>{if(f.some(([a,b])=>t>=a&&t<b))m.set(k,Math.min(1,lv.get(k)+0.3));});
-      paint(m,true);
-      setTimeout(frame,30);
+      sched.forEach(({k,st,dur})=>{
+        const p=(t-st)/dur;if(p<=0)return;
+        let f=1;if(p<1){const x=p*(KF.length-1),i=Math.floor(x);f=KF[i]+(KF[i+1]-KF[i])*ease(x-i);}
+        if(f>0.01)m.set(k,lv.get(k)*f);
+      });
+      paint(m);
+      setTimeout(frame,16);
     };
     frame();
-  }else{_heatFlicker=false;paint(lv,false);}
+  }else{_heatFlicker=false;paint(lv);}
   // 最常練的動作 Top 5（依組數；同組數時照名稱排，結果才穩定）
   const top=Object.entries(exSets).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5);
   const topMax=top.length?top[0][1]:1;
