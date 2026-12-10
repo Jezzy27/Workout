@@ -2606,6 +2606,7 @@ function dataPeriod(){
 }
 let _heatFlicker=false,_heatToken=0;
 function renderData(){
+  const animIn=_heatFlicker; // 從其他分頁進來才播動畫
   const logs=loadLogs(),db=loadDB(),exToMuscle={};
   Object.entries(db).forEach(([m,cats])=>Object.values(cats).forEach(exs=>exs.forEach(e=>{exToMuscle[e]=m;})));
   const{start,end,label}=dataPeriod();
@@ -2661,9 +2662,15 @@ function renderData(){
   const topMax=top.length?top[0][1]:1;
   document.getElementById('data-top').innerHTML=top.length?top.map(([n,c],i)=>{
     const m=exToMuscle[n]||'';
-    return`<div class="dt-row${i>=5?' dt-more':''}" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${c/topMax*100}%"></span></div></div>`;
+    return`<div class="dt-row${i>=5?' dt-more':''}" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${animIn?0:c/topMax*100}%" data-w="${c/topMax*100}"></span></div></div>`;
   }).join('')+(top.length>5?`<button class="dt-toggle" onclick="toggleTopMore()"><span>展開更多</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>`:''):'<div class="dt-empty">這段期間沒有訓練紀錄</div>';
   document.getElementById('data-top').classList.toggle('expanded',_topExpanded);
+  // 進入分析頁時，長條從 0 依序長到該有的長度
+  if(animIn&&top.length)setTimeout(()=>{
+    const bars=document.querySelectorAll('#data-top .dm-bar span');
+    bars.forEach(b=>b.getBoundingClientRect());
+    bars.forEach((b,i)=>{b.style.transition=`width .9s cubic-bezier(.25,.8,.25,1) ${200+i*70}ms`;b.style.width=b.dataset.w+'%';});
+  },60);
   const tb=document.querySelector('#data-top .dt-toggle span');if(tb)tb.textContent=_topExpanded?'收合':'展開更多';
 }
 let _topExpanded=false;
