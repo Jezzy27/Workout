@@ -1224,7 +1224,7 @@ function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   syncPill(-1);syncToggles(false);
-  if(id==='s-home')renderCal();
+  if(id==='s-home'){_ringAnim=true;renderCal();}
   if(id==='s-pr')renderPR();
   if(id==='s-inbody')renderInBody();
   if(id==='s-data')renderData();
@@ -1313,15 +1313,23 @@ function renderStats(){
   if(!pins||pins.length===0){
     document.getElementById('week-muscle-row').innerHTML='<div class="week-muscle-empty" style="grid-column:1/-1">點右上角「編輯」選擇要追蹤的肌群</div>';
   }else{
+    const anim=_ringAnim;_ringAnim=false;
     document.getElementById('week-muscle-row').innerHTML=pins.map(({m,target})=>{
       const s=muscleSets[m]||0;
       const ok=target>0&&s>=target;
       const R=20,C=2*Math.PI*R,pct=target>0?Math.min(1,s/target):(s>0?1:0);
       const gid=ok?'wmg-g':'wmg-o';
-      return`<div class="wmc${ok?' ok':s?'':' zero'}"><div class="wmc-ring"><svg width="46" height="46" viewBox="0 0 46 46"><circle class="trk" cx="23" cy="23" r="${R}" fill="none" stroke-width="2.5"/>${pct>0?`<circle cx="23" cy="23" r="${R}" fill="none" stroke="url(#${gid})" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}"/>`:''}</svg><span class="wmc-num">${s}</span></div><span class="wmc-label">${m}</span></div>`;
+      return`<div class="wmc${ok?' ok':s?'':' zero'}"><div class="wmc-ring"><svg width="46" height="46" viewBox="0 0 46 46"><circle class="trk" cx="23" cy="23" r="${R}" fill="none" stroke-width="2.5"/>${pct>0?`<circle class="arc" cx="23" cy="23" r="${R}" fill="none" stroke="url(#${gid})" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(anim?C:C*(1-pct)).toFixed(1)}" data-off="${(C*(1-pct)).toFixed(1)}"/>`:''}</svg><span class="wmc-num">${s}</span></div><span class="wmc-label">${m}</span></div>`;
     }).join('');
+    // 進入首頁時，進度弧從 0 跑到目前進度（依序微延遲）
+    if(anim)setTimeout(()=>{
+      const arcs=document.querySelectorAll('#week-muscle-row .arc');
+      arcs.forEach(c=>c.getBoundingClientRect()); // 先讓起始狀態（空環）生效，transition 才會跑
+      arcs.forEach((c,i)=>{c.style.transition=`stroke-dashoffset 1s cubic-bezier(.25,.8,.25,1) ${i*70}ms`;c.style.strokeDashoffset=c.dataset.off+'px';});
+    },60);
   }
 }
+let _ringAnim=false;
 function renderCal(){
   renderStats();
   const logs=loadLogs(),checked=new Set(logs.map(l=>l.date));
