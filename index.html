@@ -56,11 +56,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-day.checked.today::after{background:rgba(255,255,255,0.7)}
 .cal-day.draft{background:var(--coral-l);color:var(--coral);font-weight:600}
 .stats-row{display:flex;gap:10px;padding:16px 18px 4px}
-.stat-card{flex:1;min-width:0;background:transparent;padding:6px 4px 4px;text-align:center;position:relative}
-.stat-card + .stat-card::before{content:'';position:absolute;left:-5px;top:22%;bottom:22%;width:1px;background:linear-gradient(to bottom,transparent,rgba(92,64,51,0.16),transparent)}
+.stat-card{flex:1;min-width:0;padding:11px 6px 10px;text-align:center;position:relative;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,0.82) 0%,rgba(252,236,229,0.62) 100%);border:1px solid rgba(255,255,255,0.85);box-shadow:0 1px 2px rgba(92,64,51,.04),0 8px 22px rgba(224,90,58,.08),inset 0 1px 0 rgba(255,255,255,.7);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2)}
 .stat-num{font-size:30px;font-weight:500;color:var(--text);line-height:1;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
 .stat-label{font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:1px}
 .stat-card.done .stat-num{color:var(--green)}
+.stat-card.done{background:linear-gradient(160deg,rgba(255,255,255,0.82) 0%,rgba(226,243,233,0.7) 100%);box-shadow:0 1px 2px rgba(92,64,51,.04),0 8px 22px rgba(45,125,79,.08),inset 0 1px 0 rgba(255,255,255,.7)}
 .cal-card{background:var(--card);margin:12px 18px 12px;border-radius:16px;box-shadow:0 2px 4px rgba(92,64,51,.05),0 12px 30px rgba(92,64,51,.12);padding:10px 12px 12px}
 .cal-card .cal-nav{padding:0 0 8px}
 .cal-card .cal-grid{padding:0;row-gap:10px}
