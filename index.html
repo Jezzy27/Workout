@@ -2616,12 +2616,12 @@ function renderData(){
   const paint=m=>{ctx.clearRect(0,0,w,h);drawBody(ctx,m,(w-bw)/2,2,bw,pal);};
   const token=++_heatToken;
   if(_heatFlicker&&lv.size){
-    // 進入分析頁：每塊肌肉在隨機時間「柔和地」閃亮（淡入中帶兩次輕微明暗起伏），約 1.1 秒後定格
+    // 進入分析頁：每塊肌肉在隨機時間「柔和地」閃亮（淡入中帶兩次輕微明暗起伏），約 1.5 秒後定格
     _heatFlicker=false;
-    const KF=[0,.45,.18,.7,.5,1]; // 亮度起伏曲線（相對於最終深淺）
-    const sched=[...lv.keys()].map(k=>({k,st:Math.random()*420,dur:520+Math.random()*180}));
+    const KF=[0,.5,.34,.78,.68,1]; // 亮度起伏曲線（相對於最終深淺）
+    const sched=[...lv.keys()].map(k=>({k,st:Math.random()*500,dur:800+Math.random()*200}));
     const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-    const t0=Date.now(),D=1150;
+    const t0=Date.now(),D=1500;
     const frame=()=>{
       if(token!==_heatToken)return;
       const t=Date.now()-t0;
