@@ -20,7 +20,7 @@ html,body{height:100%;background:#F0EDE8}
 @media (max-width:430px){html,body{background:var(--cream)}}
 body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;display:flex;justify-content:center;align-items:flex-start}
 #app{width:100%;max-width:430px;height:100dvh;background:var(--cream);display:flex;flex-direction:column;position:relative;overflow:hidden}
-.screen{display:none;flex-direction:column;flex:1;height:100dvh;overflow:hidden;position:relative}.screen.active{display:flex}
+.screen{display:none;flex-direction:column;flex:1;height:100dvh;overflow:hidden;position:relative;isolation:isolate}.screen.active{display:flex}
 .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
 .tabs-wrap{background:transparent;padding-bottom:env(safe-area-inset-bottom);position:absolute;bottom:0;left:0;right:0;z-index:20}.tabs-spacer{height:calc(97px + env(safe-area-inset-bottom));flex-shrink:0;pointer-events:none}.tabs{display:flex;padding:10px 12px;gap:4px;border-radius:24px;background:var(--cream);box-shadow:0 2px 20px rgba(0,0,0,0.10);border:.5px solid var(--border);margin:10px 16px}
 .tab{flex:1;padding:9px 0;border:none;background:transparent;font-size:12px;color:var(--muted);cursor:pointer;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -146,7 +146,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .vt-pill.anim{transition:transform .42s cubic-bezier(.34,1.25,.5,1),width .42s cubic-bezier(.34,1.25,.5,1)}
 .vol-toggle-btn{flex:1;padding:5px;border:none;border-radius:13px;font-size:12.5px;background:transparent;color:var(--muted);cursor:pointer;transition:color .3s ease;position:relative;z-index:1;font-family:inherit;-webkit-tap-highlight-color:transparent}
 .vol-toggle-btn.on{color:var(--coral);font-weight:500}
-.pr-sticky{position:sticky;top:0;z-index:5;background:var(--cream);padding-bottom:4px}
+.pr-sticky{position:sticky;top:0;z-index:5;background:var(--cream);padding-bottom:4px;overflow:hidden}
+.home-deco.short{height:200px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 72px,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 72px,#000 55%,transparent 100%)}
 .chart-card{margin:8px 20px;background:var(--card);border-radius:16px;padding:14px;border:.5px solid var(--border)}
 .chart-card-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:10px}
 .pr-cards{padding:0 20px;display:flex;flex-direction:column;gap:10px}
@@ -461,6 +462,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 <div id="s-pr" class="screen">
   <div class="scroll">
     <div class="pr-sticky">
+    <div class="home-deco short"><svg viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><circle cx="48" cy="52" r="26"/><path d="M22 52V112"/><path d="M86 98V64Q86 30 118 28"/><circle cx="154" cy="58" r="27"/></svg></div>
     <div class="pr-header"><h1>進步趨勢</h1></div>
     <div class="vol-toggle">
       <button class="vol-toggle-btn on" data-mode="pr" onclick="setMode('pr')">最大重量</button>
@@ -489,6 +491,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 <div id="s-data" class="screen">
   <div class="scroll">
     <div class="pr-sticky">
+    <div class="home-deco short"><svg viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><circle cx="48" cy="52" r="26"/><path d="M22 52V112"/><path d="M86 98V64Q86 30 118 28"/><circle cx="154" cy="58" r="27"/></svg></div>
     <div class="pr-header"><h1>分析</h1></div>
     <div class="vol-toggle" id="data-range">
       <button class="vol-toggle-btn on" data-r="week" onclick="setDataRange('week')">週</button>
@@ -522,6 +525,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 </div>
 
 <div id="s-inbody" class="screen">
+  <div class="home-deco"><svg viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><circle cx="48" cy="52" r="26"/><path d="M22 52V112"/><path d="M86 98V64Q86 30 118 28"/><circle cx="154" cy="58" r="27"/></svg></div>
   <div class="inbody-header">
     <h1>InBody</h1>
     <button class="inbody-add-btn" onclick="addInBodyRecord()">＋ 新增</button>
@@ -570,6 +574,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 </div>
 
 <div id="s-settings" class="screen">
+  <div class="home-deco"><svg viewBox="0 0 200 120" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"><circle cx="48" cy="52" r="26"/><path d="M22 52V112"/><path d="M86 98V64Q86 30 118 28"/><circle cx="154" cy="58" r="27"/></svg></div>
   <div class="settings-header"><h1>設定</h1></div>
   <div class="backup-status" id="backup-status"></div>
   <div class="scroll">
