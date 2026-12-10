@@ -65,6 +65,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-card .cal-nav{padding:0 0 8px}
 .cal-card .cal-grid{padding:0;row-gap:10px}
 .cal-card .cal-day{font-size:15px}
+/* 進入首頁：有練的圓圈依日期順序浮現（數字先在、圓圈從小放大＋淡入） */
+.cal-day.checked.pop{background:transparent;z-index:0;animation:calTxt .3s ease var(--d) both}
+.cal-day.checked.pop::before{content:'';position:absolute;inset:0;border-radius:50%;background:var(--coral);z-index:-1;animation:calPop .45s cubic-bezier(.25,.8,.25,1) var(--d) both}
+.cal-day.other.checked.pop::before{background:rgba(224,90,58,0.3)}
+.cal-day.checked.today.pop{box-shadow:none}
+.cal-day.checked.today.pop::before{box-shadow:0 4px 12px rgba(224,90,58,.35)}
+@keyframes calPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes calTxt{from{color:var(--text)}}
 .week-muscle-card{background:transparent;margin:0 24px 12px;border-radius:16px;padding:7px 14px 10px}
 .week-muscle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
 .sec-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1.5px}
@@ -1355,6 +1363,7 @@ function renderStats(){
 }
 let _ringAnim=false;
 function renderCal(){
+  const animCal=_ringAnim;
   renderStats();
   const logs=loadLogs(),checked=new Set(logs.map(l=>l.date));
   const now=new Date(),today=fmtDate(now);
@@ -1383,6 +1392,12 @@ function renderCal(){
     html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${i}</div>`;
   }
   document.getElementById('cal-grid').innerHTML=html;
+  // 只在切到首頁時播：依日期順序，每個間隔約 60ms，整體最長約 0.9 秒
+  if(animCal){
+    const cells=[...document.querySelectorAll('#cal-grid .cal-day.checked')],n=cells.length;
+    const step=n>1?Math.min(60,900/(n-1)):0;
+    cells.forEach((c,i)=>{c.style.setProperty('--d',Math.round(i*step)+'ms');c.classList.add('pop');});
+  }
 }
 
 function openDay(ds){
