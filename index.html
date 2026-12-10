@@ -150,8 +150,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .chart-card{margin:8px 20px;background:var(--card);border-radius:16px;padding:14px;border:.5px solid var(--border)}
 .chart-card-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:10px}
 .pr-cards{padding:0 20px;display:flex;flex-direction:column;gap:10px}
-.prcard{background:var(--card);border-radius:14px;padding:10px 15px;border:.5px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;-webkit-tap-highlight-color:transparent}
-.prcard.selected{border-color:var(--coral);background:var(--coral-l)}
+.prcard{background:rgba(255,255,255,0.62);border-radius:14px;padding:10px 15px;border:.5px solid rgba(255,255,255,0.8);position:relative;transition:background .2s,box-shadow .2s;cursor:pointer;display:flex;justify-content:space-between;align-items:center;-webkit-tap-highlight-color:transparent}
+.prcard.selected{background:#fff;border-color:transparent;box-shadow:0 2px 4px rgba(92,64,51,.05),0 10px 24px rgba(92,64,51,.1)}
+.prcard.selected::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--coral)}
 .prcard-left{min-width:0;flex:1;margin-right:10px}.prcard-left .prname{font-size:15px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:8px;min-width:0}.prname-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prcard-left .prdate{font-size:12px;color:var(--muted);margin-top:2px}
 .prcard-left .prtrend{font-size:12px;font-weight:400;color:var(--green);white-space:nowrap;flex-shrink:0}
 .prcard-right .prval{font-size:22px;line-height:1.1;font-weight:500;color:var(--coral)}.prcard-right .prlabel{font-size:11px;color:var(--muted);text-align:right}
@@ -334,10 +335,12 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .db-drop-hint{font-size:12px;color:var(--muted);text-align:center;padding:6px 0;font-style:italic}
 .pin-row.pin-dragging{opacity:.35}
 .pin-row.pin-drop-hover{border-top:2px solid var(--coral)}
-.swipe-wrap{position:relative;overflow:hidden;border-radius:14px}
+.swipe-wrap{position:relative;overflow:visible;border-radius:14px}
+.swipe-wrap.sw-on{overflow:hidden}
 .swipe-card-inner{position:relative;z-index:1;will-change:transform}
 .swipe-card-inner .prcard{margin:0;border-radius:14px}
-.swipe-actions{position:absolute;right:2px;top:2px;bottom:2px;width:134px;display:flex;gap:6px}
+.swipe-actions{position:absolute;right:2px;top:2px;bottom:2px;width:134px;display:flex;gap:6px;opacity:0;transition:opacity .15s}
+.swipe-wrap.sw-on .swipe-actions{opacity:1}
 .swipe-act-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
 .swipe-act-btn svg{display:block}
 .swipe-act-btn.act-assist{background:#EEE7E1;color:#6B5A50}.swipe-act-btn.act-assist.is-on{background:#E2D8D0;color:#5C4A40}
@@ -1748,8 +1751,9 @@ function initSwipeCards(){
   document.querySelectorAll('.swipe-wrap').forEach(wrap=>{
     const inner=wrap.querySelector('.swipe-card-inner');
     let sx=0,sy=0,dragging=false,open=false;
-    function snapClose(){open=false;inner.style.transition='transform .2s';inner.style.transform='translateX(0)';if(_openSwipe===wrap)_openSwipe=null;}
-    function snapOpen(){open=true;inner.style.transition='transform .2s';inner.style.transform=`translateX(-${W}px)`;if(_openSwipe&&_openSwipe!==wrap)_openSwipe._close();_openSwipe=wrap;}
+    // 卡片半透明：左滑按鈕平常隱藏，滑動／打開時才顯示
+    function snapClose(){open=false;inner.style.transition='transform .2s';inner.style.transform='translateX(0)';if(_openSwipe===wrap)_openSwipe=null;setTimeout(()=>{if(!open)wrap.classList.remove('sw-on');},200);}
+    function snapOpen(){open=true;wrap.classList.add('sw-on');inner.style.transition='transform .2s';inner.style.transform=`translateX(-${W}px)`;if(_openSwipe&&_openSwipe!==wrap)_openSwipe._close();_openSwipe=wrap;}
     wrap._close=snapClose;
     inner.addEventListener('touchstart',e=>{
       sx=e.touches[0].clientX;sy=e.touches[0].clientY;dragging=false;
@@ -1762,6 +1766,7 @@ function initSwipeCards(){
       if(!dragging){if(Math.abs(dy)>Math.abs(dx)*0.8)return;}
       dragging=true;
       if(Math.abs(dy)>Math.abs(dx))return;
+      wrap.classList.add('sw-on');
       inner.style.transform=`translateX(${Math.max(-W,Math.min(0,(open?-W:0)+dx))}px)`;
     },{passive:true});
     inner.addEventListener('touchend',e=>{
