@@ -173,13 +173,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .settings-header{padding: max(16px, calc(env(safe-area-inset-top) + 16px)) 24px 10px 24px}
 
 .settings-section{padding:16px 20px 0}
-.settings-label{font-size:13px;color:var(--coral);font-weight:500;margin-bottom:10px}
+.settings-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1.5px;margin:0 0 10px 4px}
 #stats-mpins,#stats-prm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 170px)}
 .settings-card{background:var(--card);border-radius:16px;border:.5px solid var(--border);overflow:hidden;margin-bottom:16px}
 .settings-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:.5px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .settings-row:last-child{border-bottom:none}
 .settings-row-left{display:flex;align-items:center;gap:12px}
-.settings-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.settings-icon{width:24px;height:34px;display:flex;align-items:center;justify-content:center;color:#6B4A3C;flex-shrink:0}
 .settings-row-title{font-size:15px;color:var(--text)}.settings-row-sub{font-size:12px;color:var(--muted);margin-top:2px}
 .settings-arrow{font-size:16px;color:var(--muted)}
 @keyframes screenUp{from{transform:translateY(48px);opacity:0}to{transform:translateY(0);opacity:1}}
@@ -596,14 +596,14 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <div class="settings-card">
         <div class="settings-row" onclick="editProfile()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#EEF0FA;color:#5C6BC0"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8z"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div>
             <div><div class="settings-row-title">基本資料</div><div class="settings-row-sub" id="profile-sub">尚未設定</div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
         <div class="settings-row" onclick="openTutorial()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:var(--coral-l);color:var(--coral)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
             <div><div class="settings-row-title">新手教學</div><div class="settings-row-sub">快速了解 App 的基本操作</div></div>
           </div>
           <span class="settings-arrow">›</span>
@@ -615,28 +615,28 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <div class="settings-card">
         <div class="settings-row" onclick="manageDB(0)">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#F1EFE8;color:#8B7B5E"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="10.5" width="4" height="3" rx="1.2"/><rect x="19" y="10.5" width="4" height="3" rx="1.2"/><rect x="5" y="8.5" width="3" height="7" rx="1"/><rect x="16" y="8.5" width="3" height="7" rx="1"/><rect x="8" y="11" width="8" height="2" rx="1"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg></div>
             <div><div class="settings-row-title">動作資料庫</div><div class="settings-row-sub" id="stats-db">載入中...</div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
         <div class="settings-row" onclick="setWeekGoal()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#FAEAE5;color:#C2623A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></div>
             <div><div class="settings-row-title">每週目標</div><div class="settings-row-sub" id="stats-goal"></div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
         <div class="settings-row" onclick="editMusclePins()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#FAEAE5;color:#C2623A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
             <div><div class="settings-row-title">首頁追蹤肌群</div><div class="settings-row-sub" id="stats-mpins"></div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
         <div class="settings-row" onclick="editPRMuscles()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#FAEAE5;color:#C2623A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,17 9,11 13,15 21,7"/><polyline points="17,7 21,7 21,11"/></svg></div>
             <div><div class="settings-row-title">趨勢頁肌群</div><div class="settings-row-sub" id="stats-prm"></div></div>
           </div>
           <span class="settings-arrow">›</span>
@@ -648,21 +648,21 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <div class="settings-card">
         <div class="settings-row" onclick="exportData()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#E6F4ED;color:#3DAA78"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c-.6 0-1-.4-1-1V4.4L8.7 6.7a1 1 0 0 1-1.4-1.4l4-4a1 1 0 0 1 1.4 0l4 4a1 1 0 0 1-1.4 1.4L13 4.4V13c0 .6-.4 1-1 1z"/><path d="M3 17a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3z"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></div>
             <div><div class="settings-row-title">匯出備份</div><div class="settings-row-sub" id="stats-backup">從未備份</div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
         <div class="settings-row" onclick="document.getElementById('import-input').click()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#FAEAE5;color:#C2623A"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 0 1 .4 1 1v8.6l2.3-2.3a1 1 0 0 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 1.4-1.4L11 11.6V3c0-.6.4-1 1-1z"/><path d="M3 17a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3z"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></div>
             <div><div class="settings-row-title">匯入備份</div><div class="settings-row-sub">從 JSON 檔案還原資料</div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
         <div class="settings-row" onclick="pushAllToCloud()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#E8F4FD;color:#2E86C1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
             <div><div class="settings-row-title">強制同步到雲端</div><div class="settings-row-sub" id="stats-logs">載入中...</div></div>
           </div>
         </div>
@@ -674,7 +674,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <div class="settings-card">
         <div class="settings-row" onclick="doLogout()">
           <div class="settings-row-left">
-            <div class="settings-icon" style="background:#F1EFE8;color:#8B7B5E"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 13v-2H7V8l-5 4 5 4v-3z"/><path d="M20 3h-9a2 2 0 0 0-2 2v4h2V5h9v14h-9v-4H9v4a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
             <div><div class="settings-row-title">登出</div><div class="settings-row-sub" id="settings-email"></div></div>
           </div>
         </div>
