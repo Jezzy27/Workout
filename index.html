@@ -481,7 +481,6 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <canvas id="prChart" height="150"></canvas>
     </div>
     </div>
-    <div id="pr-hint" class="sec-label" style="padding:4px 22px 8px">點選動作查看趨勢</div>
     <div class="pr-cards" id="pr-cards"></div>
     <div class="tabs-spacer"></div>
   </div>
@@ -1195,7 +1194,6 @@ function renderVolume(){
   const muscles=prVisibleMuscles(db);
   if(!muscles.includes(prFilter))prFilter=muscles[0]||'';
   renderPRFilters(muscles);
-  document.getElementById('pr-hint').style.display='none';
   if(!logs.length){
     document.getElementById('pr-chart-card').style.display='none';
     document.getElementById('pr-cards').innerHTML='<div class="empty-hint">完成訓練後顯示</div>';return;
@@ -1697,7 +1695,6 @@ function delExercise(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e)
 
 function renderPR(){
   if(prMode==='volume'){renderVolume();return;}
-  document.getElementById('pr-hint').style.display='';
   const logs=loadLogs(),db=loadDB(),exMap={};
   logs.forEach(w=>{(w.exercises||[]).forEach(e=>{
     if(!exMap[e.name])exMap[e.name]={history:[],muscle:'其他'};
