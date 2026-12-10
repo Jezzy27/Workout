@@ -34,9 +34,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .home-deco{position:absolute;top:0;left:0;right:0;height:300px;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(120% 90% at 100% 12%,rgba(232,149,109,0.48) 0%,rgba(232,149,109,0.18) 45%,rgba(232,149,109,0) 75%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 72px);mask-image:linear-gradient(to bottom,transparent 0,#000 72px)}
 .home-deco svg{position:absolute;top:22px;right:-22px;width:220px;opacity:.8;transform:rotate(12deg);transform-origin:50% 50%}
 .cal-header{padding: max(16px, calc(env(safe-area-inset-top) + 16px)) 24px 10px 24px}
-.cal-header h1,.pr-header h1,.inbody-header h1,.settings-header h1{font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;justify-content:center;letter-spacing:1px}
+.cal-header h1,.pr-header h1,.inbody-header h1,.settings-header h1{font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;justify-content:center;letter-spacing:1px;position:relative;top:8px}
 #s-home .cal-header{position:relative;padding-bottom:24px}
-.taunt{position:absolute;left:24px;right:24px;bottom:4px;text-align:center;height:16px;line-height:16px;font-size:12px;color:var(--coral-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.taunt{position:absolute;left:24px;right:24px;bottom:-4px;text-align:center;height:16px;line-height:16px;font-size:12px;color:var(--coral-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .taunt span{display:inline-block;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
 .taunt span.show{opacity:.85;transform:translateY(0)}
 .cal-sub{font-size:13px;color:var(--muted);margin-top:4px}
