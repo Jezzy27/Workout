@@ -141,9 +141,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .fchip{padding:7px 16px;border-radius:20px;border:.5px solid var(--border);background:var(--card);font-size:13px;color:var(--text);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .fchip.on{background:var(--coral-l);color:var(--coral);border-color:var(--coral-m)}
 .fchip-edit{flex-shrink:0;width:34px;padding:0;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);border-color:transparent;box-shadow:0 2px 8px rgba(224,90,58,0.25)}
-.vol-toggle{display:flex;margin:0 20px 4px;background:rgba(92,64,51,0.08);border-radius:20px;padding:3px}
-.vol-toggle-btn{flex:1;padding:7px;border:none;border-radius:17px;font-size:13px;background:transparent;color:var(--muted);cursor:pointer;transition:all .15s}
-.vol-toggle-btn.on{background:var(--card);color:var(--coral);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.vol-toggle{display:flex;margin:0 20px 4px;background:rgba(92,64,51,0.07);border-radius:16px;padding:3px;position:relative}
+.vt-pill{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:13px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.07),0 3px 10px rgba(92,64,51,.07);pointer-events:none;z-index:0;will-change:transform}
+.vt-pill.anim{transition:transform .42s cubic-bezier(.34,1.25,.5,1),width .42s cubic-bezier(.34,1.25,.5,1)}
+.vol-toggle-btn{flex:1;padding:5px;border:none;border-radius:13px;font-size:12.5px;background:transparent;color:var(--muted);cursor:pointer;transition:color .3s ease;position:relative;z-index:1;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.vol-toggle-btn.on{color:var(--coral);font-weight:500}
 .pr-sticky{position:sticky;top:0;z-index:5;background:var(--cream);padding-bottom:4px}
 .chart-card{margin:8px 20px;background:var(--card);border-radius:16px;padding:14px;border:.5px solid var(--border)}
 .chart-card-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:10px}
@@ -1117,7 +1119,7 @@ let workoutDate='',curMuscle='',session={};
 let selectedEx=null,prChartInst=null,prFilter='',_openSwipe=null,prMode='pr',volWeekIdx=7,_volWeeks=[],_volData={};
 function setMode(m){
   prMode=m;volWeekIdx=7;
-  document.querySelectorAll('.vol-toggle-btn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  document.querySelectorAll('.vol-toggle-btn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));syncToggles(true);
   selectedEx=null;_openSwipe=null;renderPR();
 }
 function changeVolWeek(delta){
@@ -1209,7 +1211,7 @@ function renderVolCards(){
 function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  syncPill(-1);
+  syncPill(-1);syncToggles(false);
   if(id==='s-home')renderCal();
   if(id==='s-pr')renderPR();
   if(id==='s-inbody')renderInBody();
@@ -1238,6 +1240,20 @@ function syncPill(animateFrom){
     placePill(bar,idx,true);
   }else placePill(bar,idx,false);
 }
+// 分段切換鈕（週月年／最大重量訓練量）：白色膠囊滑到選中的按鈕
+function placeToggle(tg,animate){
+  if(!tg)return;
+  let pill=tg.querySelector('.vt-pill');
+  if(!pill){pill=document.createElement('span');pill.className='vt-pill';tg.prepend(pill);}
+  const on=tg.querySelector('.vol-toggle-btn.on');
+  if(!on||!on.offsetWidth)return;
+  pill.classList.toggle('anim',!!animate&&pill.dataset.placed==='1');
+  pill.style.width=on.offsetWidth+'px';
+  pill.style.transform=`translateX(${on.offsetLeft}px)`;
+  pill.dataset.placed='1';
+}
+function syncToggles(animate){document.querySelectorAll('.screen.active .vol-toggle').forEach(t=>placeToggle(t,animate));}
+window.addEventListener('resize',()=>syncToggles(false));
 function goTab(id,btn){
   const curScr=document.querySelector('.screen.active');
   const fromIdx=activeTabIdx(curScr&&curScr.querySelector('.tabs'));
@@ -2517,7 +2533,7 @@ const TAUNTS=['細狗 我看你還是別練了吧～','蛤！你有在健身哦�
 let dataRange='week',dataOffset=0;
 function setDataRange(r){
   dataRange=r;dataOffset=0;
-  document.querySelectorAll('#data-range .vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
+  document.querySelectorAll('#data-range .vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.r===r));syncToggles(true);
   renderData();
 }
 function shiftDataRange(d){if(dataOffset+d>0)return;dataOffset+=d;renderData();}
