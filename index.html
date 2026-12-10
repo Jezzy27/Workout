@@ -67,21 +67,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-card .cal-grid{padding:0}
 .week-muscle-card{background:transparent;margin:0 24px 12px;border-radius:16px;padding:7px 14px 10px}
 .week-muscle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
-.week-muscle-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.5px}
+.week-muscle-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1.5px}
 .week-muscle-edit{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:0 6px;border-radius:6px;display:flex;align-items:center;gap:4px}
 .week-muscle-edit:hover{background:var(--border)}
 .week-muscle-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.wmc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0}
-.wmc-ring{position:relative;width:44px;height:44px}
+.wmc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 0}
+.wmc-ring{position:relative;width:46px;height:46px}
 .wmc-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.wmc-ring .trk{stroke:#F1ECE7}
-.wmc-ring .bar{stroke:var(--coral);transition:stroke-dashoffset .6s ease}
-.wmc.ok .wmc-ring .bar{stroke:var(--green)}
-.wmc-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--coral);line-height:1}
+.wmc-ring .trk{stroke:rgba(92,64,51,0.08)}
+.wmc-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:var(--coral);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
 .wmc.ok .wmc-num{color:var(--green)}
-.wmc.zero .wmc-num{color:#C4B8B0}
-.wmc-label{font-size:11px;color:var(--text);text-align:center;line-height:1.3;white-space:nowrap}
-.wmc.zero .wmc-label{color:var(--muted)}
+.wmc.zero .wmc-num{color:rgba(158,142,133,0.55);font-weight:500}
+.wmc-label{font-size:11px;color:#6B5A50;text-align:center;line-height:1.3;white-space:nowrap;letter-spacing:.3px}
+.wmc.zero .wmc-label{color:rgba(158,142,133,0.8)}
 .week-muscle-empty{font-size:12px;color:var(--muted);text-align:center;padding:12px 0;font-style:italic}
 .cal-hint{text-align:center;font-size:13px;color:var(--muted);padding:0 24px 16px}
 .workout-date-banner{margin:0 20px 10px;background:var(--coral-l);border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
@@ -403,6 +401,10 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
         <button class="week-muscle-edit" onclick="editMusclePins()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>編輯</button>
       </div>
       <div class="week-muscle-row" id="week-muscle-row"></div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <linearGradient id="wmg-o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2A283"/><stop offset="1" stop-color="#E05A3A"/></linearGradient>
+        <linearGradient id="wmg-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7CC29A"/><stop offset="1" stop-color="#2D7D4F"/></linearGradient>
+      </defs></svg>
     </div>
     <div style="height:12px"></div>
     <div class="tabs-spacer"></div>
@@ -1312,8 +1314,9 @@ function renderStats(){
     document.getElementById('week-muscle-row').innerHTML=pins.map(({m,target})=>{
       const s=muscleSets[m]||0;
       const ok=target>0&&s>=target;
-      const C=2*Math.PI*19,pct=target>0?Math.min(1,s/target):(s>0?1:0);
-      return`<div class="wmc${ok?' ok':s?'':' zero'}"><div class="wmc-ring"><svg width="44" height="44" viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="19" fill="none" stroke-width="3.5"/>${pct>0?`<circle class="bar" cx="22" cy="22" r="19" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}"/>`:''}</svg><span class="wmc-num">${s}</span></div><span class="wmc-label">${m}</span></div>`;
+      const R=20,C=2*Math.PI*R,pct=target>0?Math.min(1,s/target):(s>0?1:0);
+      const gid=ok?'wmg-g':'wmg-o';
+      return`<div class="wmc${ok?' ok':s?'':' zero'}"><div class="wmc-ring"><svg width="46" height="46" viewBox="0 0 46 46"><circle class="trk" cx="23" cy="23" r="${R}" fill="none" stroke-width="2.5"/>${pct>0?`<circle cx="23" cy="23" r="${R}" fill="none" stroke="url(#${gid})" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}"/>`:''}</svg><span class="wmc-num">${s}</span></div><span class="wmc-label">${m}</span></div>`;
     }).join('');
   }
 }
