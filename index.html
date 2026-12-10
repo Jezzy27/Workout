@@ -232,7 +232,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tut-slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;padding:0 28px;box-sizing:border-box;min-height:0}
 .tut-art{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 0}
 .tut-text{padding-bottom:8px}
-.tut-step{font-size:12px;color:var(--coral);font-weight:600;letter-spacing:1px;margin-bottom:6px}
+.tut-step{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1px;margin-bottom:10px;padding:3px 10px;border-radius:10px;background:var(--coral);color:#fff;border:1px solid var(--coral)}
+.tut-step.f{background:transparent;color:var(--muted);border-color:rgba(92,64,51,.22)}
 .tut-h{font-size:24px;font-weight:700;color:var(--text);margin-bottom:10px;letter-spacing:-.3px}
 .tut-p{font-size:14.5px;line-height:1.75;color:#6B5A50}
 .tut-p b{color:var(--text);font-weight:600}
@@ -241,6 +242,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tut-dots{display:flex;gap:6px}
 .tut-dots i{width:6px;height:6px;border-radius:3px;background:rgba(92,64,51,.18);transition:all .25s}
 .tut-dots i.on{width:18px;background:var(--coral)}
+.tut-dots i.gap{margin-left:8px}
+.tut-prev{border:none;background:none;font-size:15px;color:var(--muted);padding:12px 4px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;min-width:64px;text-align:left;transition:opacity .2s}
+.tut-prev.off{opacity:0;pointer-events:none}
+.tm-goal{display:flex;justify-content:space-between}
+.tm-gr{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--muted)}
+.tm-gring{position:relative;width:40px;height:40px}.tm-gring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.tm-ibrow{display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--muted)}.tm-ibrow b{color:var(--text);font-weight:600;margin-left:5px}
+.tm-col .tm-fab{position:absolute;right:-4px;bottom:-22px;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#EE7A55,#E05A3A);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(224,90,58,.35)}
 .tut-next{border:none;background:var(--coral);color:#fff;font-size:15px;font-weight:500;padding:12px 26px;border-radius:14px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;min-width:120px}
 /* 示意圖 */
 .tm{width:100%;max-width:290px;background:var(--card);border-radius:20px;border:.5px solid var(--border);box-shadow:0 10px 30px rgba(92,64,51,.08);padding:14px;box-sizing:border-box;font-size:12px;color:var(--text)}
@@ -2750,12 +2759,12 @@ function openTrendFor(name,muscle){
 }
 // ===== 新手教學（設定 → 新手教學）=====
 const TUT_SLIDES=[
-  {h:'歡迎使用 PROFIT',p:'記錄每一次訓練，看見自己的進步。<br>接下來用幾頁帶你認識基本操作。',art:`<div class="tm-hero"><div class="tm-logo">PROFIT</div><div class="tm-stats"><div class="tm-stat"><b>3</b><span>本週訓練</span></div><div class="tm-stat"><b>42</b><span>本週組數</span></div><div class="tm-stat"><b>12</b><span>本月訓練</span></div></div></div>`},
-  {h:'記錄一次訓練',p:'<ol><li>在<b>日曆</b>點選日期，按<b>記錄訓練</b></li><li>選擇肌群，點動作加入訓練</li><li>輸入每一組的<b>重量</b>與<b>次數</b></li><li>完成後按<b>儲存記錄</b></li></ol>',art:'workout'},
-  {h:'動作資料庫',p:'在<b>設定 → 動作資料庫</b>管理你的動作。<br>按住右側 <b>⠿</b> 拖曳可以調整順序，點動作名稱可以改名，常用的動作排前面，記錄時更好找。',art:'db'},
-  {h:'進步趨勢',p:'選擇肌群與動作，查看<b>最大重量</b>的變化曲線，也可以切換成<b>訓練量</b>。<br>將動作卡片<b>往左滑</b>，可以置頂，或設為輔助型（重量越輕越好）。',art:'trend'},
-  {h:'分析',p:'用<b>肌群熱力圖</b>看看這週、這個月或今年各部位的訓練量，顏色越深代表練得越多。<br>下方列出<b>最常練的動作</b>，點一下可以直接看它的趨勢。',art:'data'},
-  {h:'分享訓練成果',p:'在日曆點選有紀錄的日期，按<b>分享</b>，拍一張照片或從相簿選取，當天的訓練資訊會自動套在照片上，存下來就能發文。',art:'share'}
+  {t:'STEP 1',h:'記錄一次訓練',p:'<ol><li>在<b>日曆</b>點選日期，按<b>記錄訓練</b></li><li>選擇肌群，點動作加入訓練</li><li>輸入每一組的<b>重量</b>與<b>次數</b>，按<b>儲存記錄</b></li></ol><div style="margin-top:6px">還沒存的日期會顯示<b>淡橘色</b>（草稿），存好後變成<b>橘色圓圈</b>。</div>',art:'workout'},
+  {t:'STEP 2',h:'補充你的動作',p:'App 已經預設好常用動作，可以直接開始記錄。<br>找不到想練的動作，就到<b>設定 → 動作資料庫</b>新增；按住右側 <b>⠿</b> 拖曳可以調整順序。',art:'db'},
+  {t:'STEP 3',h:'看見自己的進步',p:'記錄越多，看到的越多：<br><b>趨勢</b>頁看每個動作的重量變化曲線；<b>分析</b>頁用肌群熱力圖看最近練了哪些部位。',art:'progress'},
+  {t:'特色 1',f:1,h:'每週目標',p:'到<b>設定</b>選擇<b>每週目標</b>（一週練幾次）和<b>首頁追蹤肌群</b>的組數目標，首頁會用進度圓環顯示這週的達成狀況。',art:'goal'},
+  {t:'特色 2',f:1,h:'InBody 身體數據',p:'在 <b>InBody</b> 頁按右下角 <b>＋</b>，輸入體重、骨骼肌、體脂率，就能看到身體組成的變化曲線。',art:'inbody'},
+  {t:'特色 3',f:1,h:'分享訓練成果',p:'在日曆點選有紀錄的日期，按<b>分享</b>，拍一張照片或從相簿選取，當天的訓練資訊會自動套在照片上，存下來就能發文。',art:'share'}
 ];
 function tutArt(k){
   if(k==='workout'){
@@ -2787,6 +2796,22 @@ function tutArt(k){
     <div class="tm-top"><span class="r">1</span><span>槓鈴深蹲</span><span class="s">12 組</span></div>
     <div class="tm-top"><span class="r">2</span><span>滑輪高位下拉</span><span class="s">9 組</span></div>
     <div class="tm-top"><span class="r">3</span><span>器械胸推</span><span class="s">8 組</span></div></div>`;
+  if(k==='progress')return`<div class="tm-col"><div class="tm"><div class="tm-title">槓鈴深蹲<span class="tm-muted">趨勢 · 最大重量</span></div>
+    <svg viewBox="0 0 260 70" style="width:100%;display:block"><defs><linearGradient id="tmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E05A3A" stop-opacity=".18"/><stop offset="1" stop-color="#E05A3A" stop-opacity="0"/></linearGradient></defs>
+    <path d="M8,58 C40,54 60,48 90,42 S140,38 170,26 S220,16 252,8 L252,68 L8,68Z" fill="url(#tmg)"/>
+    <path d="M8,58 C40,54 60,48 90,42 S140,38 170,26 S220,16 252,8" fill="none" stroke="#E05A3A" stroke-width="2.5" stroke-linecap="round"/>
+    ${[[8,58],[90,42],[170,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" stroke="#E05A3A" stroke-width="2"/>`).join('')}<circle cx="252" cy="8" r="4.5" fill="#E05A3A"/></svg></div>
+    <div class="tm"><div class="tm-title">肌群熱力圖<span class="tm-muted">分析 · 本週</span></div><canvas class="tut-body" style="width:100%;height:104px;display:block"></canvas></div></div>`;
+  if(k==='goal'){
+    const ring=(n,t,lab,ok)=>{const R=17,C=2*Math.PI*R,pct=Math.min(1,n/t);return`<div class="tm-gr"><div class="tm-gring"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="${R}" fill="none" stroke="rgba(92,64,51,.1)" stroke-width="2.5"/><circle cx="20" cy="20" r="${R}" fill="none" stroke="${ok?'#2D7D4F':'#E05A3A'}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b style="color:${ok?'#2D7D4F':'var(--text)'}">${n}</b></div><span>${lab}</span></div>`;};
+    return`<div class="tm-col"><div class="tm" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--muted)">本週目標</span><b style="font-size:20px;color:#2D7D4F;font-weight:600">3/3</b></div>
+    <div class="tm"><div class="tm-title">本週組數目標</div><div class="tm-goal">${ring(12,10,'胸部',1)}${ring(7,10,'背部')}${ring(4,10,'臀腿')}${ring(9,10,'肩')}</div></div></div>`;
+  }
+  if(k==='inbody')return`<div class="tm-col" style="position:relative"><div class="tm"><div class="tm-title">體重<span class="tm-muted">kg</span></div>
+    <svg viewBox="0 0 260 70" style="width:100%;display:block"><path d="M8,18 C50,22 80,30 120,34 S200,44 252,50 L252,68 L8,68Z" fill="url(#tmg2)"/><defs><linearGradient id="tmg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E05A3A" stop-opacity=".18"/><stop offset="1" stop-color="#E05A3A" stop-opacity="0"/></linearGradient></defs>
+    <path d="M8,18 C50,22 80,30 120,34 S200,44 252,50" fill="none" stroke="#E05A3A" stroke-width="2.5" stroke-linecap="round"/><circle cx="252" cy="50" r="4.5" fill="#E05A3A"/></svg>
+    <div class="tm-ibrow"><span>骨骼肌<b>33.8</b></span><span>體脂率<b>16.2%</b></span></div></div>
+    <div class="tm-fab tm-ring">＋</div></div>`;
   if(k==='share')return`<div class="tm-col" style="align-items:center"><div class="tm-photo"><span class="pd">2026.12.09</span><span class="pt">TODAY'S WORKOUT</span><span class="ps">18 SETS · 4,320 KG</span><canvas class="tut-share-body"></canvas><span class="pl">PRO</span></div>
     <div class="tm" style="margin-top:14px;padding:10px"><div class="tm-btns" style="margin-top:0"><span class="tm-ring" style="color:var(--text)">分享</span><span>搬移日期</span><span>刪除紀錄</span></div></div></div>`;
   return k;
@@ -2796,8 +2821,8 @@ function openTutorial(){
   const n=TUT_SLIDES.length;
   const el=document.createElement('div');el.id='tut';
   el.innerHTML=`<div class="tut-top"><span class="tut-count" id="tut-count">1 / ${n}</span><button class="tut-skip" onclick="closeTutorial()">略過</button></div>
-    <div class="tut-track" id="tut-track">${TUT_SLIDES.map((s,i)=>`<div class="tut-slide"><div class="tut-art">${tutArt(s.art)}</div><div class="tut-text"><div class="tut-step">STEP ${i+1}</div><div class="tut-h">${s.h}</div><div class="tut-p">${s.p}</div></div></div>`).join('')}</div>
-    <div class="tut-bottom"><div class="tut-dots" id="tut-dots">${TUT_SLIDES.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div><button class="tut-next" id="tut-next" onclick="tutNext()">下一步</button></div>`;
+    <div class="tut-track" id="tut-track">${TUT_SLIDES.map((s,i)=>`<div class="tut-slide"><div class="tut-art">${tutArt(s.art)}</div><div class="tut-text"><div class="tut-step${s.f?' f':''}">${s.t}</div><div class="tut-h">${s.h}</div><div class="tut-p">${s.p}</div></div></div>`).join('')}</div>
+    <div class="tut-bottom"><button class="tut-prev" id="tut-prev" onclick="tutPrev()">上一頁</button><div class="tut-dots" id="tut-dots">${TUT_SLIDES.map((s,i)=>`<i class="${i?'':'on'}${s.f&&!TUT_SLIDES[i-1].f?' gap':''}"></i>`).join('')}</div><button class="tut-next" id="tut-next" onclick="tutNext()">下一步</button></div>`;
   (document.getElementById('app')||document.body).appendChild(el);
   const tr=document.getElementById('tut-track');
   tr.addEventListener('scroll',()=>{cancelAnimationFrame(tr._raf);tr._raf=requestAnimationFrame(tutSync);},{passive:true});
@@ -2816,12 +2841,18 @@ function tutSync(){
   document.querySelectorAll('#tut-dots i').forEach((d,j)=>d.classList.toggle('on',j===i));
   const c=document.getElementById('tut-count');if(c)c.textContent=`${i+1} / ${n}`;
   const b=document.getElementById('tut-next');if(b)b.textContent=i>=n-1?'開始使用':'下一步';
+  const pv=document.getElementById('tut-prev');if(pv)pv.classList.toggle('off',i<=0);
 }
 function tutNext(){
   const tr=document.getElementById('tut-track');if(!tr)return;
   const i=tutIdx();
   if(i>=TUT_SLIDES.length-1){closeTutorial();return;}
   tr.scrollTo({left:(i+1)*tr.clientWidth,behavior:'smooth'});
+}
+function tutPrev(){
+  const tr=document.getElementById('tut-track');if(!tr)return;
+  const i=tutIdx();if(i<=0)return;
+  tr.scrollTo({left:(i-1)*tr.clientWidth,behavior:'smooth'});
 }
 function closeTutorial(now){const el=document.getElementById('tut');if(el)el.remove();}
 window.addEventListener('resize',()=>{if(document.getElementById('s-data')?.classList.contains('active'))renderData();});
