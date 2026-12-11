@@ -182,6 +182,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .settings-icon{width:24px;height:34px;display:flex;align-items:center;justify-content:center;color:#6B4A3C;flex-shrink:0}
 .settings-row-title{font-size:14px;color:var(--text)}.settings-row-sub{font-size:11px;color:var(--muted);margin-top:2px}
 .settings-arrow{font-size:16px;color:var(--muted)}
+.sw{position:relative;width:44px;height:26px;border-radius:13px;background:rgba(92,64,51,.16);flex-shrink:0;transition:background .25s}
+.sw::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,.7,.3,1)}
+.sw.on{background:var(--coral)}.sw.on::after{transform:translateX(18px)}
 .tut-badge{display:none;font-size:11px;font-weight:600;color:#fff;background:var(--coral);padding:3px 9px;border-radius:10px;flex-shrink:0}
 #set-tut.hint{background:linear-gradient(120deg,rgba(252,236,229,.95),rgba(255,255,255,.6))}
 #set-tut.hint .settings-icon,#set-tut.hint .settings-row-title{color:var(--coral)}
@@ -666,6 +669,13 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
           </div>
           <span class="settings-arrow">›</span>
         </div>
+        <div class="settings-row" onclick="toggleTaunt()">
+          <div class="settings-row-left">
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg></div>
+            <div><div class="settings-row-title">嘴砲跑馬燈</div><div class="settings-row-sub">首頁標題下方隨機出現的一句話</div></div>
+          </div>
+          <span class="sw" id="taunt-sw"></span>
+        </div>
       </div>
     </div>
     <div class="settings-section">
@@ -776,7 +786,7 @@ async function doLogout() {
   try { await _sb.auth.signOut(); } catch(e) { console.error(e); }
 }
 function clearLocalCache() {
-  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles'].forEach(k => localStorage.removeItem(k));
+  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles','wt_taunt'].forEach(k => localStorage.removeItem(k));
   // 草稿保留不清除，登入後由 pullFromCloud 合併（避免登出時刪掉未同步的草稿）
 }
 
@@ -813,7 +823,7 @@ async function pullFromCloud() {
   if (localStorage.getItem('wt_db')) syncDB();
   else if (db.data?.data) localStorage.setItem('wt_db', JSON.stringify(db.data.data));
 
-  const hasLocalSettings = ['wt_pins','wt_assist','wt_muscle_pins','wt_week_goal','wt_pr_muscles'].some(k => localStorage.getItem(k) !== null);
+  const hasLocalSettings = ['wt_pins','wt_assist','wt_muscle_pins','wt_week_goal','wt_pr_muscles','wt_taunt'].some(k => localStorage.getItem(k) !== null);
   if (hasLocalSettings) syncSettings();
   else if (settings.data?.data) {
     const s = settings.data.data;
@@ -822,7 +832,9 @@ async function pullFromCloud() {
     if (s.muscle_pins != null) localStorage.setItem('wt_muscle_pins', JSON.stringify(s.muscle_pins));
     if (s.week_goal != null) localStorage.setItem('wt_week_goal', s.week_goal);
     if (s.pr_muscles != null) localStorage.setItem('wt_pr_muscles', JSON.stringify(s.pr_muscles));
+    if (s.taunt != null) localStorage.setItem('wt_taunt', s.taunt ? '1' : '0');
   }
+  if (typeof applyTaunt === 'function') applyTaunt();
 
   if (localStorage.getItem('wt_profile')) syncProfile();
   else if (profile.data?.data) localStorage.setItem('wt_profile', JSON.stringify(profile.data.data));
@@ -867,7 +879,7 @@ async function syncDB() {
 }
 async function syncSettings() {
   if (!_user) return;
-  const { error } = await _sb.from('workout_settings').upsert({ user_id: _user.id, data: { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal(), pr_muscles: loadPRMuscles() }, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+  const { error } = await _sb.from('workout_settings').upsert({ user_id: _user.id, data: { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal(), pr_muscles: loadPRMuscles(), taunt: loadTauntOn() }, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
   if (error) showToast('⚠️ 同步失敗：' + error.message);
 }
 async function syncProfile() {
@@ -2691,6 +2703,17 @@ async function exportShare(){
   }
 }
 
+// ── 嘴砲跑馬燈開關（預設開；存 wt_taunt，'0'＝關）──
+function loadTauntOn(){return localStorage.getItem('wt_taunt')!=='0';}
+function applyTaunt(){
+  const on=loadTauntOn();
+  const t=document.querySelector('.taunt');if(t)t.style.display=on?'':'none';
+  const sw=document.getElementById('taunt-sw');if(sw)sw.classList.toggle('on',on);
+}
+function toggleTaunt(){
+  localStorage.setItem('wt_taunt',loadTauntOn()?'0':'1');applyTaunt();syncSettings();
+}
+applyTaunt();
 // ── 首頁標題下的小字：每 10 秒隨機換一句（淡出 → 換字 → 由下往上浮現），不和上一句重複 ──
 const TAUNTS=['細狗 我看你還是別練了吧～','蛤！你有在健身哦？','練成這樣 幹你打藥哦！？','該練腿了 三秒俠～','別在自慰逃避一切了 去健身！','我看不出來你有在練欸～','你有在健身應該很多女人追吧？','女生不喜歡太壯的','幹你玻璃哦 一天到晚在受傷','你練成這樣要不要乾脆放棄啊','欸兄弟 別練了～你不適合','全健身房就你TM最牛','今天是健身的好日子！','我怕我自己練太壯','原來你也有在健身哦？','你看起來是練身體健康的欸～','今天我就是健身房最壯的','我都可以舉鐵了 還怕什麼？','我整根腿充血 褲子快炸裂！','這翹臀 我是第一名'];
 (function(){
