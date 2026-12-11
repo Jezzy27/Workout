@@ -2991,7 +2991,7 @@ function tutSync(){
 function tutNext(){
   const tr=document.getElementById('tut-track');if(!tr)return;
   const i=tutIdx();
-  if(i>=TUT_SLIDES.length-1){closeTutorial();return;}
+  if(i>=TUT_SLIDES.length-1){closeTutorial();goTab('s-home');return;} // 開始使用 → 回首頁日曆
   tr.scrollTo({left:(i+1)*tr.clientWidth,behavior:'smooth'});
 }
 function tutPrev(){
