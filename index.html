@@ -36,6 +36,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-header{padding: max(16px, calc(env(safe-area-inset-top) + 16px)) 24px 10px 24px}
 .cal-header h1,.pr-header h1,.inbody-header h1,.settings-header h1{font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;justify-content:center;letter-spacing:1px;position:relative;top:5px}
 #s-home .cal-header{position:relative;padding-bottom:24px}
+#s-home.no-taunt .cal-header{padding-bottom:10px}
 .taunt{position:absolute;left:24px;right:24px;bottom:-1px;text-align:center;height:16px;line-height:16px;font-size:12px;color:var(--coral-m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .taunt span{display:inline-block;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
 .taunt span.show{opacity:.85;transform:translateY(0)}
@@ -2708,6 +2709,7 @@ function loadTauntOn(){return localStorage.getItem('wt_taunt')!=='0';}
 function applyTaunt(){
   const on=loadTauntOn();
   const t=document.querySelector('.taunt');if(t)t.style.display=on?'':'none';
+  const h=document.getElementById('s-home');if(h)h.classList.toggle('no-taunt',!on); // 關掉時收回標題下方留給小字的空間
   const sw=document.getElementById('taunt-sw');if(sw)sw.classList.toggle('on',on);
 }
 function toggleTaunt(){
