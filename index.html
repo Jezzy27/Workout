@@ -252,6 +252,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tut-path i{font-style:normal;color:rgba(92,64,51,.35)}
 .tut-path i.or{margin:0 2px}
 .tut-text{padding-top:14px}
+.tm-cal.fin span:not(.h){width:28px;height:28px;padding:0;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.tm-feats{display:flex;gap:10px;justify-content:center}
+.tm-feat{width:84px;background:#fff;border-radius:16px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 8px 22px rgba(92,64,51,.08);border:.5px solid var(--border)}
+.tm-feat .ic{width:38px;height:38px;border-radius:50%;background:var(--coral-l);color:var(--coral);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.tm-feat .ic svg{width:19px;height:19px}
+.tm-feat b{font-size:12.5px;color:var(--text);font-weight:600}.tm-feat span{font-size:10.5px;color:var(--muted)}
+.tm-feats.big .tm-feat{width:90px;padding:18px 6px 16px}
 .tut-step{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1px;margin-bottom:10px;padding:3px 10px;border-radius:10px;background:var(--coral);color:#fff;border:1px solid var(--coral)}
 .tut-step.f{background:transparent;color:var(--muted);border-color:rgba(92,64,51,.22)}
 .tut-h{font-size:24px;font-weight:700;color:var(--text);margin-bottom:10px;letter-spacing:-.3px}
@@ -259,7 +266,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tut-p b{color:var(--text);font-weight:600}
 .tut-p ol{margin:0;padding-left:20px}
 .tut-bottom{padding:14px 28px max(20px,calc(env(safe-area-inset-bottom) + 12px));display:flex;align-items:center;justify-content:space-between;gap:16px}
-.tut-dots{display:flex;gap:6px}
+.tut-dots{display:flex;gap:5px}
 .tut-dots i{width:6px;height:6px;border-radius:3px;background:rgba(92,64,51,.18);transition:all .25s}
 .tut-dots i.on{width:18px;background:var(--coral)}
 .tut-dots i.gap{margin-left:8px}
@@ -270,7 +277,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tm-gring{position:relative;width:40px;height:40px}.tm-gring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 .tm-ibrow{display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--muted)}.tm-ibrow b{color:var(--text);font-weight:600;margin-left:5px}
 .tm-col .tm-fab{position:absolute;right:-4px;bottom:-22px;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#EE7A55,#E05A3A);color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(224,90,58,.35)}
-.tut-next{border:none;background:var(--coral);color:#fff;font-size:15px;font-weight:500;padding:12px 26px;border-radius:14px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;min-width:120px}
+.tut-next{border:none;background:var(--coral);color:#fff;font-size:15px;font-weight:500;padding:12px 22px;border-radius:14px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;min-width:108px;flex-shrink:0}
 /* 示意圖 */
 .tm{width:100%;max-width:290px;background:var(--card);border-radius:20px;border:.5px solid var(--border);box-shadow:0 10px 30px rgba(92,64,51,.08);padding:14px;box-sizing:border-box;font-size:12px;color:var(--text)}
 .tm + .tm{margin-top:12px}
@@ -2838,12 +2845,15 @@ function openTrendFor(name,muscle){
 }
 // ===== 新手教學（設定 → 新手教學）=====
 const TUT_SLIDES=[
+  {h:'歡迎使用 PROFIT',p:'記錄每一次訓練，看見自己的進步。<br>接下來帶你快速認識主要功能。',art:'hello'},
   {t:'STEP 1',path:'日曆|點選日期|記錄訓練',h:'記錄一次訓練',p:'<ol><li>在<b>日曆</b>點選日期，按<b>記錄訓練</b></li><li>選擇肌群，點動作加入訓練</li><li>輸入每一組的<b>重量</b>與<b>次數</b>，按<b>儲存記錄</b></li></ol><div style="margin-top:6px">還沒存的日期會顯示<b>淡橘色</b>（草稿），存好後變成<b>橘色圓圈</b>。</div>',art:'workout'},
   {t:'STEP 2',path:'設定|動作資料庫',h:'補充你的動作',p:'App 已經預設好常用動作，可以直接開始記錄。<br>找不到想練的動作，就到<b>設定 → 動作資料庫</b>新增；按住右側 <b>⠿</b> 拖曳可以調整順序。',art:'db'},
   {t:'STEP 3',path:'趨勢,分析',h:'看見自己的進步',p:'記錄越多，看到的越多：<br><b>趨勢</b>頁看每個動作的重量變化曲線；<b>分析</b>頁用肌群熱力圖看最近練了哪些部位。',art:'progress'},
+  {gap:1,h:'探索其他特色功能',p:'學會上面三步就可以開始使用了。<br>接下來介紹幾個讓訓練更有動力的小功能，也可以直接略過。',art:'explore'},
   {t:'特色 1',f:1,path:'設定|每週目標・首頁追蹤肌群',h:'每週目標',p:'到<b>設定</b>選擇<b>每週目標</b>（一週練幾次）和<b>首頁追蹤肌群</b>的組數目標，首頁會用進度圓環顯示這週的達成狀況。',art:'goal'},
   {t:'特色 2',f:1,path:'InBody|右下角 ＋',h:'InBody 身體數據',p:'在 <b>InBody</b> 頁按右下角 <b>＋</b>，輸入體重、骨骼肌、體脂率，就能看到身體組成的變化曲線。',art:'inbody'},
-  {t:'特色 3',f:1,path:'日曆|有紀錄的日期|分享',h:'分享訓練成果',p:'在日曆點選有紀錄的日期，按<b>分享</b>，拍一張照片或從相簿選取，當天的訓練資訊會自動套在照片上，存下來就能發文。',art:'share'}
+  {t:'特色 3',f:1,path:'日曆|有紀錄的日期|分享',h:'分享訓練成果',p:'在日曆點選有紀錄的日期，按<b>分享</b>，拍一張照片或從相簿選取，當天的訓練資訊會自動套在照片上，存下來就能發文。',art:'share'},
+  {gap:1,h:'快來記錄你的健身',p:'持續變粗吧！💪',art:'finish'}
 ];
 // 圖示上方的操作路徑：| 表示下一步（›），逗號表示並列（／）
 // 新使用者提示：沒有任何紀錄且沒看過教學 → 設定 icon 加小橘點、設定頁「新手教學」那列變顯眼
@@ -2890,6 +2900,21 @@ function tutArt(k){
     <div class="tm-top"><span class="r">1</span><span>槓鈴深蹲</span><span class="s">12 組</span></div>
     <div class="tm-top"><span class="r">2</span><span>滑輪高位下拉</span><span class="s">9 組</span></div>
     <div class="tm-top"><span class="r">3</span><span>器械胸推</span><span class="s">8 組</span></div></div>`;
+  if(k==='hello'){
+    const it=[['日曆','記錄訓練'],['趨勢','看見進步'],['分析','練了哪裡']];
+    return`<div class="tm-hero"><div class="tm-logo">PROFIT</div><div class="tm-feats">${it.map(([n,l])=>`<div class="tm-feat"><span class="ic">${tutTabIcon(n)}</span><b>${n}</b><span>${l}</span></div>`).join('')}</div></div>`;
+  }
+  if(k==='explore'){
+    const ic=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+    const it=[[ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),'每週目標'],[tutTabIcon('InBody'),'InBody'],[ic('<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>'),'分享成果']];
+    return`<div class="tm-feats big">${it.map(([i,l])=>`<div class="tm-feat"><span class="ic">${i}</span><b>${l}</b></div>`).join('')}</div>`;
+  }
+  if(k==='finish'){
+    let cal='';['日','一','二','三','四','五','六'].forEach(d=>cal+=`<span class="h">${d}</span>`);
+    const on=[1,3,4,6,8,10,11,13,15,17,18,20,22,24,25,27];
+    for(let i=1;i<=28;i++)cal+=`<span class="${on.includes(i)?'t':''}">${i}</span>`;
+    return`<div class="tm"><div class="tm-title">這個月<span class="tm-muted" style="color:var(--coral);font-weight:600">16 次</span></div><div class="tm-cal fin">${cal}</div></div>`;
+  }
   if(k==='progress')return`<div class="tm-col"><div class="tm"><div class="tm-title">槓鈴深蹲<span class="tm-muted">趨勢 · 最大重量</span></div>
     <svg viewBox="0 0 260 70" style="width:100%;display:block"><defs><linearGradient id="tmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E05A3A" stop-opacity=".18"/><stop offset="1" stop-color="#E05A3A" stop-opacity="0"/></linearGradient></defs>
     <path d="M8,58 C40,54 60,48 90,42 S140,38 170,26 S220,16 252,8 L252,68 L8,68Z" fill="url(#tmg)"/>
@@ -2916,8 +2941,8 @@ function openTutorial(){
   const n=TUT_SLIDES.length;
   const el=document.createElement('div');el.id='tut';
   el.innerHTML=`<div class="tut-top"><span class="tut-count" id="tut-count">1 / ${n}</span><button class="tut-skip" onclick="closeTutorial()">略過</button></div>
-    <div class="tut-track" id="tut-track">${TUT_SLIDES.map((s,i)=>`<div class="tut-slide"><div class="tut-text"><div class="tut-step${s.f?' f':''}">${s.t}</div><div class="tut-h">${s.h}</div><div class="tut-p">${s.p}</div></div><div class="tut-art"><div class="tut-artcol"><div class="tut-path">${tutPath(s.path)}</div>${tutArt(s.art)}</div></div></div>`).join('')}</div>
-    <div class="tut-bottom"><button class="tut-prev" id="tut-prev" onclick="tutPrev()">上一頁</button><div class="tut-dots" id="tut-dots">${TUT_SLIDES.map((s,i)=>`<i class="${i?'':'on'}${s.f&&!TUT_SLIDES[i-1].f?' gap':''}"></i>`).join('')}</div><button class="tut-next" id="tut-next" onclick="tutNext()">下一步</button></div>`;
+    <div class="tut-track" id="tut-track">${TUT_SLIDES.map((s,i)=>`<div class="tut-slide"><div class="tut-text${s.t?'':' solo'}">${s.t?`<div class="tut-step${s.f?' f':''}">${s.t}</div>`:''}<div class="tut-h">${s.h}</div><div class="tut-p">${s.p}</div></div><div class="tut-art"><div class="tut-artcol">${s.path?`<div class="tut-path">${tutPath(s.path)}</div>`:''}${tutArt(s.art)}</div></div></div>`).join('')}</div>
+    <div class="tut-bottom"><button class="tut-prev" id="tut-prev" onclick="tutPrev()">上一頁</button><div class="tut-dots" id="tut-dots">${TUT_SLIDES.map((s,i)=>`<i class="${i?'':'on'}${s.gap?' gap':''}"></i>`).join('')}</div><button class="tut-next" id="tut-next" onclick="tutNext()">下一步</button></div>`;
   (document.getElementById('app')||document.body).appendChild(el);
   const tr=document.getElementById('tut-track');
   tr.addEventListener('scroll',()=>{cancelAnimationFrame(tr._raf);tr._raf=requestAnimationFrame(tutSync);},{passive:true});
