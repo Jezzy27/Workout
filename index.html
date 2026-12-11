@@ -251,7 +251,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tut-path span.f svg{flex-shrink:0}
 .tut-path i{font-style:normal;color:rgba(92,64,51,.35)}
 .tut-path i.or{margin:0 2px}
-.tut-text{padding-bottom:8px}
+.tut-text{padding-top:14px}
 .tut-step{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1px;margin-bottom:10px;padding:3px 10px;border-radius:10px;background:var(--coral);color:#fff;border:1px solid var(--coral)}
 .tut-step.f{background:transparent;color:var(--muted);border-color:rgba(92,64,51,.22)}
 .tut-h{font-size:24px;font-weight:700;color:var(--text);margin-bottom:10px;letter-spacing:-.3px}
@@ -2916,7 +2916,7 @@ function openTutorial(){
   const n=TUT_SLIDES.length;
   const el=document.createElement('div');el.id='tut';
   el.innerHTML=`<div class="tut-top"><span class="tut-count" id="tut-count">1 / ${n}</span><button class="tut-skip" onclick="closeTutorial()">略過</button></div>
-    <div class="tut-track" id="tut-track">${TUT_SLIDES.map((s,i)=>`<div class="tut-slide"><div class="tut-art"><div class="tut-artcol"><div class="tut-path">${tutPath(s.path)}</div>${tutArt(s.art)}</div></div><div class="tut-text"><div class="tut-step${s.f?' f':''}">${s.t}</div><div class="tut-h">${s.h}</div><div class="tut-p">${s.p}</div></div></div>`).join('')}</div>
+    <div class="tut-track" id="tut-track">${TUT_SLIDES.map((s,i)=>`<div class="tut-slide"><div class="tut-text"><div class="tut-step${s.f?' f':''}">${s.t}</div><div class="tut-h">${s.h}</div><div class="tut-p">${s.p}</div></div><div class="tut-art"><div class="tut-artcol"><div class="tut-path">${tutPath(s.path)}</div>${tutArt(s.art)}</div></div></div>`).join('')}</div>
     <div class="tut-bottom"><button class="tut-prev" id="tut-prev" onclick="tutPrev()">上一頁</button><div class="tut-dots" id="tut-dots">${TUT_SLIDES.map((s,i)=>`<i class="${i?'':'on'}${s.f&&!TUT_SLIDES[i-1].f?' gap':''}"></i>`).join('')}</div><button class="tut-next" id="tut-next" onclick="tutNext()">下一步</button></div>`;
   (document.getElementById('app')||document.body).appendChild(el);
   const tr=document.getElementById('tut-track');
