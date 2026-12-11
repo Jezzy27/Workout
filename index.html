@@ -277,12 +277,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tut-p{font-size:14.5px;line-height:1.75;color:#6B5A50}
 .tut-p b{color:var(--text);font-weight:600}
 .tut-p ol{margin:0;padding-left:20px}
-.tut-bottom{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14px 28px max(20px,calc(env(safe-area-inset-bottom) + 12px));display:flex;align-items:center;justify-content:space-between;gap:16px}
-.tut-dots{display:flex;gap:5px}
+.tut-bottom{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:14px 28px max(20px,calc(env(safe-area-inset-bottom) + 12px));display:flex;align-items:center;justify-content:space-between;gap:10px;box-sizing:border-box}
+.tut-dots{display:flex;gap:5px;flex:1 1 auto;min-width:0;justify-content:center}
 .tut-dots i{width:6px;height:6px;border-radius:3px;background:rgba(92,64,51,.18);transition:all .25s}
 .tut-dots i.on{width:18px;background:var(--coral)}
 .tut-dots i.gap{margin-left:8px}
-.tut-prev{border:none;background:none;font-size:15px;color:var(--muted);padding:12px 4px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;min-width:64px;text-align:left;transition:opacity .2s}
+.tut-prev{border:none;background:none;font-size:15px;color:var(--muted);padding:12px 4px;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;min-width:52px;flex-shrink:0;text-align:left;transition:opacity .2s}
 .tut-prev.off{opacity:0;pointer-events:none}
 .tm-goal{display:flex;justify-content:space-between}
 .tm-gr{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--muted)}
