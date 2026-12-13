@@ -74,6 +74,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-day.checked.today.pop::before{box-shadow:0 4px 12px rgba(224,90,58,.35)}
 @keyframes calPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 @keyframes calTxt{from{color:var(--text)}}
+.cal-day.checked.jsave{animation:calJS .75s cubic-bezier(.3,1.4,.5,1) .65s both}
+@keyframes calJS{0%{background:var(--coral-l);color:var(--coral);transform:scale(1)}45%{background:var(--coral);color:#fff;transform:scale(1.2)}100%{background:var(--coral);color:#fff;transform:scale(1)}}
+#save-done{position:absolute;inset:0;z-index:960;display:flex;align-items:center;justify-content:center;pointer-events:none;animation:sdOut .3s ease 1.05s both}
+#save-done .sd-card{width:132px;height:132px;border-radius:28px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 18px 50px rgba(92,64,51,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;animation:sdIn .35s cubic-bezier(.3,1.3,.5,1) both}
+#save-done svg{overflow:visible}
+#save-done .sd-ring{fill:none;stroke:var(--coral);stroke-width:3;stroke-linecap:round;stroke-dasharray:176;stroke-dashoffset:176;transform:rotate(-90deg);transform-origin:32px 32px;animation:sdDraw .45s ease-out .1s forwards}
+#save-done .sd-check{fill:none;stroke:var(--coral);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:sdDraw .3s ease-out .45s forwards}
+#save-done .sd-txt{font-size:13px;font-weight:600;color:var(--text);letter-spacing:1px}
+@keyframes sdDraw{to{stroke-dashoffset:0}}
+@keyframes sdIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes sdOut{to{opacity:0}}
 .week-muscle-card{background:transparent;margin:0 24px 12px;border-radius:16px;padding:7px 14px 10px}
 .week-muscle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
 .sec-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1.5px}
@@ -1496,7 +1507,7 @@ function renderCal(){
   for(let d=1;d<=days;d++){
     const ds=`${calYear}/${calMonth+1}/${d}`;
     const isSaved=checked.has(ds),isDraft=!isSaved&&hasDraft(ds);
-    html+=`<div class="cal-day ${ds===today?'today':''} ${isSaved?'checked':''} ${isDraft?'draft':''}" onclick="openDay('${ds}')">${d}</div>`;
+    html+=`<div class="cal-day ${ds===today?'today':''} ${isSaved?'checked':''} ${isDraft?'draft':''}${isSaved&&ds===_justSaved?' jsave':''}" onclick="openDay('${ds}')">${d}</div>`;
   }
   const totalCells=first+days,remainder=totalCells%7===0?0:7-(totalCells%7);
   for(let i=1;i<=remainder;i++){
@@ -1505,9 +1516,10 @@ function renderCal(){
     html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${i}</div>`;
   }
   document.getElementById('cal-grid').innerHTML=html;
+  _justSaved=null; // 只播一次
   // 只在切到首頁時播：依日期順序，每個間隔約 60ms，整體最長約 0.9 秒
   if(animCal){
-    const cells=[...document.querySelectorAll('#cal-grid .cal-day.checked')],n=cells.length;
+    const cells=[...document.querySelectorAll('#cal-grid .cal-day.checked:not(.jsave)')],n=cells.length;
     const step=n>1?Math.min(60,900/(n-1)):0;
     cells.forEach((c,i)=>{c.style.setProperty('--d',Math.round(i*step)+'ms');c.classList.add('pop');});
   }
@@ -1792,7 +1804,16 @@ function finishWorkout(){
   const entry={date:workoutDate,exercises:keys.map(n=>({name:n,sets:session[n].map(s=>({...s}))}))};
   if(note)entry.note=note;
   if(idx>=0)logs[idx]=entry;else logs.push(entry);
-  saveLogs(logs);syncLog(entry);clearDraft(workoutDate);go('s-home');
+  saveLogs(logs);syncLog(entry);clearDraft(workoutDate);_justSaved=workoutDate;go('s-home');showSaveDone();
+}
+// ── 儲存完成的儀式感：中央打勾動畫，月曆上那天從淡橘變實心橘並彈一下 ──
+var _justSaved=null;
+function showSaveDone(){
+  const old=document.getElementById('save-done');if(old)old.remove();
+  const el=document.createElement('div');el.id='save-done';
+  el.innerHTML='<div class="sd-card"><svg width="64" height="64" viewBox="0 0 64 64"><circle class="sd-ring" cx="32" cy="32" r="28"/><path class="sd-check" d="M20 33l8 8 16-17"/></svg><div class="sd-txt">已儲存</div></div>';
+  (document.getElementById('app')||document.body).appendChild(el);
+  setTimeout(()=>el.remove(),1400);
 }
 
 function addMuscle(){showModal('新增肌群',`<input class="modal-input" id="m-inp" placeholder="例：核心" data-autofocus><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddMuscle()">新增</button></div>`)}
