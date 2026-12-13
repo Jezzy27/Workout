@@ -1131,11 +1131,14 @@ function crosshair(dates,unit){
   return{
     plugin:{id:'xhair',
       afterInit(ch){_xhCharts.add(ch);ch.canvas.style.touchAction='pan-y';},
-      afterDestroy(ch){_xhCharts.delete(ch);},
+      afterDestroy(ch){_xhCharts.delete(ch);clearTimeout(ch._xhT);},
+      // 每次碰圖就重新計時：5 秒沒再碰就自動淡出
+      afterEvent(ch){clearTimeout(ch._xhT);clearTimeout(ch._xhRaf);ch._xhT=setTimeout(()=>xhFade(ch),XH_IDLE_MS);},
+      // 虛線跟著泡泡的透明度一起淡入淡出
       beforeDatasetsDraw(ch){
-        const a=ch.tooltip&&ch.tooltip.getActiveElements();if(!a||!a.length)return;
-        const x=a[0].element.x,{top,bottom}=ch.chartArea,g=ch.ctx;
-        g.save();g.beginPath();g.setLineDash([4,4]);g.moveTo(x,top);g.lineTo(x,bottom);g.lineWidth=1;g.strokeStyle='rgba(92,64,51,0.28)';g.stroke();g.restore();
+        const t=ch.tooltip;if(!t||!(t.opacity>0))return;
+        const x=t.caretX,{top,bottom}=ch.chartArea,g=ch.ctx;
+        g.save();g.beginPath();g.setLineDash([4,4]);g.moveTo(x,top);g.lineTo(x,bottom);g.lineWidth=1;g.strokeStyle=`rgba(92,64,51,${(0.28*t.opacity).toFixed(3)})`;g.stroke();g.restore();
       }},
     events:['mousemove','click','touchstart','touchmove'],
     interaction:{mode:'index',intersect:false,axis:'x'},
@@ -1145,12 +1148,22 @@ function crosshair(dates,unit){
       callbacks:{title:it=>fullDate(dates[it[0].dataIndex]),label:it=>`${it.parsed.y}${unit?' '+unit:''}`}}
   };
 }
-// 點圖以外的地方：清掉所有圖的十字線與數字
+const XH_IDLE_MS=5000;
+// 淡出十字線與數字泡泡（約 0.5 秒）
+function xhFade(ch){
+  clearTimeout(ch._xhT);clearTimeout(ch._xhRaf);
+  const t=ch.tooltip;if(!t||!t.getActiveElements().length)return;
+  const o0=t.opacity||1,t0=performance.now(),D=500;
+  const step=()=>{
+    const k=1-(performance.now()-t0)/D;
+    if(k<=0){ch.setActiveElements([]);t.setActiveElements([],{x:t.caretX,y:t.caretY});ch.update('none');return;}
+    t.opacity=o0*k;ch.draw();ch._xhRaf=setTimeout(step,16);
+  };
+  step();
+}
+// 點圖以外的地方：一樣淡出
 document.addEventListener('pointerdown',e=>{
-  _xhCharts.forEach(ch=>{
-    if(e.target===ch.canvas)return;
-    if(ch.tooltip&&ch.tooltip.getActiveElements().length){ch.setActiveElements([]);ch.tooltip.setActiveElements([],{x:0,y:0});ch.update('none');}
-  });
+  _xhCharts.forEach(ch=>{if(e.target!==ch.canvas)xhFade(ch);});
 },true);
 
 // 與趨勢頁同風格的折線圖：漸層填色、不超出資料的曲線、白底空心點＋最新一筆實心光暈、線條光暈、淡虛線格線
