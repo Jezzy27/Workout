@@ -19,8 +19,8 @@
 html,body{height:100%;background:#F0EDE8}
 @media (max-width:430px){html,body{background:var(--cream)}}
 body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;display:flex;justify-content:center;align-items:flex-start}
-/* 重點數字用 iOS 圓體（SF Pro Rounded）：首頁三格、本週組數圓環、趨勢卡片重量；不支援的瀏覽器自動退回一般字體 */
-.stat-num,.wmc-num,.prval{font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif}
+/* 重點數字用 iOS 圓體（SF Pro Rounded）：首頁三格、本週組數圓環、趨勢卡片重量、月曆日期（圖表數字泡泡在 crosshair() 設定）；不支援的瀏覽器自動退回一般字體 */
+.stat-num,.wmc-num,.prval,.cal-day{font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif}
 #app{width:100%;max-width:430px;height:100dvh;background:var(--cream);display:flex;flex-direction:column;position:relative;overflow:hidden}
 .screen{display:none;flex-direction:column;flex:1;height:100dvh;overflow:hidden;position:relative;isolation:isolate}.screen.active{display:flex}
 .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
@@ -1140,6 +1140,7 @@ let ibChartInsts={};
 // 折線圖「十字線」：手指放在圖上任何位置，就選離手指最近的日期，畫一條淡虛線＋浮動數字；左右滑動跟著換。
 // 放開後保留，點圖以外的地方才消失。dates：完整日期（tooltip 標題用），unit：單位
 const _xhCharts=new Set();
+const ROUNDED_FONT="ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif";
 // 泡泡固定貼著被選中的點（點在上半部就放點下方，在下半部就放點上方，避免被切掉）
 if(window.Chart)Chart.Tooltip.positioners.xhPoint=function(items){if(!items.length)return false;const e=items[0].element,a=this.chart.chartArea;return{x:e.x,y:e.y,yAlign:e.y<(a.top+a.bottom)/2?'top':'bottom'};};
 function fullDate(d){const p=String(d).split(/[-/]/);return p.length>=3?`${p[0]}/${parseInt(p[1])}/${parseInt(p[2])}`:String(d);}
@@ -1159,7 +1160,7 @@ function crosshair(dates,unit){
     events:['mousemove','click','touchstart','touchmove'],
     interaction:{mode:'index',intersect:false,axis:'x'},
     tooltip:{backgroundColor:'rgba(255,255,255,0.96)',borderColor:'rgba(92,64,51,0.12)',borderWidth:1,cornerRadius:10,padding:{x:10,y:7},
-      titleColor:'#9E8E85',titleFont:{size:10.5,weight:'400'},titleMarginBottom:3,bodyColor:'#2C1F1A',bodyFont:{size:13,weight:'600'},
+      titleColor:'#9E8E85',titleFont:{size:10.5,weight:'400',family:ROUNDED_FONT},titleMarginBottom:3,bodyColor:'#2C1F1A',bodyFont:{size:13,weight:'600',family:ROUNDED_FONT},
       displayColors:false,position:'xhPoint',caretSize:5,caretPadding:8,animation:{duration:120},
       callbacks:{title:it=>fullDate(dates[it[0].dataIndex]),label:it=>`${it.parsed.y}${unit?' '+unit:''}`}}
   };
