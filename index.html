@@ -382,15 +382,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .login-err{font-size:13px;color:var(--coral);margin-top:8px;text-align:center;min-height:18px}
 /* 動作資料庫拖曳編輯器 */
 .db-section{border:.5px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden}
-.db-muscle-hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#F0EDE8;font-size:15px;font-weight:500;color:var(--text)}
+.db-muscle-hd{display:flex;justify-content:space-between;align-items:center;padding:4px 12px 4px 10px;background:#F0EDE8;font-size:15px;font-weight:500;color:var(--text)}
 .db-cat-zone{padding:8px 12px;border-top:.5px solid var(--border);min-height:40px}
 .db-cat-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
 .db-cat-lbl{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px}
-.db-ex-row{display:flex;align-items:center;gap:4px;padding:2px 0;border-bottom:.5px solid var(--border)}
+.db-ex-row{display:flex;align-items:center;gap:4px;padding:0;border-bottom:.5px solid var(--border)}
 .db-ex-row:last-child{border-bottom:none}
 .db-insert-line{height:3px;background:var(--coral);border-radius:2px;margin:3px 4px;pointer-events:none}
-.db-handle{color:var(--muted);font-size:16px;user-select:none;-webkit-user-select:none;flex-shrink:0;touch-action:none;cursor:grab;padding:10px 10px 10px 4px;line-height:1}
-.db-ex-lbl{flex:1;font-size:14px;color:var(--text);cursor:pointer;padding:9px 0}
+.db-handle{color:var(--muted);font-size:16px;user-select:none;-webkit-user-select:none;flex-shrink:0;touch-action:none;cursor:grab;padding:8px 10px 8px 4px;line-height:1}
+.db-muscle-hd .db-handle{padding:5px 8px 5px 4px}
+.db-ex-lbl{flex:1;font-size:14px;color:var(--text);cursor:pointer;padding:5px 0}
 .db-drag-ghost{position:fixed;z-index:9999;pointer-events:none;background:var(--card);border-radius:10px;box-shadow:0 8px 24px rgba(44,31,26,0.18);opacity:.95}
 .db-dragging-src{opacity:.25}
 body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
@@ -1956,7 +1957,7 @@ function manageDB(restoreScroll){
           <span>${m}</span>
         </span>
         <div style="display:flex;gap:4px">
-          <button class="db-btn-xs" style="color:var(--coral)" onclick="confirmDelMuscle('${dbEsc(m)}')">刪除</button>
+          <button class="db-btn-xs" onclick="confirmDelMuscle('${dbEsc(m)}')">刪除</button>
         </div>
       </div>
       ${Object.entries(cats).map(([cat,exs])=>`
