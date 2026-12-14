@@ -404,10 +404,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .db-ex-row{display:flex;align-items:center;gap:4px;padding:0;border-bottom:.5px solid var(--border)}
 .db-ex-row:last-child{border-bottom:none}
 .db-insert-line{height:3px;background:var(--coral);border-radius:2px;margin:3px 4px;pointer-events:none}
-.db-handle{color:var(--muted);font-size:16px;user-select:none;-webkit-user-select:none;flex-shrink:0;touch-action:none;cursor:grab;padding:8px 10px 8px 4px;line-height:1}
+.db-handle{color:var(--muted);font-size:16px;user-select:none;-webkit-user-select:none;flex-shrink:0;touch-action:pan-y;-webkit-touch-callout:none;cursor:grab;padding:8px 10px 8px 4px;line-height:1}
 .db-muscle-hd .db-handle{padding:5px 8px 5px 4px}
 .db-ex-lbl{flex:1;font-size:14px;color:var(--text);cursor:pointer;padding:5px 0}
 .db-drag-ghost{position:fixed;z-index:9999;pointer-events:none;background:var(--card);border-radius:10px;box-shadow:0 8px 24px rgba(44,31,26,0.18);opacity:.95}
+.db-drag-ghost{animation:dbLift .16s ease-out both}
+@keyframes dbLift{from{transform:scale(.97)}to{transform:scale(1.02)}}
 .db-dragging-src{opacity:.25}
 body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
 .db-btn-xs{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 6px;border-radius:6px}
@@ -2033,6 +2035,9 @@ function manageDB(restoreScroll){
     sc.scrollTop=_dbLastScroll;
     sc.addEventListener('scroll',()=>{_dbLastScroll=sc.scrollTop;},{passive:true});
     sc.addEventListener('pointerdown',dbPointerDown);
+    // 已經開始拖曳時攔下捲動（把手允許上下捲動，所以要在這裡擋）
+    sc.addEventListener('touchmove',e=>{if(_dbd&&e.cancelable)e.preventDefault();},{passive:false});
+    sc.addEventListener('contextmenu',e=>{if(e.target.closest('.db-handle'))e.preventDefault();});
   }
 }
 function dbRowInfo(el){
@@ -2067,8 +2072,22 @@ let _dbd=null;
 function dbPointerDown(ev){
   const handle=ev.target.closest('.db-handle');
   if(!handle||_dbd)return;
-  if(ev.pointerType==='mouse'&&ev.button!==0)return;
-  ev.preventDefault();
+  if(ev.pointerType==='mouse'){if(ev.button!==0)return;ev.preventDefault();dbStartDrag(handle,ev.clientX,ev.clientY,ev.pointerId);return;}
+  // 觸控：長按 DB_HOLD_MS 才開始拖；期間手指滑動超過 8px、放開或瀏覽器接手捲動，就當成一般捲動
+  dbCancelHold();
+  const id=ev.pointerId,x=ev.clientX,y=ev.clientY;
+  const onMove=e=>{if(e.pointerId===id&&Math.hypot(e.clientX-x,e.clientY-y)>8)dbCancelHold();};
+  const onEnd=e=>{if(e.pointerId===id)dbCancelHold();};
+  window.addEventListener('pointermove',onMove);
+  window.addEventListener('pointerup',onEnd);
+  window.addEventListener('pointercancel',onEnd);
+  _dbHold={off(){window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onEnd);window.removeEventListener('pointercancel',onEnd);},
+    timer:setTimeout(()=>{dbCancelHold();if(handle.isConnected)dbStartDrag(handle,x,y,id);},DB_HOLD_MS)};
+}
+const DB_HOLD_MS=250;
+let _dbHold=null;
+function dbCancelHold(){if(!_dbHold)return;clearTimeout(_dbHold.timer);_dbHold.off();_dbHold=null;}
+function dbStartDrag(handle,px,py,pid){
   const sc=document.getElementById('db-scroll-list');
   const kind=handle.dataset.kind;
   const item=kind==='muscle'?handle.closest('.db-section'):handle.closest('.db-ex-row');
@@ -2082,7 +2101,7 @@ function dbPointerDown(ev){
   item.classList.add('db-dragging-src');
   document.body.classList.add('db-dragging');
   const line=document.createElement('div');line.className='db-insert-line';
-  _dbd={kind,item,ghost,line,sc,offY:ev.clientY-r.top,x:ev.clientX,y:ev.clientY,raf:0,id:ev.pointerId};
+  _dbd={kind,item,ghost,line,sc,offY:py-r.top,x:px,y:py,raf:0,id:pid};
   window.addEventListener('pointermove',dbPointerMove,{passive:false});
   window.addEventListener('pointerup',dbPointerUp);
   window.addEventListener('pointercancel',dbPointerCancel);
@@ -2940,7 +2959,7 @@ function openTrendFor(name,muscle){
 const TUT_SLIDES=[
   {hero:1,h:'歡迎使用 PROFIT',p:'記錄每一次訓練，看見自己的進步。<br>接下來帶你快速認識主要功能。',art:'hello'},
   {t:'STEP 1',path:'日曆|點選日期|記錄訓練',h:'記錄一次訓練',p:'<ol><li>在<b>日曆</b>點選日期，按<b>記錄訓練</b></li><li>選擇肌群，點動作加入訓練</li><li>輸入每一組的<b>重量</b>與<b>次數</b>，按<b>儲存記錄</b></li></ol><div style="margin-top:6px">還沒存的日期會顯示<b>淡橘色</b>（草稿），存好後變成<b>橘色圓圈</b>。</div>',art:'workout'},
-  {t:'STEP 2',path:'設定|動作資料庫',h:'補充你的動作',p:'App 已經預設好常用動作，可以直接開始記錄。<br>找不到想練的動作，就到<b>設定 → 動作資料庫</b>新增；按住右側 <b>⠿</b> 拖曳可以調整順序。',art:'db'},
+  {t:'STEP 2',path:'設定|動作資料庫',h:'補充你的動作',p:'App 已經預設好常用動作，可以直接開始記錄。<br>找不到想練的動作，就到<b>設定 → 動作資料庫</b>新增；長按 <b>⠿</b> 再拖曳可以調整順序。',art:'db'},
   {t:'STEP 3',path:'趨勢,分析',h:'看見自己的進步',p:'記錄越多，看到的越多：<br><b>趨勢</b>頁看每個動作的重量變化曲線；<b>分析</b>頁用肌群熱力圖看最近練了哪些部位。',art:'progress'},
   {hero:1,gap:1,h:'探索其他特色功能',p:'學會上面三步就可以開始使用了。<br>接下來介紹幾個讓訓練更有動力的小功能，也可以直接略過。',art:'explore'},
   {t:'特色 1',f:1,path:'設定|每週目標・首頁追蹤肌群',h:'每週目標',p:'到<b>設定</b>選擇<b>每週目標</b>（一週練幾次）和<b>首頁追蹤肌群</b>的組數目標，首頁會用進度圓環顯示這週的達成狀況。',art:'goal'},
