@@ -101,11 +101,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .plan-dates input::-webkit-date-and-time-value{text-align:left}
 .plan-info{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);line-height:18px;margin:7px 2px 12px}
 .plan-info span{cursor:pointer}
-/* 日曆上的計劃期間：日期下方一條連起來的細線，頭尾圓角 */
-.cal-day .pl{position:absolute;left:-3px;right:-3px;bottom:-4px;height:3px;background:rgba(232,149,109,.45);pointer-events:none}
-.cal-day .pl.a{left:16%;border-top-left-radius:3px;border-bottom-left-radius:3px}
-.cal-day .pl.z{right:16%;border-top-right-radius:3px;border-bottom-right-radius:3px}
-.cal-day.other .pl{opacity:.45}
+/* 日曆上的計劃期間：墊在日期後面的淺色膠囊，每週一段；比圓圈矮，草稿／已練的圓圈會凸出來 */
+#cal-grid{position:relative;isolation:isolate}
+#cal-grid .pl{position:absolute;left:0;right:0;top:50%;height:28px;margin-top:-14px;border-radius:14px;background:#F7F1E8;z-index:-1;pointer-events:none}
 .plan-ta{display:block;height:38vh;max-height:calc(var(--vvh,100vh) - 285px);min-height:90px;resize:none;line-height:1.65;font-family:inherit}
 .week-muscle-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wmc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 0}
@@ -1583,13 +1581,6 @@ function renderCal(){
   const first=new Date(calYear,calMonth,1).getDay(),days=new Date(calYear,calMonth+1,0).getDate();
   let html=['日','一','二','三','四','五','六'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
   const prevDays=new Date(calYear,calMonth,0).getDate();
-  const pr=planRange();
-  const pl=(y,m,d)=>{ // 這天在計劃期間內 → 畫細線；col：一列的頭尾不超出卡片
-    if(!pr)return'';
-    const t=new Date(y,m,d);if(t<pr.a||t>pr.z)return'';
-    const c=t.getDay(),st=(+t===+pr.a?'':(c===0?'left:0;':''))+(+t===+pr.z?'':(c===6?'right:0;':''));
-    return`<i class="pl${+t===+pr.a?' a':''}${+t===+pr.z?' z':''}"${st?` style="${st}"`:''}></i>`;
-  };
   renderPlanStatus();
   const prevYear=calMonth===0?calYear-1:calYear,prevMonth=calMonth===0?11:calMonth-1;
   const nextYear=calMonth===11?calYear+1:calYear,nextMonth=calMonth===11?0:calMonth+1;
@@ -1597,19 +1588,26 @@ function renderCal(){
     const day=prevDays-first+1+i;
     const ds=`${prevYear}/${prevMonth+1}/${day}`;
     const isSaved=checked.has(ds),isDraft=!isSaved&&hasDraft(ds);
-    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${day}${pl(prevYear,prevMonth,day)}</div>`;
+    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${day}</div>`;
   }
   for(let d=1;d<=days;d++){
     const ds=`${calYear}/${calMonth+1}/${d}`;
     const isSaved=checked.has(ds),isDraft=!isSaved&&hasDraft(ds);
-    html+=`<div class="cal-day ${ds===today?'today':''} ${isSaved?'checked':''} ${isDraft?'draft':''}${isSaved&&ds===_justSaved?' jsave':''}" onclick="openDay('${ds}')">${d}${pl(calYear,calMonth,d)}</div>`;
+    html+=`<div class="cal-day ${ds===today?'today':''} ${isSaved?'checked':''} ${isDraft?'draft':''}${isSaved&&ds===_justSaved?' jsave':''}" onclick="openDay('${ds}')">${d}</div>`;
   }
   const totalCells=first+days,remainder=totalCells%7===0?0:7-(totalCells%7);
   for(let i=1;i<=remainder;i++){
     const ds=`${nextYear}/${nextMonth+1}/${i}`;
     const isSaved=checked.has(ds),isDraft=!isSaved&&hasDraft(ds);
-    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${i}${pl(nextYear,nextMonth,i)}</div>`;
+    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${i}</div>`;
   }
+  // 訓練計劃期間：每週一段，用格線定位（絕對定位，不影響日期排列）
+  const pr=planRange(),weeks=(totalCells+remainder)/7;
+  if(pr)for(let w=0;w<weeks;w++){
+    const at=c=>new Date(calYear,calMonth,1-first+w*7+c),cols=[0,1,2,3,4,5,6].filter(c=>at(c)>=pr.a&&at(c)<=pr.z);
+    if(cols.length)html+=`<i class="pl" style="grid-row:${w+2}/${w+3};grid-column:${cols[0]+1}/${cols[cols.length-1]+2}"></i>`;
+  }
+  document.getElementById('cal-grid').style.gridTemplateRows=`repeat(${weeks+1},auto)`;
   document.getElementById('cal-grid').innerHTML=html;
   _justSaved=null; // 只播一次
   // 只在切到首頁時播：依日期順序，每個間隔約 60ms，整體最長約 0.9 秒
