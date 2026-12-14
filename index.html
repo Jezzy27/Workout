@@ -423,8 +423,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .db-btn-xs{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 6px;border-radius:6px}
 .db-btn-del{font-size:13px;color:var(--coral);background:none;border:none;cursor:pointer;padding:3px 6px}
 .db-drop-hint{font-size:12px;color:var(--muted);text-align:center;padding:6px 0;font-style:italic}
-.pin-row.pin-dragging{opacity:.35}
-.pin-row.pin-drop-hover{border-top:2px solid var(--coral)}
+.pin-row .db-handle{margin:-6px 0;padding:8px 12px 8px 4px}
 .swipe-wrap{position:relative;overflow:visible;border-radius:14px}
 .swipe-wrap.sw-on{overflow:hidden}
 .swipe-card-inner{position:relative;z-index:1;will-change:transform}
@@ -1109,24 +1108,21 @@ function renderPRFilters(muscles){
 }
 function editPRMuscles(){
   const{ordered,hidden}=prMuscleOrder(loadDB());
-  const rows=ordered.map(m=>`<div class="modal-item pin-row" data-muscle="${m}" draggable="true"
-       style="padding:10px 0;cursor:default"
-       ondragstart="pinDragStart(event,'${m}')" ondragend="pinDragEnd(event)"
-       ondragover="pinDragOver(event)" ondragleave="pinDragLeave(event)" ondrop="pinDrop(event,'${m}')">
-    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;width:100%">
-      <span class="pin-handle" style="color:var(--muted);font-size:16px;cursor:grab;user-select:none;flex-shrink:0">⠿</span>
+  const rows=ordered.map(m=>`<div class="modal-item pin-row" data-muscle="${m}" style="padding:10px 0;cursor:default">
+    <span class="db-handle" data-kind="pin">⠿</span>
+    <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1">
       <input type="checkbox" id="prm-cb-${m}" ${hidden.includes(m)?'':'checked'} style="width:18px;height:18px;accent-color:var(--coral);flex-shrink:0">
       <span style="font-size:14px;color:var(--text);font-weight:500">${m}</span>
     </label>
   </div>`).join('');
   showModal('趨勢頁肌群',`
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">勾選要顯示的肌群，拖曳 ⠿ 調整順序</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">勾選要顯示的肌群，長按 ⠿ 拖曳調整順序</div>
     <div class="modal-list" id="pin-list" style="max-height:55vh">${rows}</div>
     <div class="modal-btns">
       <button class="m-cancel" onclick="closeModal()">取消</button>
       <button class="m-ok" onclick="savePRMusclesFromModal()">儲存</button>
     </div>`);
-  addPinTouchDrag();
+  dbBindDrag(document.getElementById('pin-list'));
 }
 function savePRMusclesFromModal(){
   const order=[],hidden=[];
@@ -2097,10 +2093,7 @@ function manageDB(restoreScroll){
   if(sc){
     sc.scrollTop=_dbLastScroll;
     sc.addEventListener('scroll',()=>{_dbLastScroll=sc.scrollTop;},{passive:true});
-    sc.addEventListener('pointerdown',dbPointerDown);
-    // 已經開始拖曳時攔下捲動（把手允許上下捲動，所以要在這裡擋）
-    sc.addEventListener('touchmove',e=>{if(_dbd&&e.cancelable)e.preventDefault();},{passive:false});
-    sc.addEventListener('contextmenu',e=>{if(e.target.closest('.db-handle'))e.preventDefault();});
+    dbBindDrag(sc);
   }
 }
 function dbRowInfo(el){
@@ -2131,6 +2124,14 @@ function dbSaveFromDOM(){
     if(!has&&!hint){const h=document.createElement('div');h.className='db-drop-hint';h.textContent='拖曳動作到這裡';list.appendChild(h);}
   });
 }
+// 長按拖曳排序（動作資料庫、首頁追蹤肌群、趨勢頁肌群共用）
+function dbBindDrag(sc){
+  if(!sc)return;
+  sc.addEventListener('pointerdown',dbPointerDown);
+  // 已經開始拖曳時攔下捲動（把手允許上下捲動，所以要在這裡擋）
+  sc.addEventListener('touchmove',e=>{if(_dbd&&e.cancelable)e.preventDefault();},{passive:false});
+  sc.addEventListener('contextmenu',e=>{if(e.target.closest('.db-handle'))e.preventDefault();});
+}
 let _dbd=null;
 function dbPointerDown(ev){
   const handle=ev.target.closest('.db-handle');
@@ -2151,15 +2152,17 @@ const DB_HOLD_MS=250;
 let _dbHold=null;
 function dbCancelHold(){if(!_dbHold)return;clearTimeout(_dbHold.timer);_dbHold.off();_dbHold=null;}
 function dbStartDrag(handle,px,py,pid){
-  const sc=document.getElementById('db-scroll-list');
+  const sc=handle.closest('#db-scroll-list,#pin-list');
   const kind=handle.dataset.kind;
-  const item=kind==='muscle'?handle.closest('.db-section'):handle.closest('.db-ex-row');
+  const item=handle.closest(kind==='muscle'?'.db-section':kind==='pin'?'.pin-row':'.db-ex-row');
   const vis=kind==='muscle'?item.querySelector('.db-muscle-hd'):item;
   const r=vis.getBoundingClientRect();
   const ghost=vis.cloneNode(true);
+  ghost.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
   ghost.classList.add('db-drag-ghost');
   ghost.style.left=r.left+'px';ghost.style.top=r.top+'px';ghost.style.width=r.width+'px';
   if(kind==='ex')ghost.style.padding='0 10px';
+  if(kind==='pin'){ghost.style.padding='10px';ghost.style.boxSizing='border-box';}
   document.body.appendChild(ghost);
   item.classList.add('db-dragging-src');
   document.body.classList.add('db-dragging');
@@ -2181,8 +2184,8 @@ function dbPointerMove(ev){
 // 依手指位置決定橘線放在哪
 function dbPlaceLine(){
   const d=_dbd;if(!d)return;
-  if(d.kind==='muscle'){
-    const secs=[...d.sc.querySelectorAll('.db-section')].filter(x=>x!==d.item);
+  if(d.kind!=='ex'){
+    const secs=[...d.sc.querySelectorAll(d.kind==='pin'?'.pin-row':'.db-section')].filter(x=>x!==d.item);
     const before=secs.find(x=>{const r=x.getBoundingClientRect();return d.y<r.top+r.height/2;});
     if(before)d.sc.insertBefore(d.line,before);else d.sc.appendChild(d.line);
     return;
@@ -2224,7 +2227,7 @@ function dbEndDrag(commit){
   document.body.classList.remove('db-dragging');
   if(commit&&d.line.parentNode)d.line.parentNode.insertBefore(d.item,d.line);
   d.line.remove();
-  if(commit)dbSaveFromDOM();
+  if(commit&&d.kind!=='pin')dbSaveFromDOM(); // 肌群設定視窗是按「儲存」才存
 }
 function dbPointerUp(ev){if(_dbd&&ev.pointerId===_dbd.id)dbEndDrag(true);}
 function dbPointerCancel(ev){if(_dbd&&ev.pointerId===_dbd.id)dbEndDrag(false);}
@@ -2251,7 +2254,6 @@ function manageMuscle(m){
       <button class="m-cancel" onclick="manageDB()">返回</button>
     </div>`);
 }
-let _pinDrag=null;
 function editMusclePins(){
   const db=loadDB();
   const pins=loadMusclePins()||[];
@@ -2264,18 +2266,12 @@ function editMusclePins(){
   const rows=ordered.map(m=>{
     const checked=pinMap.hasOwnProperty(m);
     const target=pinMap[m]||10;
-    return`<div class="modal-item pin-row" data-muscle="${m}" draggable="true"
-               style="flex-direction:column;align-items:stretch;gap:6px;padding:10px 0;cursor:default"
-               ondragstart="pinDragStart(event,'${m}')"
-               ondragend="pinDragEnd(event)"
-               ondragover="pinDragOver(event)"
-               ondragleave="pinDragLeave(event)"
-               ondrop="pinDrop(event,'${m}')">
-      <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
-        <span class="pin-handle" style="color:var(--muted);font-size:16px;cursor:grab;user-select:none;flex-shrink:0">⠿</span>
+    return`<div class="modal-item pin-row" data-muscle="${m}" style="flex-direction:column;align-items:stretch;gap:6px;padding:10px 0;cursor:default">
+      <div style="display:flex;align-items:center"><span class="db-handle" data-kind="pin">⠿</span>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1">
         <input type="checkbox" id="pin-cb-${m}" ${checked?'checked':''} onchange="pinToggle('${m}')" style="width:18px;height:18px;accent-color:var(--coral);flex-shrink:0">
         <span style="font-size:14px;color:var(--text);font-weight:500">${m}</span>
-      </label>
+      </label></div>
       <div id="pin-target-row-${m}" style="display:${checked?'flex':'none'};align-items:center;gap:8px;padding-left:52px">
         <span style="font-size:12px;color:var(--muted)">週達標組數</span>
         <input type="number" id="pin-target-${m}" value="${target}" min="1" max="99" style="width:60px;padding:5px 8px;border:.5px solid var(--border);border-radius:8px;font-size:14px;text-align:center;background:var(--cream);color:var(--text)">
@@ -2284,38 +2280,13 @@ function editMusclePins(){
     </div>`;
   }).join('');
   showModal('追蹤肌群設定',`
-    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">勾選要追蹤的肌群，拖曳 ⠿ 調整顯示順序</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">勾選要追蹤的肌群，長按 ⠿ 拖曳調整顯示順序</div>
     <div class="modal-list" id="pin-list" style="max-height:55vh">${rows}</div>
     <div class="modal-btns">
       <button class="m-cancel" onclick="closeModal()">取消</button>
       <button class="m-ok" onclick="saveMusclePinsFromModal()">儲存</button>
     </div>`);
-  addPinTouchDrag();
-}
-function pinDragStart(event,m){
-  _pinDrag=m;
-  event.dataTransfer.effectAllowed='move';
-  setTimeout(()=>event.currentTarget.classList.add('pin-dragging'),0);
-}
-function pinDragEnd(event){
-  event.currentTarget.classList.remove('pin-dragging');
-  document.querySelectorAll('.pin-row').forEach(r=>r.classList.remove('pin-drop-hover'));
-}
-function pinDragOver(event){
-  if(!_pinDrag)return;
-  event.preventDefault();
-  event.currentTarget.classList.add('pin-drop-hover');
-}
-function pinDragLeave(event){event.currentTarget.classList.remove('pin-drop-hover');}
-function pinDrop(event,toM){
-  event.preventDefault();
-  event.currentTarget.classList.remove('pin-drop-hover');
-  if(!_pinDrag||_pinDrag===toM){_pinDrag=null;return;}
-  const list=document.getElementById('pin-list');
-  const fromEl=list.querySelector(`.pin-row[data-muscle="${_pinDrag}"]`);
-  const toEl=list.querySelector(`.pin-row[data-muscle="${toM}"]`);
-  if(fromEl&&toEl)list.insertBefore(fromEl,toEl);
-  _pinDrag=null;
+  dbBindDrag(document.getElementById('pin-list'));
 }
 function pinToggle(m){
   const cb=document.getElementById(`pin-cb-${m}`);
@@ -2624,49 +2595,6 @@ function closeModal(e){if(!e||e.target===document.getElementById('modal')){if(do
   };
   sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
 })();
-
-// ── iOS Touch Drag（替代 HTML5 draggable，因 iOS Safari 不支援）──
-function addPinTouchDrag(){
-  const list=document.getElementById('pin-list');
-  if(!list||list._pinTouchAdded)return;
-  list._pinTouchAdded=true;
-  let dragEl=null,ghost=null,offsetY=0,lastTarget=null;
-  list.addEventListener('touchstart',e=>{
-    const handle=e.target.closest('.pin-handle');
-    if(!handle)return;
-    e.preventDefault();
-    dragEl=handle.closest('.pin-row');
-    if(!dragEl)return;
-    const rect=dragEl.getBoundingClientRect();
-    offsetY=e.touches[0].clientY-rect.top;
-    ghost=dragEl.cloneNode(true);
-    ghost.style.cssText=`position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;z-index:9999;pointer-events:none;opacity:.85;border-radius:10px;background:var(--cream);padding:0 12px;box-sizing:border-box;`;
-    document.body.appendChild(ghost);
-    dragEl.style.opacity='.3';
-  },{passive:false});
-  list.addEventListener('touchmove',e=>{
-    if(!dragEl||!ghost)return;
-    e.preventDefault();
-    const t=e.touches[0];
-    ghost.style.top=(t.clientY-offsetY)+'px';
-    ghost.style.display='none';
-    const el=document.elementFromPoint(t.clientX,t.clientY);
-    ghost.style.display='';
-    const target=el?.closest('.pin-row');
-    list.querySelectorAll('.pin-row').forEach(r=>r.classList.remove('pin-drop-hover'));
-    lastTarget=(target&&target!==dragEl)?target:null;
-    if(lastTarget)lastTarget.classList.add('pin-drop-hover');
-  },{passive:false});
-  list.addEventListener('touchend',e=>{
-    if(!dragEl)return;
-    if(ghost){ghost.remove();ghost=null;}
-    dragEl.style.opacity='';
-    list.querySelectorAll('.pin-row').forEach(r=>r.classList.remove('pin-drop-hover'));
-    if(lastTarget&&lastTarget!==dragEl)list.insertBefore(dragEl,lastTarget);
-    dragEl=null;lastTarget=null;
-  });
-}
-
 
 // ══ 分享圖：取景器 + 框 ══
 // 人形肌群圖（只畫右半邊 x>=100，左半邊鏡像；正面、背面各一個 200×420 的座標系）
