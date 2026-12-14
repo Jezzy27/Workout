@@ -1350,9 +1350,13 @@ function renderVolume(){
     if(sel)return'#E05A3A';
     gr.addColorStop(0,'rgba(224,90,58,0.26)');gr.addColorStop(1,'rgba(224,90,58,0.08)');
     return gr;};
-  prChartInst=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:chartData,backgroundColor:barBg,borderRadius:8,borderSkipped:false,barPercentage:0.62,categoryPercentage:0.9}]},
-    plugins:[{id:'barGlow',beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor='rgba(224,90,58,0.28)';g.shadowBlur=10;g.shadowOffsetY=4;},afterDatasetDraw(ch){ch.ctx.restore();}}],
-    options:{responsive:true,layout:{padding:{top:8}},plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10},callback:v=>v>=1000?`${(v/1000).toFixed(1)}k`:v}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0}}}}});
+  // 和折線圖共用十字線＋白色泡泡；標題顯示整週的日期範圍
+  const xh=crosshair(labels,'kg');
+  const weekRange=w=>{const e=new Date(w);e.setDate(e.getDate()+6);return`${w.getMonth()+1}/${w.getDate()} – ${e.getMonth()+1}/${e.getDate()}`;};
+  xh.tooltip.callbacks={title:it=>weekRange(weeks[it[0].dataIndex]),label:it=>`${it.parsed.y.toLocaleString()} kg`};
+  prChartInst=new Chart(ctx,{type:'bar',data:{labels,datasets:[{data:chartData,backgroundColor:barBg,hoverBackgroundColor:barBg,borderRadius:8,borderSkipped:false,barPercentage:0.62,categoryPercentage:0.9}]},
+    plugins:[xh.plugin,{id:'barGlow',beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor='rgba(224,90,58,0.28)';g.shadowBlur=10;g.shadowOffsetY=4;},afterDatasetDraw(ch){ch.ctx.restore();}}],
+    options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:8}},plugins:{legend:{display:false},tooltip:xh.tooltip},scales:{y:{beginAtZero:true,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10},callback:v=>v>=1000?`${(v/1000).toFixed(1)}k`:v}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0}}}}});
   renderVolCards();
 }
 function renderVolCards(){
