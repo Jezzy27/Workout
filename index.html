@@ -557,8 +557,8 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     <span style="font-size:20px">📝</span>
   </div>
   <div class="workout-note-wrap">
-    <textarea class="workout-note-input" id="workout-note" maxlength="150" placeholder="備注當天狀況、心得或學到的新東西…" oninput="updateNoteCount()"></textarea>
-    <div class="workout-note-count"><span id="note-count">0</span>/150</div>
+    <textarea class="workout-note-input" id="workout-note" maxlength="500" onpaste="planPaste(event)" placeholder="備注當天狀況、心得或學到的新東西…" oninput="updateNoteCount()"></textarea>
+    <div class="workout-note-count"><span id="note-count">0</span>/500</div>
   </div>
   <div class="muscle-row" id="muscle-row"></div>
   <div class="scroll">
@@ -1367,7 +1367,15 @@ function autoSaveDraft(){
   if(Object.keys(session).length===0&&!note.trim()){clearDraft(workoutDate);return;}
   saveDraft(workoutDate,{muscle:curMuscle,session:JSON.parse(JSON.stringify(session)),note});
 }
-function updateNoteCount(){document.getElementById('note-count').textContent=document.getElementById('workout-note').value.length;}
+function updateNoteCount(){
+  const el=document.getElementById('workout-note');
+  document.getElementById('note-count').textContent=el.value.length;
+  // 內容多時自動長高（最少 72px、最多 240px，再多就在框內捲動）
+  const sc=el.closest('.screen'),y=sc?sc.scrollTop:0;
+  el.style.height='72px';
+  if(el.scrollHeight>72)el.style.height=Math.min(240,el.scrollHeight+2)+'px';
+  if(sc)sc.scrollTop=y;
+}
 function saveDraftAndLeave(){autoSaveDraft();go('s-home');}
 
 let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
@@ -1639,7 +1647,7 @@ function openDay(ds){
   const today=fmtDate(new Date()),label=ds===today?'今天':ds;
   let summary='';
   if(existing&&existing.exercises&&existing.exercises.length){
-    const noteHtml=existing.note?`<div style="margin-bottom:14px;background:var(--cream);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap">${existing.note}</div>`:'';
+    const noteHtml=existing.note?`<div style="margin-bottom:14px;background:var(--cream);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap">${htmlEsc(existing.note)}</div>`:'';
     summary=`<div style="margin-bottom:14px;border:.5px solid var(--border);border-radius:12px;overflow:hidden">
       ${existing.exercises.map(e=>{
         const maxW=Math.max(...e.sets.map(s=>s.w));
@@ -1663,7 +1671,7 @@ function openDay(ds){
             <span style="font-size:13px;color:var(--muted)">${sets.length}組</span>
           </div>`).join('')}
         </div>`:''}
-        ${note?`<div style="margin-bottom:14px;background:var(--cream);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap">${note}</div>`:''}`;
+        ${note?`<div style="margin-bottom:14px;background:var(--cream);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap">${htmlEsc(note)}</div>`:''}`;
       }
     }
   }
@@ -1803,9 +1811,8 @@ function startWorkoutOn(ds){
   document.getElementById('workout-date-sub').textContent=`星期${wday[d.getDay()]}`;
   const noteEl=document.getElementById('workout-note');
   noteEl.value=note;
-  document.getElementById('note-count').textContent=note.length;
   renderMuscleTabs();renderExLists();renderRecCards();
-  go('s-workout');
+  go('s-workout');updateNoteCount();
   const ws=document.getElementById('s-workout');
   ws.classList.remove('slide-in');void ws.offsetWidth;ws.classList.add('slide-in');
 }
