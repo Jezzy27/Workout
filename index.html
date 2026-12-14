@@ -94,7 +94,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .week-muscle-edit{font-size:inherit;font-weight:inherit;color:inherit;letter-spacing:0;-webkit-tap-highlight-color:transparent}
 
 .plan-header{margin-bottom:14px}
-.plan-ta{display:block;height:46vh;max-height:calc(var(--vvh,100vh) - 190px);min-height:120px;resize:none;line-height:1.65;font-family:inherit}
+.plan-st{margin-left:6px;font-weight:500;letter-spacing:.5px;color:var(--coral-m)}
+.plan-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plan-dates label{font-size:12px;color:var(--muted);min-width:0}
+.plan-dates input{display:block;font-family:inherit;margin:5px 0 0;min-width:0;height:46px;padding:0 12px}
+.plan-dates input::-webkit-date-and-time-value{text-align:left}
+.plan-info{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);line-height:18px;margin:7px 2px 12px}
+.plan-info span{cursor:pointer}
+/* 日曆上的計劃期間：日期下方一條連起來的細線，頭尾圓角 */
+.cal-day .pl{position:absolute;left:-3px;right:-3px;bottom:-4px;height:3px;background:rgba(232,149,109,.45);pointer-events:none}
+.cal-day .pl.a{left:16%;border-top-left-radius:3px;border-bottom-left-radius:3px}
+.cal-day .pl.z{right:16%;border-top-right-radius:3px;border-bottom-right-radius:3px}
+.cal-day.other .pl{opacity:.45}
+.plan-ta{display:block;height:38vh;max-height:calc(var(--vvh,100vh) - 285px);min-height:90px;resize:none;line-height:1.65;font-family:inherit}
 .week-muscle-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wmc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 0}
 .wmc-ring{position:relative;width:46px;height:46px}
@@ -494,7 +506,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     </div>
     <div class="week-muscle-card" id="week-muscle-card">
       <div class="week-muscle-header plan-header">
-        <span class="week-muscle-title" style="display:flex;align-items:center;gap:4px;cursor:pointer" role="button" aria-label="訓練計劃" onclick="openPlan()">訓練計劃<span class="week-muscle-edit">›</span></span>
+        <span class="week-muscle-title" style="display:flex;align-items:center;gap:4px;cursor:pointer" role="button" aria-label="訓練計劃" onclick="openPlan()">訓練計劃<span class="week-muscle-edit">›</span><span class="plan-st" id="plan-st"></span></span>
       </div>
       <div class="week-muscle-header">
         <span class="week-muscle-title" style="display:flex;align-items:center;gap:4px;cursor:pointer" role="button" aria-label="編輯追蹤肌群" onclick="editMusclePins()">本週組數目標<span class="week-muscle-edit">›</span></span>
@@ -843,7 +855,7 @@ async function doLogout() {
   try { await _sb.auth.signOut(); } catch(e) { console.error(e); }
 }
 function clearLocalCache() {
-  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan','wt_pending'].forEach(k => localStorage.removeItem(k));
+  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan','wt_plan_dates','wt_pending'].forEach(k => localStorage.removeItem(k));
   // 草稿保留不清除，登入後由 pullFromCloud 合併（避免登出時刪掉未同步的草稿）
 }
 
@@ -878,7 +890,7 @@ async function pullFromCloud() {
   if (localStorage.getItem('wt_db')) syncDB();
   else if (db.data?.data) localStorage.setItem('wt_db', JSON.stringify(db.data.data));
 
-  const hasLocalSettings = ['wt_pins','wt_assist','wt_muscle_pins','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan'].some(k => localStorage.getItem(k) !== null);
+  const hasLocalSettings = ['wt_pins','wt_assist','wt_muscle_pins','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan','wt_plan_dates'].some(k => localStorage.getItem(k) !== null);
   if (hasLocalSettings) syncSettings();
   else if (settings.data?.data) {
     const s = settings.data.data;
@@ -889,6 +901,7 @@ async function pullFromCloud() {
     if (s.pr_muscles != null) localStorage.setItem('wt_pr_muscles', JSON.stringify(s.pr_muscles));
     if (s.taunt != null) localStorage.setItem('wt_taunt', s.taunt ? '1' : '0');
     if (s.plan) localStorage.setItem('wt_plan', s.plan);
+    if (s.plan_dates) localStorage.setItem('wt_plan_dates', JSON.stringify(s.plan_dates));
   }
   if (typeof applyTaunt === 'function') applyTaunt();
 
@@ -982,7 +995,7 @@ async function flushOnce() {
   }]);
   const one = (table, data) => _sb.from(table).upsert({ user_id: uid, data, updated_at: now }, { onConflict: 'user_id' });
   if (p.db) jobs.push([['db'], () => localStorage.getItem('wt_db') ? one('workout_db', loadDB()) : {}]);
-  if (p.settings) jobs.push([['settings'], () => one('workout_settings', { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal(), pr_muscles: loadPRMuscles(), taunt: loadTauntOn(), plan: loadPlan() })]);
+  if (p.settings) jobs.push([['settings'], () => one('workout_settings', { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal(), pr_muscles: loadPRMuscles(), taunt: loadTauntOn(), plan: loadPlan(), plan_dates: loadPlanDates() })]);
   if (p.profile) jobs.push([['profile'], () => localStorage.getItem('wt_profile') ? one('workout_profiles', loadProfile()) : {}]);
   if (p.inbody) jobs.push([['inbody'], async () => {
     if (!localStorage.getItem('wt_inbody')) return {};
@@ -1570,24 +1583,32 @@ function renderCal(){
   const first=new Date(calYear,calMonth,1).getDay(),days=new Date(calYear,calMonth+1,0).getDate();
   let html=['日','一','二','三','四','五','六'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
   const prevDays=new Date(calYear,calMonth,0).getDate();
+  const pr=planRange();
+  const pl=(y,m,d)=>{ // 這天在計劃期間內 → 畫細線；col：一列的頭尾不超出卡片
+    if(!pr)return'';
+    const t=new Date(y,m,d);if(t<pr.a||t>pr.z)return'';
+    const c=t.getDay(),st=(+t===+pr.a?'':(c===0?'left:0;':''))+(+t===+pr.z?'':(c===6?'right:0;':''));
+    return`<i class="pl${+t===+pr.a?' a':''}${+t===+pr.z?' z':''}"${st?` style="${st}"`:''}></i>`;
+  };
+  renderPlanStatus();
   const prevYear=calMonth===0?calYear-1:calYear,prevMonth=calMonth===0?11:calMonth-1;
   const nextYear=calMonth===11?calYear+1:calYear,nextMonth=calMonth===11?0:calMonth+1;
   for(let i=0;i<first;i++){
     const day=prevDays-first+1+i;
     const ds=`${prevYear}/${prevMonth+1}/${day}`;
     const isSaved=checked.has(ds),isDraft=!isSaved&&hasDraft(ds);
-    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${day}</div>`;
+    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${day}${pl(prevYear,prevMonth,day)}</div>`;
   }
   for(let d=1;d<=days;d++){
     const ds=`${calYear}/${calMonth+1}/${d}`;
     const isSaved=checked.has(ds),isDraft=!isSaved&&hasDraft(ds);
-    html+=`<div class="cal-day ${ds===today?'today':''} ${isSaved?'checked':''} ${isDraft?'draft':''}${isSaved&&ds===_justSaved?' jsave':''}" onclick="openDay('${ds}')">${d}</div>`;
+    html+=`<div class="cal-day ${ds===today?'today':''} ${isSaved?'checked':''} ${isDraft?'draft':''}${isSaved&&ds===_justSaved?' jsave':''}" onclick="openDay('${ds}')">${d}${pl(calYear,calMonth,d)}</div>`;
   }
   const totalCells=first+days,remainder=totalCells%7===0?0:7-(totalCells%7);
   for(let i=1;i<=remainder;i++){
     const ds=`${nextYear}/${nextMonth+1}/${i}`;
     const isSaved=checked.has(ds),isDraft=!isSaved&&hasDraft(ds);
-    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${i}</div>`;
+    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${i}${pl(nextYear,nextMonth,i)}</div>`;
   }
   document.getElementById('cal-grid').innerHTML=html;
   _justSaved=null; // 只播一次
@@ -2431,7 +2452,7 @@ function renderSettings(){
 }
 function exportData(){
   const payload={version:3,exported:new Date().toLocaleString('zh-TW'),logs:loadLogs(),db:loadDB(),inbody:loadInBody(),profile:loadProfile(),
-    settings:{pins:loadPins(),assist:loadAssist(),muscle_pins:loadMusclePins(),week_goal:loadWeekGoal(),pr_muscles:loadPRMuscles(),plan:loadPlan()}};
+    settings:{pins:loadPins(),assist:loadAssist(),muscle_pins:loadMusclePins(),week_goal:loadWeekGoal(),pr_muscles:loadPRMuscles(),plan:loadPlan(),plan_dates:loadPlanDates()}};
   const n=new Date();
   const name=`workout_backup_${n.getFullYear()}${String(n.getMonth()+1).padStart(2,'0')}${String(n.getDate()).padStart(2,'0')}.json`;
   const json=JSON.stringify(payload,null,2);
@@ -2494,6 +2515,7 @@ function importData(event){
         if(st.week_goal!=null)localStorage.setItem('wt_week_goal',st.week_goal);
         if(st.pr_muscles!=null)localStorage.setItem('wt_pr_muscles',JSON.stringify(st.pr_muscles));
         if(st.plan!=null)localStorage.setItem('wt_plan',st.plan);
+        if(st.plan_dates!=null)localStorage.setItem('wt_plan_dates',JSON.stringify(st.plan_dates));
       }
       showStatus('✅ 匯入成功！資料已還原，正在同步到雲端…');renderSettings();
       syncImportToCloud();
@@ -2823,10 +2845,41 @@ async function exportShare(){
 
 // ── 訓練計劃：首頁的純文字備註（邊打邊存手機，關閉時同步雲端；存 wt_plan）──
 function loadPlan(){return localStorage.getItem('wt_plan')||'';}
+// 期間：{from,to}＝'YYYY-MM-DD'，存 wt_plan_dates；日期不完整或顛倒時視為沒設定
+function loadPlanDates(){try{const d=JSON.parse(localStorage.getItem('wt_plan_dates'));return{from:(d&&d.from)||'',to:(d&&d.to)||''};}catch(e){return{from:'',to:''};}}
+function planRange(){
+  const p=t=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(t);return m?new Date(+m[1],m[2]-1,+m[3]):null;};
+  const d=loadPlanDates(),a=p(d.from),z=p(d.to);
+  return a&&z&&a<=z?{a,z,days:Math.round((z-a)/864e5)+1}:null;
+}
+function renderPlanStatus(){
+  const el=document.getElementById('plan-st');if(!el)return;
+  const r=planRange(),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  el.textContent=!r?'':t<r.a?`${r.a.getMonth()+1}/${r.a.getDate()} 開始`:t>r.z?'已完成':`第 ${Math.floor(Math.round((t-r.a)/864e5)/7)+1} 週／共 ${Math.ceil(r.days/7)} 週`;
+}
+function planDatesChanged(clear){
+  const f=document.getElementById('plan-from'),t=document.getElementById('plan-to');
+  if(clear)f.value=t.value='';
+  localStorage.setItem('wt_plan_dates',JSON.stringify({from:f.value,to:t.value}));
+  renderPlanInfo();renderCal();syncSettings();
+}
+function renderPlanInfo(){
+  const el=document.getElementById('plan-info');if(!el)return;
+  const d=loadPlanDates(),r=planRange();
+  const w=r&&Math.floor(r.days/7),x=r&&r.days%7;
+  const txt=r?`共 ${[w?w+' 週':'',x?x+' 天':''].filter(Boolean).join(' ')}`:(d.from&&d.to?'結束日要在開始日之後':'選好開始和結束日，會標示在日曆上');
+  el.innerHTML=txt+(d.from||d.to?'<span role="button" onclick="planDatesChanged(true)">清除日期</span>':'');
+}
 function openPlan(){
-  showModal('訓練計劃',`<textarea class="modal-input plan-ta" id="plan-ta" placeholder="貼上或寫下你的課表" oninput="localStorage.setItem('wt_plan',this.value)" onchange="syncSettings()"></textarea>
+  showModal('訓練計劃',`<div class="plan-dates">
+      <label>開始<input class="modal-input" id="plan-from" type="date" onchange="planDatesChanged()"></label>
+      <label>結束<input class="modal-input" id="plan-to" type="date" onchange="planDatesChanged()"></label>
+    </div><div class="plan-info" id="plan-info"></div>
+    <textarea class="modal-input plan-ta" id="plan-ta" placeholder="貼上或寫下你的課表" oninput="localStorage.setItem('wt_plan',this.value)" onchange="syncSettings()"></textarea>
     <div class="modal-btns"><button class="m-ok" onclick="closeModal()">完成</button></div>`);
-  document.getElementById('plan-ta').value=loadPlan();
+  const d=loadPlanDates();
+  document.getElementById('plan-from').value=d.from;document.getElementById('plan-to').value=d.to;
+  document.getElementById('plan-ta').value=loadPlan();renderPlanInfo();
 }
 // ── 嘴砲跑馬燈開關（預設開；存 wt_taunt，'0'＝關）──
 function loadTauntOn(){return localStorage.getItem('wt_taunt')!=='0';}
