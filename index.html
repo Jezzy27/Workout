@@ -733,10 +733,10 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
           </div>
           <span class="settings-arrow">›</span>
         </div>
-        <div class="settings-row" onclick="pushAllToCloud()">
+        <div class="settings-row" style="cursor:default">
           <div class="settings-row-left">
-            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
-            <div><div class="settings-row-title">強制同步到雲端</div><div class="settings-row-sub" id="stats-logs">載入中...</div></div>
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .5-8.97A7 7 0 1 0 5.6 16.9 4 4 0 0 0 8 19z"/><polyline points="9 13.5 11.2 15.7 15 11.9"/></svg></div>
+            <div><div class="settings-row-title">雲端同步</div><div class="settings-row-sub" id="stats-logs">載入中...</div></div>
           </div>
         </div>
       </div>
@@ -822,10 +822,16 @@ async function doLogin() {
 }
 async function doLogout() {
   if (!confirm('確定要登出？')) return;
+  // 登出會清掉手機上的資料：還有沒上傳的就先補傳，傳不上去要再確認
+  if (Object.keys(loadPend()).length) {
+    await flushPending();
+    const n = Object.keys(loadPend()).length;
+    if (n && !confirm(`還有 ${n} 項資料沒上傳到雲端，現在登出會遺失這些修改。\n\n確定還是要登出？`)) return;
+  }
   try { await _sb.auth.signOut(); } catch(e) { console.error(e); }
 }
 function clearLocalCache() {
-  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles','wt_taunt'].forEach(k => localStorage.removeItem(k));
+  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles','wt_taunt','wt_pending'].forEach(k => localStorage.removeItem(k));
   // 草稿保留不清除，登入後由 pullFromCloud 合併（避免登出時刪掉未同步的草稿）
 }
 
@@ -842,21 +848,19 @@ async function pullFromCloud() {
     _sb.from('workout_drafts').select('date,muscle,session,note').eq('user_id', uid)
   ]);
   const errs = [logs, db, settings, profile, inbody, drafts].map(r => r.error).filter(Boolean);
-  if (errs.length) { showToast('⚠️ 雲端載入失敗：' + errs[0].message); return; }
+  if (errs.length) { showToast(isNetErr(errs[0]) ? '目前沒有網路，先顯示手機上的資料' : '⚠️ 雲端載入失敗：' + errs[0].message); return; }
+  const pend = loadPend(), pendDel = k => pend[k] && pend[k][0] === 'del'; // 手機上刪了、雲端還沒刪到的，不要補回來
 
   // Logs: 本地優先；本地有的日期保留本地版，雲端有但本地沒有的補回來，本地獨有的推上雲端
   const cloudDates = new Set((logs.data || []).map(l => l.date));
   const localDates = new Set(localLogs.map(l => l.date));
   const localOnly = localLogs.filter(l => !cloudDates.has(l.date));
-  const cloudOnly = (logs.data || []).filter(l => !localDates.has(l.date));
+  const cloudOnly = (logs.data || []).filter(l => !localDates.has(l.date) && !pendDel('log:' + l.date));
   const merged = [...localLogs, ...cloudOnly];
   if (merged.length) localStorage.setItem('wt_logs', JSON.stringify(merged));
-  if (localOnly.length) {
-    _sb.from('workout_logs').upsert(
-      localOnly.map(l => ({ user_id: uid, date: l.date, exercises: l.exercises || [], note: l.note || '' })),
-      { onConflict: 'user_id,date' }
-    ).then(({ error }) => { if (error) showToast('⚠️ 同步失敗：' + error.message); });
-  }
+  if (localOnly.length) markPend(localOnly.map(l => 'log:' + l.date), 'up');
+  // 改版後第一次：把手機上的紀錄整份重傳一次，修正以前沒網路時漏傳的修改
+  if (!localStorage.getItem('wt_sync_v2')) { if (localLogs.length) markPend(localLogs.map(l => 'log:' + l.date), 'up'); localStorage.setItem('wt_sync_v2', '1'); }
 
   // db / settings / profile / inbody：本地有資料 → 本地優先，推本地上雲端；本地空 → 從雲端填入（換裝置情境）
   if (localStorage.getItem('wt_db')) syncDB();
@@ -882,11 +886,12 @@ async function pullFromCloud() {
   else if (inbody.data?.length) localStorage.setItem('wt_inbody', JSON.stringify(inbody.data.map(r => ({ date: r.date, ...r.data }))));
   // 本地草稿優先：本地已有草稿時不覆蓋（本地版可能比雲端更新）
   if (drafts.data?.length) drafts.data.forEach(d => {
-    if (!hasDraft(d.date)) {
+    if (!hasDraft(d.date) && !pendDel('draft:' + d.date)) {
       localStorage.setItem('wt_draft_' + d.date, JSON.stringify({ session: d.session, muscle: d.muscle, note: d.note }));
     }
   });
   cleanupEmptyDrafts();
+  flushPending();
 }
 
 function cleanupEmptyDrafts() {
@@ -901,67 +906,113 @@ function cleanupEmptyDrafts() {
 }
 
 // ── Sync to Supabase ──
-async function syncLog(log) {
-  if (!_user) return;
-  const { error } = await _sb.from('workout_logs').upsert({ user_id: _user.id, date: log.date, exercises: log.exercises || [], note: log.note || '' }, { onConflict: 'user_id,date' });
-  if (error) showToast('⚠️ 同步失敗：' + error.message);
+// 所有上傳都先記進「待上傳清單」（wt_pending），傳成功才劃掉；失敗就留著，網路恢復、切回 App 或下次打開時自動補傳。
+// key：log:日期、draft:日期、db、settings、profile、inbody；值：[動作 up/del, 版本]。上傳途中又改過（版本不同）就不劃掉，會再傳一次
+const PEND_RETRY_MS = 60000;
+var _flushing = null, _flushAgain = false, _pendTimer = 0, _offlineNotified = false;
+function loadPend() { try { return JSON.parse(localStorage.getItem('wt_pending')) || {}; } catch(e) { return {}; } }
+function savePend(p) { if (Object.keys(p).length) localStorage.setItem('wt_pending', JSON.stringify(p)); else localStorage.removeItem('wt_pending'); }
+function markPend(keys, op) {
+  const p = loadPend();
+  keys.forEach(k => { p[k] = [op, Date.now() + '-' + Math.random().toString(36).slice(2, 8)]; });
+  savePend(p); updateSyncStatus();
 }
-async function deleteCloudLog(date) {
-  if (!_user) return;
-  const { error } = await _sb.from('workout_logs').delete().eq('user_id', _user.id).eq('date', date);
-  if (error) showToast('⚠️ 同步失敗：' + error.message);
+function queueSync(key, op) {
+  if (!_user) return Promise.resolve();
+  markPend([key], op || 'up');
+  return flushPending();
 }
-async function syncDB() {
-  if (!_user) return;
-  const { error } = await _sb.from('workout_db').upsert({ user_id: _user.id, data: loadDB(), updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-  if (error) showToast('⚠️ 同步失敗：' + error.message);
+function isNetErr(e) { return navigator.onLine === false || /fetch|network|load failed|connection|offline|timed? ?out/i.test((e && e.message) || ''); }
+function flushPending() {
+  if (!_user) return Promise.resolve();
+  if (_flushing) { _flushAgain = true; return _flushing; }
+  clearTimeout(_pendTimer);
+  _flushing = (async () => {
+    let err = null;
+    do { _flushAgain = false; err = await flushOnce(); } while (!err && _user && (_flushAgain || Object.keys(loadPend()).length));
+    return err;
+  })().catch(e => e).then(err => {
+    _flushing = null;
+    if (err) {
+      if (isNetErr(err)) { if (!_offlineNotified) { _offlineNotified = true; showToast('目前沒有網路，已先存在手機，連線後會自動補傳', 3500); } }
+      else showToast('⚠️ 同步失敗：' + (err.message || err));
+      _pendTimer = setTimeout(flushPending, PEND_RETRY_MS);
+    } else if (_offlineNotified) { _offlineNotified = false; showToast('✓ 已補傳到雲端'); }
+    updateSyncStatus();
+  });
+  updateSyncStatus();
+  return _flushing;
 }
-async function syncSettings() {
-  if (!_user) return;
-  const { error } = await _sb.from('workout_settings').upsert({ user_id: _user.id, data: { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal(), pr_muscles: loadPRMuscles(), taunt: loadTauntOn() }, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-  if (error) showToast('⚠️ 同步失敗：' + error.message);
-}
-async function syncProfile() {
-  if (!_user) return;
-  const { error } = await _sb.from('workout_profiles').upsert({ user_id: _user.id, data: loadProfile(), updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
-  if (error) showToast('⚠️ 同步失敗：' + error.message);
-}
-async function syncInBody() {
-  if (!_user) return;
-  const records = loadInBody();
-  const { error: delErr } = await _sb.from('workout_inbody').delete().eq('user_id', _user.id);
-  if (delErr) { showToast('⚠️ 同步失敗：' + delErr.message); return; }
-  if (records.length) {
-    const { error } = await _sb.from('workout_inbody').insert(records.map(r => ({ user_id: _user.id, date: r.date, data: r })));
-    if (error) showToast('⚠️ 同步失敗：' + error.message);
+// 把目前清單傳一輪，回傳第一個錯誤（沒有就 null）。沒網路就直接停，其他錯誤不擋後面的項目
+async function flushOnce() {
+  const uid = _user.id, p = loadPend(), now = new Date().toISOString();
+  const pick = (pre, op) => Object.keys(p).filter(k => k.startsWith(pre) && p[k][0] === op);
+  const dates = (keys, pre) => keys.map(k => k.slice(pre.length));
+  const done = keys => { const cur = loadPend(); keys.forEach(k => { if (cur[k] && cur[k][1] === p[k][1]) delete cur[k]; }); savePend(cur); };
+  const jobs = [];
+  const logUp = pick('log:', 'up'), logDel = pick('log:', 'del'), drUp = pick('draft:', 'up'), drDel = pick('draft:', 'del');
+  if (logUp.length) jobs.push([logUp, () => {
+    const want = new Set(dates(logUp, 'log:')), rows = loadLogs().filter(l => want.has(l.date));
+    return rows.length ? _sb.from('workout_logs').upsert(rows.map(l => ({ user_id: uid, date: l.date, exercises: l.exercises || [], note: l.note || '' })), { onConflict: 'user_id,date' }) : {};
+  }]);
+  if (logDel.length) jobs.push([logDel, () => {
+    const have = new Set(loadLogs().map(l => l.date)), ds = dates(logDel, 'log:').filter(d => !have.has(d)); // 手機上還有的日期絕不刪雲端
+    return ds.length ? _sb.from('workout_logs').delete().eq('user_id', uid).in('date', ds) : {};
+  }]);
+  if (drUp.length) jobs.push([drUp, () => {
+    const rows = dates(drUp, 'draft:').map(d => [d, loadDraft(d)]).filter(x => x[1]);
+    return rows.length ? _sb.from('workout_drafts').upsert(rows.map(([d, x]) => ({ user_id: uid, date: d, session: x.session || {}, muscle: x.muscle || '', note: x.note || '', updated_at: now })), { onConflict: 'user_id,date' }) : {};
+  }]);
+  if (drDel.length) jobs.push([drDel, () => {
+    const ds = dates(drDel, 'draft:').filter(d => !hasDraft(d));
+    return ds.length ? _sb.from('workout_drafts').delete().eq('user_id', uid).in('date', ds) : {};
+  }]);
+  const one = (table, data) => _sb.from(table).upsert({ user_id: uid, data, updated_at: now }, { onConflict: 'user_id' });
+  if (p.db) jobs.push([['db'], () => localStorage.getItem('wt_db') ? one('workout_db', loadDB()) : {}]);
+  if (p.settings) jobs.push([['settings'], () => one('workout_settings', { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal(), pr_muscles: loadPRMuscles(), taunt: loadTauntOn() })]);
+  if (p.profile) jobs.push([['profile'], () => localStorage.getItem('wt_profile') ? one('workout_profiles', loadProfile()) : {}]);
+  if (p.inbody) jobs.push([['inbody'], async () => {
+    if (!localStorage.getItem('wt_inbody')) return {};
+    const records = loadInBody();
+    const del = await _sb.from('workout_inbody').delete().eq('user_id', uid);
+    if (del.error || !records.length) return del;
+    return _sb.from('workout_inbody').insert(records.map(r => ({ user_id: uid, date: r.date, data: r })));
+  }]);
+  let first = null;
+  for (const [keys, run] of jobs) {
+    if (!_user || _user.id !== uid) return first;
+    let error;
+    try { error = (await run()).error; } catch(e) { error = e; }
+    if (!error) { done(keys); continue; }
+    first = first || error;
+    if (isNetErr(error)) return error;
   }
+  return first;
 }
-async function syncDraft(ds, data) {
-  if (!_user) return;
-  if (data) {
-    const { error } = await _sb.from('workout_drafts').upsert({ user_id: _user.id, date: ds, session: data.session || {}, muscle: data.muscle || '', note: data.note || '', updated_at: new Date().toISOString() }, { onConflict: 'user_id,date' });
-    if (error) showToast('⚠️ 同步失敗：' + error.message);
-  } else {
-    const { error } = await _sb.from('workout_drafts').delete().eq('user_id', _user.id).eq('date', ds);
-    if (error) showToast('⚠️ 同步失敗：' + error.message);
-  }
-}
+function syncLog(log) { return queueSync('log:' + log.date); }
+function deleteCloudLog(date) { return queueSync('log:' + date, 'del'); }
+function syncDB() { return queueSync('db'); }
+function syncSettings() { return queueSync('settings'); }
+function syncProfile() { return queueSync('profile'); }
+function syncInBody() { return queueSync('inbody'); }
+function syncDraft(ds, data) { return queueSync('draft:' + ds, data ? 'up' : 'del'); }
 
+// 匯入備份後整份重傳
 async function pushAllToCloud() {
   if (!_user) { showToast('請先登入'); return; }
   const logs = loadLogs();
-  const errors = [];
-  if (logs.length) {
-    const { error } = await _sb.from('workout_logs').upsert(
-      logs.map(l => ({ user_id: _user.id, date: l.date, exercises: l.exercises || [], note: l.note || '' })),
-      { onConflict: 'user_id,date' }
-    );
-    if (error) errors.push(error.message);
-  }
-  await Promise.all([syncDB(), syncSettings(), syncProfile(), syncInBody()]);
-  if (errors.length) showToast('⚠️ 同步失敗：' + errors[0]);
-  else showToast(`✓ 已同步 ${logs.length} 筆訓練紀錄`);
+  markPend([...logs.map(l => 'log:' + l.date), 'db', 'settings', 'profile', 'inbody'], 'up');
+  await flushPending();
+  if (!Object.keys(loadPend()).length) showToast(`✓ 已同步 ${logs.length} 筆訓練紀錄`);
 }
+// 設定頁「雲端同步」那一列：純顯示狀態
+function updateSyncStatus() {
+  const el = document.getElementById('stats-logs'); if (!el) return;
+  const n = Object.keys(loadPend()).length;
+  el.textContent = _flushing && n ? '同步中…' : n ? `${n} 項還沒上傳，連線後會自動補傳` : `✓ 已同步・共 ${loadLogs().length} 筆訓練紀錄`;
+}
+window.addEventListener('online', () => { if (Object.keys(loadPend()).length) flushPending(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Object.keys(loadPend()).length) flushPending(); });
 
 // ── App init ──
 async function initApp() {
@@ -2377,7 +2428,7 @@ function renderSettings(){
   if(emailEl&&_user)emailEl.textContent=_user.email;
   const logs=loadLogs(),db=loadDB();
   const totalEx=Object.values(db).reduce((a,cats)=>a+Object.values(cats).reduce((b,exs)=>b+exs.length,0),0);
-  document.getElementById('stats-logs').textContent=`共 ${logs.length} 筆訓練紀錄・平常會自動同步`;
+  updateSyncStatus();
   document.getElementById('stats-db').textContent=`${Object.keys(db).length} 個肌群，${totalEx} 個動作`;
   const lb=localStorage.getItem('wt_last_backup');
   document.getElementById('stats-backup').textContent=lb?`上次備份：${lb}`:'從未備份';
