@@ -95,16 +95,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 
 .plan-header{margin-bottom:14px}
 .plan-st{margin-left:6px;font-weight:500;letter-spacing:.5px;color:var(--coral-m)}
-.plan-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.plan-dates label{font-size:12px;color:var(--muted);min-width:0}
-.plan-dates input{display:block;font-family:inherit;margin:5px 0 0;min-width:0;height:46px;padding:0 12px}
-.plan-dates input::-webkit-date-and-time-value{text-align:left}
-.plan-info{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);line-height:18px;margin:7px 2px 12px}
+.plan-sheet{background:var(--card);border:.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(92,64,51,.03),0 6px 18px rgba(92,64,51,.05)}
+.plan-dates{display:grid;grid-template-columns:1fr 1fr;border-bottom:.5px solid var(--border)}
+.plan-dates label{font-size:11px;color:var(--muted);letter-spacing:1px;min-width:0;padding:10px 16px 9px}
+.plan-dates label+label{border-left:.5px solid var(--border)}
+.plan-dates input{display:block;width:100%;min-width:0;height:22px;margin:2px 0 0;padding:0;border:none;background:none;outline:none;-webkit-appearance:none;font-family:inherit;font-size:14px;font-weight:500;line-height:22px;color:var(--text)}
+.plan-dates input::-webkit-date-and-time-value{text-align:left;margin:0}
+.plan-info{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);line-height:18px;margin:9px 4px 14px}
 .plan-info span{cursor:pointer}
+.plan-del{flex:none;padding:14px 14px 14px 6px;background:none;border:none;font-size:14px;color:var(--muted);cursor:pointer}
 /* 日曆上的計劃期間：墊在日期後面的淺色膠囊，每週一段；比圓圈矮，草稿／已練的圓圈會凸出來 */
 #cal-grid{position:relative;isolation:isolate}
 #cal-grid .pl{position:absolute;left:0;right:0;top:50%;height:28px;margin-top:-14px;border-radius:14px;background:#F7F1E8;z-index:-1;pointer-events:none}
-.plan-ta{display:block;height:38vh;max-height:calc(var(--vvh,100vh) - 285px);min-height:90px;resize:none;line-height:1.65;font-family:inherit}
+.plan-ta{display:block;width:100%;height:40vh;max-height:calc(var(--vvh,100vh) - 275px);min-height:90px;padding:14px 16px;border:none;background:none;outline:none;resize:none;-webkit-appearance:none;font-family:inherit;font-size:13.5px;line-height:1.8;color:var(--text)}
+.plan-ta::placeholder{color:rgba(158,142,133,.7)}
 .week-muscle-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wmc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 0}
 .wmc-ring{position:relative;width:46px;height:46px}
@@ -2868,16 +2872,76 @@ function renderPlanInfo(){
   const txt=r?`共 ${[w?w+' 週':'',x?x+' 天':''].filter(Boolean).join(' ')}`:(d.from&&d.to?'結束日要在開始日之後':'選好開始和結束日，會標示在日曆上');
   el.innerHTML=txt+(d.from||d.to?'<span role="button" onclick="planDatesChanged(true)">清除日期</span>':'');
 }
+// 貼上有條列／表格的內容：純文字框會丟掉點點和編號，這裡從格式內容補回來
+function planHtmlToText(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const BLOCK=/^(P|DIV|UL|OL|LI|H[1-6]|TABLE|TR|BLOCKQUOTE|PRE|SECTION|ARTICLE|HR)$/;
+  let out='';
+  const nl=n=>{const have=/\n*$/.exec(out)[0].length;if(out)out+='\n'.repeat(Math.max(0,n-have));};
+  const walk=(el,depth,pre)=>{
+    for(const n of el.childNodes){
+      if(n.nodeType===3){
+        const t=pre?n.data:n.data.replace(/[ \t\r\n]+/g,' ');
+        out+=!pre&&/(^|[\n ])$/.test(out)?t.replace(/^ /,''):t;continue;
+      }
+      if(n.nodeType!==1||/^(STYLE|SCRIPT|BUTTON|SVG|HEAD)$/i.test(n.tagName))continue;
+      const tag=n.tagName;
+      if(tag==='BR'){out+='\n';continue;}
+      if(tag==='UL'||tag==='OL'){
+        nl(1);out=out.replace(/\n+$/,'\n'); // 標題緊接著條列，中間不空行
+        let i=tag==='OL'?(parseInt(n.getAttribute('start'))||1):0;
+        for(const li of n.children){
+          if(li.tagName!=='LI'){walk(li,depth+1,pre);continue;}
+          if(tag==='OL'&&li.getAttribute('value'))i=parseInt(li.getAttribute('value'))||i;
+          nl(1);out+='  '.repeat(depth)+(tag==='OL'?(i++)+'. ':'• ');
+          const box=doc.createElement('div');box.append(...[...li.childNodes]);
+          // 項目第一段直接接在點點後面
+          const f=box.firstElementChild;if(f&&/^(P|DIV)$/.test(f.tagName)&&!box.firstChild.data?.trim())f.replaceWith(...f.childNodes);
+          walk(box,depth+1,pre);
+        }
+        nl(depth?1:2);continue;
+      }
+      if(tag==='TR'){nl(1);[...n.children].forEach((c,k)=>{if(k)out+='｜';walk(c,depth,pre);});nl(1);continue;}
+      const b=BLOCK.test(tag),gap=/^(P|H[1-6]|TABLE|PRE|BLOCKQUOTE)$/.test(tag)&&!depth?2:1;
+      if(b)nl(gap);
+      walk(n,depth,pre||tag==='PRE');
+      if(b)nl(gap);
+    }
+  };
+  walk(doc.body,0,false);
+  return out.replace(/\u00a0/g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function planPaste(e){
+  const html=e.clipboardData&&e.clipboardData.getData('text/html');
+  if(!html||!/<(li|tr)[\s>]/i.test(html))return; // 沒有條列或表格：照系統原本的貼上
+  const t=planHtmlToText(html);if(!t)return;
+  e.preventDefault();
+  const ta=e.target;
+  if(!document.execCommand('insertText',false,t)){ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}
+}
+let _planBefore=null; // 打開時的內容，按「取消」就還原
 function openPlan(){
-  showModal('訓練計劃',`<div class="plan-dates">
-      <label>開始<input class="modal-input" id="plan-from" type="date" onchange="planDatesChanged()"></label>
-      <label>結束<input class="modal-input" id="plan-to" type="date" onchange="planDatesChanged()"></label>
-    </div><div class="plan-info" id="plan-info"></div>
-    <textarea class="modal-input plan-ta" id="plan-ta" placeholder="貼上或寫下你的課表" oninput="localStorage.setItem('wt_plan',this.value)" onchange="syncSettings()"></textarea>
-    <div class="modal-btns"><button class="m-ok" onclick="closeModal()">完成</button></div>`);
+  _planBefore=[loadPlan(),JSON.stringify(loadPlanDates())];
+  showModal('訓練計劃',`<div class="plan-sheet"><div class="plan-dates">
+      <label>開始<input id="plan-from" type="date" onchange="planDatesChanged()"></label>
+      <label>結束<input id="plan-to" type="date" onchange="planDatesChanged()"></label>
+    </div>
+    <textarea class="plan-ta" id="plan-ta" placeholder="貼上或寫下你的課表" onpaste="planPaste(event)" oninput="localStorage.setItem('wt_plan',this.value)" onchange="syncSettings()"></textarea></div>
+    <div class="plan-info" id="plan-info"></div>
+    <div class="modal-btns"><button class="plan-del" onclick="planDelete()">刪除</button><button class="m-cancel" onclick="planSet(..._planBefore)">取消</button><button class="m-ok" onclick="closeModal()">完成</button></div>`);
   const d=loadPlanDates();
   document.getElementById('plan-from').value=d.from;document.getElementById('plan-to').value=d.to;
   document.getElementById('plan-ta').value=loadPlan();renderPlanInfo();
+}
+function planSet(text,dates){
+  closeModal();
+  localStorage.setItem('wt_plan',text);localStorage.setItem('wt_plan_dates',dates);
+  renderCal();syncSettings();
+}
+function planDelete(){
+  const d=loadPlanDates();
+  if(!loadPlan().trim()&&!d.from&&!d.to){closeModal();return;}
+  if(confirm('確定要刪除這份訓練計劃嗎？\n課表內容和日期都會清空。'))planSet('','{"from":"","to":""}');
 }
 // ── 嘴砲跑馬燈開關（預設開；存 wt_taunt，'0'＝關）──
 function loadTauntOn(){return localStorage.getItem('wt_taunt')!=='0';}
