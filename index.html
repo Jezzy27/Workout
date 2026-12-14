@@ -97,16 +97,26 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .plan-st{margin-left:6px;font-weight:500;letter-spacing:.5px;color:var(--coral-m)}
 .plan-sheet{background:var(--card);border:.5px solid var(--border);border-radius:16px;overflow:hidden;box-shadow:0 1px 2px rgba(92,64,51,.03),0 6px 18px rgba(92,64,51,.05)}
 .plan-dates{display:grid;grid-template-columns:1fr 1fr;border-bottom:.5px solid var(--border)}
-.plan-dates label{font-size:11px;color:var(--muted);letter-spacing:1px;min-width:0;padding:10px 16px 9px}
+.plan-dates label{position:relative;display:block;font-size:11px;color:var(--muted);letter-spacing:1px;min-width:0;padding:10px 16px 9px;cursor:pointer}
 .plan-dates label+label{border-left:.5px solid var(--border)}
-.plan-dates input{display:block;width:100%;min-width:0;height:22px;margin:2px 0 0;padding:0;border:none;background:none;outline:none;-webkit-appearance:none;font-family:inherit;font-size:14px;font-weight:500;line-height:22px;color:var(--text)}
-.plan-dates input::-webkit-date-and-time-value{text-align:left;margin:0}
+.plan-dates b{display:block;margin-top:2px;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,sans-serif;font-size:16px;font-weight:500;line-height:22px;letter-spacing:0;color:var(--text);transition:color .2s}
+.plan-dates b.none{font-size:14px;font-weight:400;color:rgba(158,142,133,.7)}
+.plan-dates label:focus-within b{color:var(--coral)}
+/* 真正的日期欄透明蓋在上面：點下去仍是系統的日期選擇器 */
+.plan-dates input{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;border:none;opacity:0;font-size:16px;-webkit-appearance:none;cursor:pointer}
 .plan-info{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);line-height:18px;margin:9px 4px 14px}
 .plan-info span{cursor:pointer}
 /* 日曆上的計劃期間：墊在日期後面的淺色膠囊，每週一段；比圓圈矮，草稿／已練的圓圈會凸出來 */
 #cal-grid{position:relative;isolation:isolate}
 #cal-grid .pl{position:absolute;left:0;right:0;top:50%;height:28px;margin-top:-14px;border-radius:14px;background:var(--coral-l);z-index:-1;pointer-events:none}
 .plan-ta{display:block;width:100%;height:38vh;max-height:calc(var(--vvh,100vh) - 340px);min-height:90px;padding:14px 16px;border:none;background:none;outline:none;resize:none;-webkit-appearance:none;font-family:inherit;font-size:13.5px;line-height:1.8;color:var(--text)}
+.plan-btns{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+/* 打字時：只留課表，撐滿到鍵盤上方 */
+.plan-box.typing{margin-bottom:-14px}
+.plan-box.typing .plan-dates,.plan-box.typing .plan-info,.plan-box.typing .plan-btns{display:none}
+.plan-box.typing .plan-ta{height:min(62vh,calc(var(--vvh,100vh) - 126px));max-height:none}
+.plan-typed{margin:-6px -8px -6px 0;padding:6px 8px;background:none;border:none;font-size:15px;font-weight:600;color:var(--coral);cursor:pointer;animation:calFadeIn .2s ease both}
+@keyframes calFadeIn{from{opacity:0}}
 .plan-ta::placeholder{color:rgba(158,142,133,.7)}
 .week-muscle-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wmc{display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 0}
@@ -230,6 +240,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .backup-status{margin:12px 20px 0;background:var(--coral-l);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--coral);display:none}
 .modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(44,31,26,0.5);display:flex;align-items:flex-end;z-index:100}
 .modal{background:var(--cream);border-radius:24px 24px 0 0;padding:20px;padding-bottom:max(24px,env(safe-area-inset-bottom));width:100%;max-height:min(80vh,calc(var(--vvh,100vh) - 24px));overflow-y:auto;animation:modalUp .28s cubic-bezier(.25,.46,.45,.94) both}
+/* 鍵盤跳出時，視窗下緣到鍵盤之間補上同色底，不透出後面的頁面 */
+.modal-under{position:absolute;top:calc(100% - 1px);left:0;right:0;height:70vh;background:var(--cream)}
 .mp-note{font-size:11px;color:var(--muted);opacity:.85;line-height:1.45;padding-left:4px}
 .modal-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:16px}
 .modal h3{font-size:17px;font-weight:500;color:var(--text);margin-bottom:0;flex-shrink:0}
@@ -808,6 +820,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     </div>
     <div id="modal-body"></div>
   </div>
+  <div class="modal-under"></div>
 </div>
 
 <script>
@@ -2867,6 +2880,11 @@ function planDatesChanged(clear){
 function renderPlanInfo(){
   const el=document.getElementById('plan-info');if(!el)return;
   const d=loadPlanDates(),r=planRange();
+  // 顯示成 12/14；不是今年才加年份
+  ['from','to'].forEach(k=>{
+    const b=document.getElementById(`plan-${k}-t`),m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d[k]);
+    b.textContent=m?(+m[1]===new Date().getFullYear()?'':m[1]+'/')+`${+m[2]}/${+m[3]}`:'選擇日期';b.classList.toggle('none',!m);
+  });
   const w=r&&Math.floor(r.days/7),x=r&&r.days%7;
   const txt=r?`共 ${[w?w+' 週':'',x?x+' 天':''].filter(Boolean).join(' ')}`:(d.from&&d.to?'結束日要在開始日之後':'選好開始和結束日，會標示在日曆上');
   el.innerHTML=txt+(d.from||d.to?'<span role="button" onclick="planDatesChanged(true)">清除日期</span>':'');
@@ -2919,21 +2937,32 @@ function planPaste(e){
   if(!document.execCommand('insertText',false,t)){ta.setRangeText(t,ta.selectionStart,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input'));}
 }
 let _planBefore=null; // 打開時的內容，按「取消」就還原
+// 打字中只顯示課表；稍等一下再切換，讓 iPhone 先把游標放到點的位置
+let _planTyT=null;
+function planTyping(on){
+  clearTimeout(_planTyT);
+  _planTyT=setTimeout(()=>{
+    const box=document.getElementById('plan-box');if(!box)return;
+    box.classList.toggle('typing',on);
+    document.getElementById('modal-title-tags').innerHTML=on?`<button class="plan-typed" onclick="document.getElementById('plan-ta').blur()">完成</button>`:'';
+  },on?80:120);
+}
+function planPick(el){if(matchMedia('(pointer:fine)').matches)try{el.showPicker();}catch(e){}} // 電腦上點整格也能開日期選擇器
 function openPlan(){
   _planBefore=[loadPlan(),JSON.stringify(loadPlanDates())];
-  showModal('訓練計劃',`<div class="plan-sheet"><div class="plan-dates">
-      <label>開始<input id="plan-from" type="date" onchange="planDatesChanged()"></label>
-      <label>結束<input id="plan-to" type="date" onchange="planDatesChanged()"></label>
+  showModal('訓練計劃',`<div class="plan-box" id="plan-box"><div class="plan-sheet"><div class="plan-dates">
+      <label>開始<b id="plan-from-t"></b><input id="plan-from" type="date" aria-label="開始日期" onclick="planPick(this)" onchange="planDatesChanged()"></label>
+      <label>結束<b id="plan-to-t"></b><input id="plan-to" type="date" aria-label="結束日期" onclick="planPick(this)" onchange="planDatesChanged()"></label>
     </div>
-    <textarea class="plan-ta" id="plan-ta" placeholder="貼上或寫下你的課表" onpaste="planPaste(event)" oninput="localStorage.setItem('wt_plan',this.value)" onchange="syncSettings()"></textarea></div>
+    <textarea class="plan-ta" id="plan-ta" placeholder="貼上或寫下你的課表" onfocus="planTyping(true)" onblur="planTyping(false)" onpaste="planPaste(event)" oninput="localStorage.setItem('wt_plan',this.value)" onchange="syncSettings()"></textarea></div>
     <div class="plan-info" id="plan-info"></div>
-    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">
+    <div class="plan-btns">
       <button class="m-ok" style="flex:none;display:flex;align-items:center;justify-content:center" onclick="closeModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>完成</button>
       <div style="display:flex;gap:8px">
         <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="planSet(..._planBefore)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>取消</button>
         <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid rgba(224,90,58,0.3);background:var(--card);border-radius:12px;font-size:13px;color:var(--coral);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="planDelete()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>刪除計劃</button>
       </div>
-    </div>`);
+    </div></div>`);
   const d=loadPlanDates();
   document.getElementById('plan-from').value=d.from;document.getElementById('plan-to').value=d.to;
   document.getElementById('plan-ta').value=loadPlan();renderPlanInfo();
