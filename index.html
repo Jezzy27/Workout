@@ -2695,7 +2695,7 @@ const BODY_BACK={
   calves:'M107,301 C116,297 126,301 129,313 C131,329 129,345 124,359 C122,371 121,383 120,392 L112,392 C108,374 105,352 105,330 C105,316 105,307 107,301 Z'
 };
 const BODY_BACK_DETAIL=['M118,242 C118,262 116,280 114,293','M117,305 C117,320 116,336 115,352'];
-// ══ 平面人形「平面2」：漫畫風的壯碩身材，雙腳張開的站姿（區塊名稱與原本相同；只畫右半邊，左邊鏡像）══
+// ══ 平面人形「平面2」：壯碩身材、雙腳張開的站姿（區塊名稱與原本相同；只畫右半邊，左邊鏡像）══
 const PRO_OUTLINE='M100,48 L115,48 C115,54 115.4,58 117,62 C122,68 130,71.5 139,73.5 C153,73 163,82 165,96 C166,104 165.5,111 164,118 C169.5,127 172.5,141 171.5,156 C177,164 179.5,180 176,198 C174.6,206 174,211 174.4,216 C178.4,222 180.4,231 179,240 C178,247.6 174,254 169.4,254.6 C166,254.8 164.4,251 163.8,246 C162.2,248 159.8,247.4 158.8,243.6 C157.6,236 158.8,226 161.6,218 C156.6,205 152,191 150,175 C149,167 149,161 149,156 C146.4,144 144,132 141.6,121 C141,132 138.6,143 136,153 C134.4,161 133.6,169 134.6,177 C138,187 143,199 145.5,213 C149,234 149.4,258 147,280 C146.4,286 146.6,292 147.6,297 C153.6,309 156,326 153.6,345 C152,357 150.6,368 150.6,378 C155,384 162.4,392 167.4,400.6 C170,406 167,411 160.6,412 C152,413.2 143.6,412.8 137,411 C133,409.6 132.6,403 134.6,396 C136,389 136.8,383 136.4,378 C131.6,364 126,345 126,327 C126,315 127,305 126.4,295 C122,278 113,252 107.5,232 C105,224 102.6,218 100,215';
 const PRO_HEAD='M100,4 C112.5,4 120.5,13 120.5,27 C120.5,38 117,47 112,54 C108.6,59 104.6,62.5 100,62.5';
 const PRO_FORE='M164,156.6 C166.6,158.6 169.4,158.6 171.5,156 C177,164 179.5,180 176,198 C174.6,206 174,211 174.4,216 L168.4,217 C168.6,202 166,186 160.6,172 C158.6,166 160.4,160 164,156.6 Z M149,156 C152,160.6 159,161.6 164,156.6 C160.4,160 158.6,166 160.6,172 C166,186 168.6,202 168.4,217 L161.6,218 C156.6,205 152,191 150,175 C149,167 149,161 149,156 Z';
@@ -2730,34 +2730,22 @@ const PRO_LINES=[
   ['M114,54 C112.4,64 107.6,74 101.6,81','M131.6,290 C135,286.6 141,286.6 143.6,291 C145,297.6 142.4,303.4 138,303.6 C133.4,303.4 130.8,297 131.6,290 Z','M162,397 C164.4,401 165,405.6 163.6,410.6','M157,399 C158.8,403 159,407.6 158,411.6','M151.6,401 C153,404.6 153,408.6 152.2,412.2','M145.6,402 C146.6,405.6 146.6,409 146,412.4','M100,168.4 C101.2,168.4 101.6,170 100.8,171.4',...PRO_HAND],
   ['M128.6,296.6 C133,300 141,299.6 146,296','M139,394 C142,397.6 148,397.6 152,393',...PRO_HAND]
 ];
-const PRO_SHINE=[
-  ['M156,82.6 C160,86.6 161.8,92 161.8,97.6','M107.6,88.6 C113.6,85.8 120,85.6 125,87.4','M160.4,130 C162.2,136.6 162.2,143.6 160.6,150','M174,170 C175.6,179 175,188 173,196','M129,212 C132.6,220 134.6,230 134.8,240','M141.4,206 C143.8,217 145,228 144.8,240','M149.6,308 C152,317 152.8,327 152,337','M105.4,133 C110,134.4 114.6,134.6 118.4,133.8','M105.4,147.6 C110,148.6 114.4,148.6 118.2,147.6','M105.4,163.4 C109.6,164 113.8,164 117.4,163'],
-  ['M156,82.6 C160,86.6 161.8,92 161.8,97.6','M137.6,83.6 C142.6,83 147.4,86 150.4,91','M167.4,128 C169.4,135 169.8,142.6 168.8,149.6','M174,170 C175.6,179 175,188 173,196','M132.4,127 C131,135.6 127.8,143.6 123,151','M118.6,196.4 C126,194.6 133,196.4 137,201.6','M141,251 C142,259.6 142.4,268 142,276','M146.4,306 C149.6,313 151,321.6 150.6,330']
-];
+// 線條粗細與配色都跟 drawBody 相同（同一組 o）；相鄰肌肉共用的邊合成一條路徑一次畫完，才不會疊深
 function drawBodyPro(ctx,active,x,y,w,o){
-  const s=w/410,lv=k=>active.get(k)||0,P=d=>new Path2D(d),INK='#4F372D',SKIN='#EEDFD2';
-  const both=fn=>{fn();ctx.save();ctx.translate(200,0);ctx.scale(-1,1);fn();ctx.restore();};
-  // 漫畫式陰影：光從內側上方來，每塊肌肉的外側下緣留一道俐落的暗面
-  const cel=(p,c,d)=>{const q=new Path2D();q.rect(0,0,220,430);q.addPath(p,new DOMMatrix([1,0,0,1,-d,-d*1.15]));ctx.save();ctx.clip(p);ctx.fillStyle=c;ctx.fill(q,'evenodd');ctx.restore();};
-  const sil=P(PRO_OUTLINE+' Z'),line=P(PRO_OUTLINE),head=P(PRO_HEAD+' Z'),hl=P(PRO_HEAD);
+  const s=w/410,lv=k=>active.get(k)||0;
+  const join=list=>{const r=new Path2D();list.forEach(d=>{const p=new Path2D(d);r.addPath(p);r.addPath(p,new DOMMatrix([-1,0,0,1,200,0]));});return r;};
+  const stroke=(list,c,lw)=>{if(!list.length)return;ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.stroke(join(list));};
   [[PRO_FRONT,0],[PRO_BACK,210]].forEach(([parts,dx],side)=>{
     ctx.save();ctx.translate(x+dx*s,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
-    both(()=>{ctx.fillStyle=SKIN;ctx.fill(sil);ctx.strokeStyle=SKIN;ctx.lineWidth=.6;ctx.stroke(sil);});
-    if(!side)both(()=>{ctx.fillStyle='rgba(120,74,50,.16)';ctx.fill(P('M100,48 L115,48 C115,54 115.4,58 117,62 C116,66 114.6,69.6 112.8,73 C108.6,69.6 104,68 100,68 Z'));}); // 下巴落在脖子上的影子
-    Object.entries(parts).forEach(([k,d])=>{
-      const a=lv(k);
-      d.split(/(?<=Z) /).forEach(t=>{const p=P(t);both(()=>{
-        if(a>0){ctx.fillStyle=o.hot(a);ctx.fill(p);}
-        cel(p,a>0?`rgba(140,34,10,${.12+.14*a})`:'rgba(120,74,50,.13)',2.6);
-        ctx.strokeStyle=INK;ctx.globalAlpha=.6;ctx.lineWidth=.9;ctx.stroke(p);ctx.globalAlpha=1;
-      });});
-    });
-    PRO_LINES[side].forEach(d=>both(()=>{ctx.strokeStyle='rgba(79,55,45,.55)';ctx.lineWidth=.9;ctx.stroke(P(d));}));
-    PRO_SHINE[side].forEach(d=>both(()=>{ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineWidth=1.8;ctx.stroke(P(d));}));
-    both(()=>{ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.stroke(line);});
-    both(()=>{ctx.fillStyle=SKIN;ctx.fill(head);ctx.strokeStyle=SKIN;ctx.lineWidth=.6;ctx.stroke(head);});
-    both(()=>{const q=new Path2D();q.rect(0,0,220,430);q.ellipse(100,28,17,30,0,0,7);ctx.save();ctx.clip(head);ctx.fillStyle='rgba(120,74,50,.13)';ctx.fill(q,'evenodd');ctx.restore();ctx.strokeStyle=INK;ctx.lineWidth=1.6;ctx.stroke(hl);});
-    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2.4;ctx.stroke(P('M106.6,9.6 C110.4,11.6 113,15 114,19'));
+    ctx.fillStyle=o.sil;ctx.fill(join([PRO_OUTLINE+' Z']));
+    const ks=Object.keys(parts),on=ks.filter(k=>lv(k)>0),off=ks.filter(k=>!(lv(k)>0));
+    on.forEach(k=>{ctx.fillStyle=o.hot(lv(k));ctx.fill(join([parts[k]]));});
+    stroke(off.map(k=>parts[k]),o.part,.8);
+    stroke(on.map(k=>parts[k]),o.partOn,.8);
+    stroke(PRO_LINES[side],o.detail,.7);
+    stroke([PRO_OUTLINE],o.outline,1.3);
+    ctx.fillStyle=o.sil;ctx.fill(join([PRO_HEAD+' Z']));
+    stroke([PRO_HEAD],o.outline,1.3);
     ctx.restore();
   });
 }
