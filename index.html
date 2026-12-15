@@ -164,6 +164,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .nctrl{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}
 .nbtn{width:32px;height:32px;border:.5px solid var(--border);background:var(--cream);border-radius:7px;font-size:16px;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent}
 .nval{flex:1;text-align:center;font-size:14px;font-weight:500;color:var(--text);background:var(--cream);border:.5px solid var(--border);border-radius:7px;padding:6px 2px;min-width:0;-webkit-appearance:none;outline:none}
+.pin-step{display:flex;align-items:center;gap:6px}.pin-step .nbtn,.pin-step .nval{background:var(--card)}.pin-step .nval{flex:none;width:48px;height:32px}
 .nval::-webkit-inner-spin-button,.nval::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .nval[type=number]{-moz-appearance:textfield}
 .mp-group{margin-bottom:12px}.mp-g{font-size:11px;font-weight:600;color:var(--coral);margin-bottom:6px;letter-spacing:.5px}
@@ -2328,7 +2329,7 @@ function editMusclePins(){
       </label></div>
       <div id="pin-target-row-${m}" style="display:${checked?'flex':'none'};align-items:center;gap:8px;padding-left:52px">
         <span style="font-size:12px;color:var(--muted)">週達標組數</span>
-        <input type="number" id="pin-target-${m}" value="${target}" min="1" max="99" style="width:60px;padding:5px 8px;border:.5px solid var(--border);border-radius:8px;font-size:14px;text-align:center;background:var(--cream);color:var(--text)">
+        <div class="pin-step"><button class="nbtn" aria-label="減一組" onclick="pinStep(this,-1)">−</button><input class="nval" type="number" inputmode="numeric" id="pin-target-${m}" value="${target}" min="1" max="99" onchange="pinStep(this,0)"><button class="nbtn" aria-label="加一組" onclick="pinStep(this,1)">＋</button></div>
         <span style="font-size:12px;color:var(--muted)">組</span>
       </div>
     </div>`;
@@ -2341,6 +2342,10 @@ function editMusclePins(){
       <button class="m-ok" onclick="saveMusclePinsFromModal()">儲存</button>
     </div>`);
   dbBindDrag(document.getElementById('pin-list'));
+}
+function pinStep(el,d){ // d=0：手動輸入後只檢查範圍（1–99）
+  const i=el.parentNode.querySelector('input');
+  i.value=Math.max(1,Math.min(99,(parseInt(i.value)||(d?0:10))+d));
 }
 function pinToggle(m){
   const cb=document.getElementById(`pin-cb-${m}`);
