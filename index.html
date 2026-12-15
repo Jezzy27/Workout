@@ -2738,7 +2738,7 @@ function drawBodyPro(ctx,active,x,y,w,o){
   [[PRO_FRONT,0],[PRO_BACK,210]].forEach(([parts,dx],side)=>{
     ctx.save();ctx.translate(x+dx*s,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
     ctx.fillStyle=o.sil;ctx.fill(join([PRO_OUTLINE+' Z']));
-    const ks=Object.keys(parts),on=ks.filter(k=>lv(k)>0),off=ks.filter(k=>!(lv(k)>0));
+    const ks=Object.keys(parts),isOn=k=>lv(k)>0&&(side||!BACK_ONLY.has(k)),on=ks.filter(isOn),off=ks.filter(k=>!isOn(k));
     on.forEach(k=>{ctx.fillStyle=o.hot(lv(k));ctx.fill(join([parts[k]]));});
     stroke(off.map(k=>parts[k]),o.part,.8);
     stroke(on.map(k=>parts[k]),o.partOn,.8);
@@ -2764,6 +2764,8 @@ function muscleRegions(name){
   if(/小腿/.test(name))r.push('calves');else if(/股四|大腿前/.test(name))r.push('quads');else if(/腿後|膕/.test(name))r.push('hamstrings');else if(/腿/.test(name))r.push('quads','hamstrings');
   return r;
 }
+// 主要在背面的肌群：平面圖的正面只留線條、不上色
+const BACK_ONLY=new Set(['traps','triceps','calves']);
 // 在 canvas 上畫正面＋背面人形；x,y 為左上角，w 為總寬
 // active：Set（亮的區塊）或 Map（區塊 → 0~1 的深淺）；opt 可換配色（預設為深色照片上的白線版）
 function drawBody(ctx,active,x,y,w,opt){
@@ -2776,7 +2778,7 @@ function drawBody(ctx,active,x,y,w,opt){
     ctx.save();ctx.translate(x+dx*s,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
     both(()=>{ctx.fillStyle=o.sil;ctx.fill(sil);});
     Object.entries(parts).forEach(([k,d])=>{
-      const p=new Path2D(d),a=lv(k);
+      const p=new Path2D(d),a=dx===0&&BACK_ONLY.has(k)?0:lv(k);
       both(()=>{
         if(a>0){ctx.fillStyle=o.hot(a);ctx.fill(p);}
         ctx.strokeStyle=a>0?o.partOn:o.part;ctx.lineWidth=0.8;ctx.stroke(p);
