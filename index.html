@@ -636,7 +636,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     </div>
     </div>
     <div class="data-card">
-      <div class="data-card-title"><span style="display:flex;align-items:center;gap:8px"><span id="data-body-title">肌群熱力圖</span><span class="b3-tog" id="b3-tog"><button onclick="setHeat3d(true)">立體</button><button onclick="setHeat3d(false)">平面</button></span></span><span class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</span></div>
+      <div class="data-card-title"><span style="display:flex;align-items:center;gap:8px"><span id="data-body-title">肌群熱力圖</span><span class="b3-tog" id="b3-tog"><button onclick="setHeat3d(false)">平面</button><button onclick="setHeat3d(true)">立體</button></span></span><span class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</span></div>
       <canvas id="data-body" style="display:block;width:100%"></canvas>
       <div class="b3-stage" id="b3-stage" style="display:none"><canvas id="data-body3d" aria-label="立體肌群熱力圖，左右滑動可轉動"></canvas><div class="b3-hint" id="b3-hint">左右滑動可以轉動</div></div>
     </div>
@@ -3206,13 +3206,13 @@ function b3Draw(){
   gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform1f(ur,rot);gl.uniform1f(ua,cv.width/cv.height);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,0);
 }
-// 立體／平面切換（預設立體；存 wt_heat3d，'0'＝平面）。手機不支援 WebGL 時自動用平面
-let _b3Bad=false;
+// 立體／平面切換（預設平面；存 wt_heat3d，'1'＝立體）。手機不支援 WebGL 時自動用平面
+let _b3Bad=false,_b3Enter=false; // _b3Enter：剛切到立體，轉一圈進場
 setTimeout(()=>{if(heat3dOn())try{b3Model();}catch(e){}},2500); // 開 App 後先在背景算好，進分析頁就不會頓一下
-function heat3dOn(){return !_b3Bad&&localStorage.getItem('wt_heat3d')!=='0';}
+function heat3dOn(){return !_b3Bad&&localStorage.getItem('wt_heat3d')==='1';}
 function setHeat3d(on){
   localStorage.setItem('wt_heat3d',on?'1':'0');if(on)_b3Bad=false;
-  _heatFlicker=false;renderData();
+  _heatFlicker=false;_b3Enter=on;renderData();
 }
 function b3Prepare(){ // 回傳是否可用立體
   const st=document.getElementById('b3-stage'),cv=document.getElementById('data-body3d'),flat=document.getElementById('data-body');
@@ -3228,7 +3228,7 @@ function b3Prepare(){ // 回傳是否可用立體
       document.getElementById('b3-hint').classList.toggle('off',!!localStorage.getItem('wt_heat3d_hint'));
     }
   }
-  document.querySelectorAll('#b3-tog button').forEach((x,i)=>x.classList.toggle('on',(i===0)===on));
+  document.querySelectorAll('#b3-tog button').forEach((x,i)=>x.classList.toggle('on',(i===1)===on));
   return on;
 }
 // 手指左右滑轉動，放開後帶一點慣性；上下滑仍是捲動頁面
@@ -3329,7 +3329,8 @@ function renderData(){
   const pal={sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`};
   const paint=use3d?(m=>{b3Heat(m);b3Draw();}):m=>{ctx.clearRect(0,0,w,h);drawBody(ctx,m,(w-bw)/2,2,bw,pal);};
   const token=++_heatToken;
-  if(use3d&&animIn)b3Intro(lv);
+  if(use3d&&(animIn||_b3Enter))b3Intro(lv);
+  _b3Enter=false;
   if(_heatFlicker&&lv.size){
     // 進入分析頁：練最多的部位先亮，其餘依組數多寡依序平滑淡入（不閃爍），約 1.5 秒定格
     _heatFlicker=false;
