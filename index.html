@@ -255,6 +255,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .share-screen{background:#0d0a08}
 .data-card{margin:0 20px 14px;background:var(--card);border-radius:16px;border:.5px solid var(--border);padding:14px 16px}
 .data-card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.b3-tog{display:inline-flex;padding:2px;border-radius:9px;background:rgba(92,64,51,.07)}
+.b3-tog button{border:none;background:none;padding:3px 8px;border-radius:7px;font-size:11px;line-height:14px;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.b3-tog button.on{background:#fff;color:var(--coral);font-weight:600;box-shadow:0 1px 3px rgba(92,64,51,.14)}
+.b3-stage{position:relative;height:340px}
+.b3-stage canvas{position:relative;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.b3-stage::before{content:'';position:absolute;left:50%;bottom:3px;width:150px;height:20px;margin-left:-75px;background:radial-gradient(closest-side,rgba(92,64,51,.26),rgba(92,64,51,0))}
+.b3-hint{position:absolute;left:0;right:0;bottom:-6px;text-align:center;font-size:11px;color:var(--muted);pointer-events:none;transition:opacity .4s}
+.b3-hint.off{opacity:0}
 .data-legend{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);font-weight:400}
 .data-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
 .data-sub{font-size:11px;color:var(--muted);font-weight:400}
@@ -628,8 +636,9 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     </div>
     </div>
     <div class="data-card">
-      <div class="data-card-title"><span id="data-body-title">肌群熱力圖</span><span class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</span></div>
+      <div class="data-card-title"><span style="display:flex;align-items:center;gap:8px"><span id="data-body-title">肌群熱力圖</span><span class="b3-tog" id="b3-tog"><button onclick="setHeat3d(true)">立體</button><button onclick="setHeat3d(false)">平面</button></span></span><span class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</span></div>
       <canvas id="data-body" style="display:block;width:100%"></canvas>
+      <div class="b3-stage" id="b3-stage" style="display:none"><canvas id="data-body3d" aria-label="立體肌群熱力圖，左右滑動可轉動"></canvas><div class="b3-hint" id="b3-hint">左右滑動可以轉動</div></div>
     </div>
     <div class="data-card">
       <div class="data-card-title"><span>最常練的動作</span><span class="data-sub">依組數</span></div>
@@ -876,7 +885,7 @@ async function doLogout() {
   try { await _sb.auth.signOut(); } catch(e) { console.error(e); }
 }
 function clearLocalCache() {
-  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan','wt_plan_dates','wt_pending'].forEach(k => localStorage.removeItem(k));
+  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan','wt_plan_dates','wt_heat3d','wt_heat3d_hint','wt_pending'].forEach(k => localStorage.removeItem(k));
   // 草稿保留不清除，登入後由 pullFromCloud 合併（避免登出時刪掉未同步的草稿）
 }
 
@@ -3018,6 +3027,252 @@ const TAUNTS=['細狗 我看你還是別練了吧～','蛤！你有在健身哦�
   setInterval(()=>{el.classList.remove('show');setTimeout(show,650);},10000);
 })();
 
+// ══ 立體人形（可用手指轉動）══
+// 沿用平面圖的線條：把正面、背面的輪廓與每塊肌肉「吹鼓」成厚度，前後兩半接成一個模型，用 WebGL 打光
+// 模型只在第一次用到時算一次；顏色是另一張貼圖，換期間或播動畫時只更新那張
+const B3Q=2,B3W=200*B3Q,B3H=420*B3Q; // 貼圖每單位 2 像素
+let _b3Model=null;
+function b3Both(g,fn){fn();g.save();g.translate(200,0);g.scale(-1,1);fn();g.restore();}
+function b3Model(){
+  if(_b3Model)return _b3Model;
+  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+  const cv={};[1,B3Q].forEach(q=>{const c=mk(100*q,420*q),g=c.getContext('2d',{willReadFrequently:true});cv[q]=g;});
+  // 左右對稱，只算右半邊（x 100–200）
+  const alpha=(q,path,cuts)=>{
+    const g=cv[q];g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,100*q,420*q);
+    g.setTransform(q,0,0,q,-100*q,0);g.fillStyle='#000';g.fill(new Path2D(path));
+    if(cuts){g.globalCompositeOperation='destination-out';g.lineWidth=1.1;g.lineCap='round';cuts.forEach(p=>g.stroke(new Path2D(p)));}
+    return g.getImageData(0,0,100*q,420*q).data;
+  };
+  // 內部均勻往外撐、邊界為 0（Poisson，SOR 疊代）；只跟同一塊的鄰居相連。mir：中線當鏡面
+  const relax=(lab,w,h,u,it,f,mir)=>{
+    for(let n=0;n<it;n++)for(let y=1;y<h-1;y++){
+      const r=y*w;
+      for(let x=0;x<w-1;x++){
+        const i=r+x,l=lab[i];if(!l)continue;
+        const L=x?(lab[i-1]===l?u[i-1]:0):(mir?u[i]:0);
+        u[i]=Math.max(0,u[i]+1.88*((L+(lab[i+1]===l?u[i+1]:0)+(lab[i-w]===l?u[i-w]:0)+(lab[i+w]===l?u[i+w]:0)+f)/4-u[i]));
+      }
+    }
+    return u;
+  };
+  const solve=(labOf,mir)=>{ // 先算一半解析度，再放大收尾
+    const u1=relax(labOf(1),100,420,new Float32Array(42000),120,1,mir),w=100*B3Q,h=B3H,lab=labOf(B3Q),u=new Float32Array(w*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(lab[y*w+x])u[y*w+x]=u1[(y>>1)*100+(x>>1)]||.2;
+    return relax(lab,w,h,u,12,1/(B3Q*B3Q),mir);
+  };
+  const full=u=>{ // 右半邊 → 左右完整
+    const o=new Float32Array(B3W*B3H),w=100*B3Q;
+    for(let y=0;y<B3H;y++)for(let x=0;x<w;x++){const v=Math.sqrt(2*u[y*w+x]);o[y*B3W+w+x]=v;o[y*B3W+w-1-x]=v;}
+    return o;
+  };
+  const blur=(a,r)=>{
+    const W=B3W,H=B3H,t=new Float32Array(a.length),k=2*r+1,cl=(v,m)=>v<0?0:v>m?m:v;
+    for(let pass=0;pass<2;pass++){
+      for(let y=0;y<H;y++){let s=0;const o=y*W;for(let x=-r;x<=r;x++)s+=a[o+cl(x,W-1)];for(let x=0;x<W;x++){t[o+x]=s/k;s+=a[o+cl(x+r+1,W-1)]-a[o+cl(x-r,W-1)];}}
+      for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[cl(y,H-1)*W+x];for(let y=0;y<H;y++){a[y*W+x]=s/k;s+=t[cl(y+r+1,H-1)*W+x]-t[cl(y-r,H-1)*W+x];}}
+    }
+    return a;
+  };
+  const sil=BODY_OUTLINE+' L100,6 Z';
+  const silA={};
+  const body=full(solve(q=>{const d=alpha(q,sil),m=new Uint8Array(100*q*420*q);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>127?1:0;silA[q]=d;return m;},true));
+  const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
+  const nor=new Uint8Array(B3W*2*B3H*4),depth=[];
+  [[BODY_FRONT,BODY_FRONT_DETAIL.slice(0,3)],[BODY_BACK,null]].forEach(([parts,cuts],side)=>{
+    const mus=full(solve(q=>{
+      const out=new Uint8Array(100*q*420*q);
+      Object.values(parts).forEach((p,k)=>{const d=alpha(q,p,cuts);for(let i=0;i<out.length;i++)if(d[i*4+3]>127)out[i]=k+1;});
+      return out;
+    },false));
+    const z=new Float32Array(B3W*B3H);
+    for(let y=0;y<B3H;y++){
+      const Y=y/B3Q,head=1-sm(44,60,Y),foot=sm(388,404,Y);
+      for(let x=0;x<B3W;x++){
+        const i=y*B3W+x,b=body[i];if(!b)continue;
+        // 圓形截面壓扁：軀幹比較扁，四肢與頭維持圓
+        let v=b/(1+b*b/2600)*(1+head*.22);
+        v*=1+foot*(side?.25:1.9);          // 腳掌往前伸
+        z[i]=v+mus[i]*(side?.42:.36);
+      }
+    }
+    depth[side]=z.slice();blur(depth[side],1);
+    const hh=blur(z,1),ao=blur(hh.slice(),16);
+    for(let y=0;y<B3H;y++)for(let x=0;x<B3W;x++){
+      const i=y*B3W+x,xa=Math.max(0,x-1),xb=Math.min(B3W-1,x+1),ya=Math.max(0,y-1),yb=Math.min(B3H-1,y+1);
+      const gx=(hh[y*B3W+xb]-hh[y*B3W+xa])/2*B3Q,gy=(hh[yb*B3W+x]-hh[ya*B3W+x])/2*B3Q,n=1/Math.hypot(gx,gy,1);
+      const j=(y*B3W*2+x+(side?B3W:0))*4;
+      nor[j]=127.5-gx*n*127.5;nor[j+1]=127.5+gy*n*127.5;nor[j+2]=n*255;
+      nor[j+3]=Math.max(0,Math.min(255,128+(hh[i]-ao[i])*16));
+    }
+  });
+  // 網格：每單位一格，輪廓處依透明度內插，邊緣才不會有鋸齒
+  const cov=new Float32Array(201*421); // 輪廓內＞0、外＜0
+  const at=(x,y)=>{x=Math.abs(x-100);const a=(X,Y)=>X<0||Y<0||X>199||Y>B3H-1?0:silA[B3Q][(Y*200+X)*4+3]/255;const X=x*2,Y=y*2;return(a(X?X-1:0,Y-1)+a(Math.min(199,X),Y-1)+a(X?X-1:0,Y)+a(Math.min(199,X),Y))/4-.5;};
+  for(let y=0;y<=420;y++)for(let x=0;x<=200;x++)cov[y*201+x]=at(x,y);
+  const V=[],I=[];
+  // 站姿弧度：頭略往前、上背往後、腰往前、小腿往後
+  const SP=[[0,4],[50,3],[95,-2],[165,3],[215,-1],[285,1],[340,-4],[400,-1],[420,-1]];
+  const bend=y=>{let k=1;while(k<SP.length-1&&y>SP[k][0])k++;const a=SP[k-1],b=SP[k];return a[1]+(b[1]-a[1])*sm(a[0],b[0],y);};
+  const dz=(s,x,y)=>{ // 取樣厚度
+    const X=Math.max(0,Math.min(B3W-1.001,x*B3Q-.5)),Y=Math.max(0,Math.min(B3H-1.001,y*B3Q-.5)),a=X|0,b=Y|0,f=X-a,g=Y-b,d=depth[s],o=b*B3W+a;
+    return(d[o]*(1-f)+d[o+1]*f)*(1-g)+(d[o+B3W]*(1-f)+d[o+B3W+1]*f)*g;
+  };
+  [0,1].forEach(s=>{
+    const idx=new Map();
+    const push=(key,x,y,edge)=>{let k=idx.get(key);if(k===undefined){k=V.length/5;idx.set(key,k);
+      V.push(s?100-x:x-100,210-y,(edge?0:dz(s,x,y))*(s?-1:1)+bend(y),(x+(s?200:0))/400,y/420);}return k;};
+    const P=(x,y)=>push(y*201+x,x,y,false);
+    const E=(x0,y0,x1,y1)=>{const a=cov[y0*201+x0],b=cov[y1*201+x1],t=a/(a-b);return push('e'+Math.min(y0*201+x0,y1*201+x1)+(y0===y1?'h':'v'),x0+(x1-x0)*t,y0+(y1-y0)*t,true);};
+    for(let y=0;y<420;y++)for(let x=0;x<200;x++){
+      const q=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],c=q.map(p=>cov[p[1]*201+p[0]]>0);
+      if(!c[0]&&!c[1]&&!c[2]&&!c[3])continue;
+      const poly=[];
+      for(let k=0;k<4;k++){const a=q[k],b=q[(k+1)%4];if(c[k])poly.push(P(a[0],a[1]));if(c[k]!==c[(k+1)%4])poly.push(c[k]?E(a[0],a[1],b[0],b[1]):E(b[0],b[1],a[0],a[1]));}
+      for(let k=2;k<poly.length;k++)I.push(poly[0],poly[k-1],poly[k]);
+    }
+  });
+  // 頂點法線：前後接縫的點合併計算並抹平，轉到側面才看不到接縫
+  const nv=V.length/5,w=new Uint32Array(nv),map=new Map();let nw=0;
+  for(let i=0;i<nv;i++){const k=Math.round(V[i*5]*64)+','+Math.round(V[i*5+1]*64)+','+Math.round(V[i*5+2]*64);let g=map.get(k);if(g===undefined){g=nw++;map.set(k,g);}w[i]=g;}
+  let N=new Float32Array(nw*3);
+  for(let t=0;t<I.length;t+=3){
+    const a=I[t]*5,b=I[t+1]*5,c=I[t+2]*5,ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];
+    const x=uz*vy-uy*vz,y=ux*vz-uz*vx,z=uy*vx-ux*vy;
+    for(let k=0;k<3;k++){const g=w[I[t+k]]*3;N[g]+=x;N[g+1]+=y;N[g+2]+=z;}
+  }
+  const unit=n=>{for(let i=0;i<n.length;i+=3){const l=Math.hypot(n[i],n[i+1],n[i+2])||1;n[i]/=l;n[i+1]/=l;n[i+2]/=l;}return n;};
+  unit(N);
+  for(let p=0;p<6;p++){const M=N.slice();for(let t=0;t<I.length;t+=3){const a=w[I[t]]*3,b=w[I[t+1]]*3,c=w[I[t+2]]*3;for(let k=0;k<3;k++){const q=N[a+k]+N[b+k]+N[c+k];M[a+k]+=q;M[b+k]+=q;M[c+k]+=q;}}N=unit(M);}
+  const out=new Float32Array(nv*8);
+  for(let i=0;i<nv;i++){out.set(V.slice(i*5,i*5+5),i*8);for(let k=0;k<3;k++)out[i*8+5+k]=N[w[i]*3+k];}
+  return _b3Model={V:out,I:new Uint32Array(I),nor};
+}
+const B3_WRAP={quads:[-3,6],hamstrings:[-3,6],calves:[-3,6],glutes:[0,8],biceps:[-2,3],triceps:[-2,3],forearms:[-2,3],sideDelt:[0,3],obliques:[0,7]}; // 顏色往內／外側延伸的距離
+let _b3=null; // WebGL 狀態
+function b3Init(cv){
+  if(_b3&&_b3.cv===cv&&!_b3.gl.isContextLost())return _b3;
+  const gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});
+  if(!gl)return null;
+  const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
+  const p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,`#version 300 es
+in vec3 a;in vec2 b;in vec3 m;out vec2 uv;out float bk;out vec3 vn;uniform float r,asp;
+void main(){float c=cos(r),s=sin(r);vec3 p=vec3(a.x*c+a.z*s,a.y,-a.x*s+a.z*c);
+float w=1.0-p.z/1500.0;uv=b;vn=m;bk=b.x>0.5?1.0:0.0;gl_Position=vec4(p.x/218.0/asp,p.y/218.0,-p.z/400.0*w,w);}`));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec2 uv;in float bk;in vec3 vn;out vec4 o;uniform sampler2D nm,hm;uniform float r;
+void main(){vec4 t=texture(nm,uv);vec3 n=vec3(t.xy*2.0-1.0,t.z);if(bk>0.5)n=vec3(-n.x,n.y,-n.z);
+// 正對的地方用細緻的肌肉貼圖，越靠側面越改用平滑的模型法線
+float k=smoothstep(0.22,0.62,t.z);n=mix(normalize(vn),n,k);
+float c=cos(r),s=sin(r);n=normalize(vec3(n.x*c+n.z*s,n.y,-n.x*s+n.z*c));
+float d=max(0.0,dot(n,normalize(vec3(-0.45,0.55,0.75)))),sp=pow(max(0.0,dot(n,normalize(vec3(-0.25,0.3,0.92)))),26.0);
+float fill=max(0.0,dot(n,normalize(vec3(0.8,0.1,0.35))))*0.12,oc=k*(t.a*255.0-128.0)/127.0;
+float l=clamp(0.40+0.64*d+fill+0.20*oc,0.0,1.12);float h=texture(hm,uv).a;
+vec3 cl=mix(vec3(.50,.385,.33),vec3(.953,.91,.87),l)+sp*.12,ho=mix(vec3(.44,.10,.055),vec3(.91,.36,.22),l)+sp*.2;
+o=vec4(mix(cl,ho,h),1.0);}`));
+  gl.linkProgram(p);gl.useProgram(p);
+  const m=b3Model();
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,m.V,gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.I,gl.STATIC_DRAW);
+  const la=gl.getAttribLocation(p,'a'),lb=gl.getAttribLocation(p,'b'),ln=gl.getAttribLocation(p,'m');
+  gl.enableVertexAttribArray(la);gl.vertexAttribPointer(la,3,gl.FLOAT,false,32,0);
+  gl.enableVertexAttribArray(lb);gl.vertexAttribPointer(lb,2,gl.FLOAT,false,32,12);
+  gl.enableVertexAttribArray(ln);gl.vertexAttribPointer(ln,3,gl.FLOAT,false,32,20);
+  const tex=u=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([k,v])=>gl.texParameteri(gl.TEXTURE_2D,k,v));};
+  tex(0);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,B3W*2,B3H,0,gl.RGBA,gl.UNSIGNED_BYTE,m.nor);
+  tex(1);
+  const u=n=>gl.getUniformLocation(p,n);
+  gl.uniform1i(u('nm'),0);gl.uniform1i(u('hm'),1);gl.enable(gl.DEPTH_TEST);
+  const hc=document.createElement('canvas');hc.width=B3W*2;hc.height=B3H;
+  return _b3={cv,gl,ur:u('r'),ua:u('asp'),n:m.I.length,hc,rot:0};
+}
+// 把各部位深淺畫成貼圖（左半正面、右半背面）
+function b3Heat(lv){
+  const{gl,hc}=_b3,g=hc.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,hc.width,hc.height);
+  [[BODY_FRONT,0],[BODY_BACK,200]].forEach(([parts,dx])=>{
+    const each=fn=>Object.entries(parts).forEach(([k,d])=>{const p=new Path2D(d),a=lv.get(k)||0;g.setTransform(B3Q,0,0,B3Q,dx*B3Q,0);b3Both(g,()=>fn(p,a,k));});
+    g.save();g.setTransform(B3Q,0,0,B3Q,dx*B3Q,0);g.beginPath();g.rect(0,0,200,420);g.clip();
+    // 四肢與側腹的顏色往左右包到側面，再把每塊肌肉本身重畫一次（沒練到的清掉）
+    each((p,a,k)=>{if(a<=0||!B3_WRAP[k])return;g.fillStyle=`rgb(224,90,58)`;g.globalAlpha=a;const u=new Path2D();for(let x=B3_WRAP[k][0];x<=B3_WRAP[k][1];x+=.5)u.addPath(p,new DOMMatrix([1,0,0,1,x,0]));g.fill(u);g.globalAlpha=1;});
+    each((p,a)=>{g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fill(p);g.globalCompositeOperation='source-over';if(a>0){g.fillStyle=`rgba(224,90,58,${a})`;g.fill(p);}});
+    g.restore();
+  });
+  gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,hc);
+}
+function b3Draw(){
+  const{gl,cv,ur,ua,n,rot}=_b3;
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform1f(ur,rot);gl.uniform1f(ua,cv.width/cv.height);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,0);
+}
+// 立體／平面切換（預設立體；存 wt_heat3d，'0'＝平面）。手機不支援 WebGL 時自動用平面
+let _b3Bad=false;
+setTimeout(()=>{if(heat3dOn())try{b3Model();}catch(e){}},2500); // 開 App 後先在背景算好，進分析頁就不會頓一下
+function heat3dOn(){return !_b3Bad&&localStorage.getItem('wt_heat3d')!=='0';}
+function setHeat3d(on){
+  localStorage.setItem('wt_heat3d',on?'1':'0');if(on)_b3Bad=false;
+  _heatFlicker=false;renderData();
+}
+function b3Prepare(){ // 回傳是否可用立體
+  const st=document.getElementById('b3-stage'),cv=document.getElementById('data-body3d'),flat=document.getElementById('data-body');
+  let on=heat3dOn();
+  st.style.display=on?'':'none';flat.style.display=on?'none':'block';
+  if(on){
+    try{on=!!b3Init(cv);}catch(e){on=false;}
+    if(!on){_b3Bad=true;st.style.display='none';flat.style.display='block';}
+    else{
+      const d=Math.min(3,window.devicePixelRatio||1),w=Math.round((cv.clientWidth||300)*d),h=Math.round((cv.clientHeight||330)*d);
+      if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
+      b3BindDrag(cv);
+      document.getElementById('b3-hint').classList.toggle('off',!!localStorage.getItem('wt_heat3d_hint'));
+    }
+  }
+  document.querySelectorAll('#b3-tog button').forEach((x,i)=>x.classList.toggle('on',(i===0)===on));
+  return on;
+}
+// 手指左右滑轉動，放開後帶一點慣性；上下滑仍是捲動頁面
+const B3_REST=-0.32;
+let _b3Spin=0;
+function b3Stop(){_b3Spin++;}
+function b3BindDrag(cv){
+  if(cv._b3)return;cv._b3=true;
+  let id=null,x0=0,lx=0,lt=0,v=0;
+  cv.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;x0=lx=e.clientX;lt=performance.now();v=0;b3Stop();try{cv.setPointerCapture(id);}catch(_){}});
+  cv.addEventListener('pointermove',e=>{
+    if(e.pointerId!==id||!_b3)return;
+    const t=performance.now(),dx=e.clientX-lx;
+    _b3.rot+=dx*.0115;v=v*.6+(dx*.0115/Math.max(1,t-lt))*.4;lx=e.clientX;lt=t;b3Draw();
+    if(Math.abs(e.clientX-x0)>40&&!localStorage.getItem('wt_heat3d_hint')){localStorage.setItem('wt_heat3d_hint','1');document.getElementById('b3-hint').classList.add('off');}
+  });
+  const end=e=>{
+    if(e.pointerId!==id)return;id=null;
+    if(performance.now()-lt>80)v=0;
+    const k=++_b3Spin;let p=performance.now();
+    const go=()=>{
+      if(k!==_b3Spin||!_b3||Math.abs(v)<.00015)return;
+      const n=performance.now(),dt=Math.min(40,n-p);p=n;
+      _b3.rot+=v*dt;v*=Math.pow(.9965,dt);b3Draw();requestAnimationFrame(go);
+    };
+    requestAnimationFrame(go);
+  };
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();b3Stop();});
+  cv.addEventListener('webglcontextrestored',()=>{_b3=null;if(document.getElementById('s-data').classList.contains('active'))renderData();});
+}
+// 進入分析頁：轉一圈後停在微側的正面；這段期間只練到背面的話，停在背面
+function b3Intro(lv){
+  const front=[...lv.keys()].some(k=>k in BODY_FRONT);
+  const to=(front?0:Math.PI)+B3_REST,from=to-Math.PI*2,k=++_b3Spin,t0=performance.now(),D=1700;
+  _b3.rot=from;
+  const go=()=>{
+    if(k!==_b3Spin||!_b3)return;
+    const p=Math.min(1,(performance.now()-t0)/D);
+    _b3.rot=from+(to-from)*(1-Math.pow(1-p,3));b3Draw();if(p<1)requestAnimationFrame(go);
+  };
+  go();
+}
+
 // ══ 分析頁：肌群熱力圖 ══
 let dataRange='week',dataOffset=0;
 function setDataRange(r){
@@ -3066,13 +3321,15 @@ function renderData(){
   Object.entries(sets).forEach(([m,n])=>muscleRegions(m).forEach(r=>reg.set(r,(reg.get(r)||0)+n)));
   const maxR=Math.max(0,...reg.values()),lv=new Map();
   reg.forEach((v,k)=>{if(v>0)lv.set(k,[0.3,0.6,0.95][Math.min(2,Math.ceil(v/maxR*3)-1)]);});
+  const use3d=b3Prepare();
   const cv=document.getElementById('data-body');
   const w=cv.clientWidth||300,bw=w*0.86,h=Math.round(bw*420/410)+4,dpr=window.devicePixelRatio||1;
   cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';
   const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
   const pal={sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`};
-  const paint=m=>{ctx.clearRect(0,0,w,h);drawBody(ctx,m,(w-bw)/2,2,bw,pal);};
+  const paint=use3d?(m=>{b3Heat(m);b3Draw();}):m=>{ctx.clearRect(0,0,w,h);drawBody(ctx,m,(w-bw)/2,2,bw,pal);};
   const token=++_heatToken;
+  if(use3d&&animIn)b3Intro(lv);
   if(_heatFlicker&&lv.size){
     // 進入分析頁：練最多的部位先亮，其餘依組數多寡依序平滑淡入（不閃爍），約 1.5 秒定格
     _heatFlicker=false;
