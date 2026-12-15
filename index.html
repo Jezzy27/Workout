@@ -2738,7 +2738,7 @@ function drawBodyPro(ctx,active,x,y,w,o){
   [[PRO_FRONT,0],[PRO_BACK,210]].forEach(([parts,dx],side)=>{
     ctx.save();ctx.translate(x+dx*s,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
     ctx.fillStyle=o.sil;ctx.fill(join([PRO_OUTLINE+' Z']));
-    const ks=Object.keys(parts),isOn=k=>lv(k)>0&&(side||!BACK_ONLY.has(k)),on=ks.filter(isOn),off=ks.filter(k=>!isOn(k));
+    const ks=Object.keys(parts),isOn=k=>lv(k)>0&&!(side?FRONT_ONLY:BACK_ONLY).has(k),on=ks.filter(isOn),off=ks.filter(k=>!isOn(k));
     on.forEach(k=>{ctx.fillStyle=o.hot(lv(k));ctx.fill(join([parts[k]]));});
     stroke(off.map(k=>parts[k]),o.part,.8);
     stroke(on.map(k=>parts[k]),o.partOn,.8);
@@ -2765,7 +2765,7 @@ function muscleRegions(name){
   return r;
 }
 // 主要在背面的肌群：平面圖的正面只留線條、不上色
-const BACK_ONLY=new Set(['traps','triceps','calves']);
+const BACK_ONLY=new Set(['traps','triceps','calves']),FRONT_ONLY=new Set(['abs','obliques']); // 核心則相反：背面不上色
 // 在 canvas 上畫正面＋背面人形；x,y 為左上角，w 為總寬
 // active：Set（亮的區塊）或 Map（區塊 → 0~1 的深淺）；opt 可換配色（預設為深色照片上的白線版）
 function drawBody(ctx,active,x,y,w,opt){
