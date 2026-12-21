@@ -257,7 +257,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .modal h3{font-size:17px;font-weight:500;color:var(--text);margin-bottom:0;flex-shrink:0}
 .share-screen{background:#0d0a08}
 .data-card{margin:0 20px 14px;background:var(--card);border-radius:16px;border:.5px solid var(--border);padding:14px 16px}
-#s-data .data-card:first-child{margin-top:5px}
+#data-cards{padding-top:5px}
+.data-edit{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 auto;padding:10px 18px;border:none;background:none;font-family:inherit;font-size:12px;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.data-edit:active{color:var(--coral)}
 .data-card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .data-legend{justify-content:flex-end;margin-top:6px;display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);font-weight:400}
 .data-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
@@ -657,21 +659,24 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
   <div class="home-deco"></div>
   <div class="inbody-header"><h1>分析</h1></div>
   <div class="scroll">
-    <div class="data-card">
+    <div id="data-cards">
+    <div class="data-card" data-card="body">
       <div class="data-card-title"><span>肌群熱力圖</span><div class="vol-toggle sm" id="seg-body"><button class="vol-toggle-btn on" data-r="week" onclick="setPeriod('body','week')">週</button><button class="vol-toggle-btn" data-r="month" onclick="setPeriod('body','month')">月</button><button class="vol-toggle-btn" data-r="year" onclick="setPeriod('body','year')">年</button></div></div>
       <div class="period-nav"><button class="cal-arrow" onclick="shiftPeriod('body',-1)" aria-label="上一期">‹</button><span id="period-body"></span><button class="cal-arrow" id="next-body" onclick="shiftPeriod('body',1)" aria-label="下一期">›</button></div>
       <canvas id="data-body" style="display:block;width:100%"></canvas>
       <div class="data-legend">少<i style="background:rgba(224,90,58,.3)"></i><i style="background:rgba(224,90,58,.6)"></i><i style="background:rgba(224,90,58,.95)"></i>多</div>
     </div>
-    <div class="data-card">
+    <div class="data-card" data-card="top">
       <div class="data-card-title"><span>最常練的動作</span><div class="vol-toggle sm" id="seg-top"><button class="vol-toggle-btn" data-r="week" onclick="setPeriod('top','week')">週</button><button class="vol-toggle-btn on" data-r="month" onclick="setPeriod('top','month')">月</button><button class="vol-toggle-btn" data-r="year" onclick="setPeriod('top','year')">年</button></div></div>
       <div class="period-nav"><button class="cal-arrow" onclick="shiftPeriod('top',-1)" aria-label="上一期">‹</button><span id="period-top"></span><button class="cal-arrow" id="next-top" onclick="shiftPeriod('top',1)" aria-label="下一期">›</button></div>
       <div id="data-top"></div>
     </div>
-    <div class="data-card">
+    <div class="data-card" data-card="pr">
       <div class="data-card-title"><span>PR 紀錄</span><span class="data-sub">由近到遠</span></div>
       <div id="data-pr"></div>
     </div>
+    </div>
+    <button class="data-edit" onclick="editDataCards()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>編輯卡片</button>
     <div style="height:20px"></div>
     <div class="tabs-spacer"></div>
   </div>
@@ -917,7 +922,7 @@ async function signOutNow() {
   try { await _sb.auth.signOut(); } catch(e) { console.error(e); }
 }
 function clearLocalCache() {
-  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan','wt_plan_dates','wt_pending'].forEach(k => localStorage.removeItem(k));
+  ['wt_logs','wt_db','wt_pins','wt_assist','wt_muscle_pins','wt_profile','wt_inbody','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan','wt_plan_dates','wt_data_cards','wt_pending'].forEach(k => localStorage.removeItem(k));
   // 草稿保留不清除，登入後由 pullFromCloud 合併（避免登出時刪掉未同步的草稿）
 }
 
@@ -952,7 +957,7 @@ async function pullFromCloud() {
   if (localStorage.getItem('wt_db')) syncDB();
   else if (db.data?.data) localStorage.setItem('wt_db', JSON.stringify(db.data.data));
 
-  const hasLocalSettings = ['wt_pins','wt_assist','wt_muscle_pins','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan','wt_plan_dates'].some(k => localStorage.getItem(k) !== null);
+  const hasLocalSettings = ['wt_pins','wt_assist','wt_muscle_pins','wt_week_goal','wt_pr_muscles','wt_taunt','wt_plan','wt_plan_dates','wt_data_cards'].some(k => localStorage.getItem(k) !== null);
   if (hasLocalSettings) syncSettings();
   else if (settings.data?.data) {
     const s = settings.data.data;
@@ -964,6 +969,7 @@ async function pullFromCloud() {
     if (s.taunt != null) localStorage.setItem('wt_taunt', s.taunt ? '1' : '0');
     if (s.plan) localStorage.setItem('wt_plan', s.plan);
     if (s.plan_dates) localStorage.setItem('wt_plan_dates', JSON.stringify(s.plan_dates));
+    if (s.data_cards) localStorage.setItem('wt_data_cards', JSON.stringify(s.data_cards));
   }
   if (typeof applyTaunt === 'function') applyTaunt();
 
@@ -1057,7 +1063,7 @@ async function flushOnce() {
   }]);
   const one = (table, data) => _sb.from(table).upsert({ user_id: uid, data, updated_at: now }, { onConflict: 'user_id' });
   if (p.db) jobs.push([['db'], () => localStorage.getItem('wt_db') ? one('workout_db', loadDB()) : {}]);
-  if (p.settings) jobs.push([['settings'], () => one('workout_settings', { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal(), pr_muscles: loadPRMuscles(), taunt: loadTauntOn(), plan: loadPlan(), plan_dates: loadPlanDates() })]);
+  if (p.settings) jobs.push([['settings'], () => one('workout_settings', { pins: loadPins(), assist: loadAssist(), muscle_pins: loadMusclePins(), week_goal: loadWeekGoal(), pr_muscles: loadPRMuscles(), taunt: loadTauntOn(), plan: loadPlan(), plan_dates: loadPlanDates(), data_cards: loadDataCards() })]);
   if (p.profile) jobs.push([['profile'], () => localStorage.getItem('wt_profile') ? one('workout_profiles', loadProfile()) : {}]);
   if (p.inbody) jobs.push([['inbody'], async () => {
     if (!localStorage.getItem('wt_inbody')) return {};
@@ -2561,7 +2567,7 @@ function renderSettings(){
 }
 function exportData(){
   const payload={version:3,exported:new Date().toLocaleString('zh-TW'),logs:loadLogs(),db:loadDB(),inbody:loadInBody(),profile:loadProfile(),
-    settings:{pins:loadPins(),assist:loadAssist(),muscle_pins:loadMusclePins(),week_goal:loadWeekGoal(),pr_muscles:loadPRMuscles(),plan:loadPlan(),plan_dates:loadPlanDates()}};
+    settings:{pins:loadPins(),assist:loadAssist(),muscle_pins:loadMusclePins(),week_goal:loadWeekGoal(),pr_muscles:loadPRMuscles(),plan:loadPlan(),plan_dates:loadPlanDates(),data_cards:loadDataCards()}};
   const n=new Date();
   const name=`workout_backup_${n.getFullYear()}${String(n.getMonth()+1).padStart(2,'0')}${String(n.getDate()).padStart(2,'0')}.json`;
   const json=JSON.stringify(payload,null,2);
@@ -2631,6 +2637,7 @@ function applyImport(data){
         if(st.pr_muscles!=null)localStorage.setItem('wt_pr_muscles',JSON.stringify(st.pr_muscles));
         if(st.plan!=null)localStorage.setItem('wt_plan',st.plan);
         if(st.plan_dates!=null)localStorage.setItem('wt_plan_dates',JSON.stringify(st.plan_dates));
+        if(st.data_cards!=null)localStorage.setItem('wt_data_cards',JSON.stringify(st.data_cards));
       }
       showStatus('匯入成功！資料已還原，正在同步到雲端…');renderSettings();
       syncImportToCloud();
@@ -3181,7 +3188,48 @@ function dataPeriod(dataRange,dataOffset){
   return{start:new Date(y,0,1),end:new Date(y,11,31),label:`${y} 年`};
 }
 let _heatFlicker=false,_heatToken=0;
+// 分析頁卡片的顯示與順序：{order,hidden}，存 wt_data_cards。新卡片在這裡加名稱即可（沒排過的自動顯示在最後）
+const DATA_CARDS={body:'肌群熱力圖',top:'最常練的動作',pr:'PR 紀錄'};
+function loadDataCards(){try{return JSON.parse(localStorage.getItem('wt_data_cards'))||null}catch(e){return null}}
+function dataCardOrder(){
+  const all=Object.keys(DATA_CARDS),c=loadDataCards()||{},o=(c.order||[]).filter(k=>all.includes(k));
+  return{ordered:[...o,...all.filter(k=>!o.includes(k))],hidden:(c.hidden||[]).filter(k=>all.includes(k))};
+}
+function applyDataCards(){
+  const{ordered,hidden}=dataCardOrder(),box=document.getElementById('data-cards');
+  ordered.forEach((k,i)=>{
+    const el=box.querySelector(`[data-card="${k}"]`);
+    if(box.children[i]!==el)box.insertBefore(el,box.children[i]);
+    el.style.display=hidden.includes(k)?'none':'';
+  });
+}
+function editDataCards(){
+  const{ordered,hidden}=dataCardOrder();
+  showModal('分析頁卡片',`
+    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">勾選要顯示的卡片，長按 ⠿ 拖曳調整順序</div>
+    <div class="modal-list" id="pin-list" style="max-height:55vh">${ordered.map(k=>`<div class="modal-item pin-row" data-muscle="${k}" style="padding:10px 0;cursor:default">
+      <span class="db-handle" data-kind="pin">⠿</span>
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1">
+        <input type="checkbox" ${hidden.includes(k)?'':'checked'} style="width:18px;height:18px;accent-color:var(--coral);flex-shrink:0">
+        <span style="font-size:14px;color:var(--text);font-weight:500">${DATA_CARDS[k]}</span>
+      </label>
+    </div>`).join('')}</div>
+    <div class="modal-btns">
+      <button class="m-cancel" onclick="closeModal()">取消</button>
+      <button class="m-ok" onclick="saveDataCards()">儲存</button>
+    </div>`);
+  dbBindDrag(document.getElementById('pin-list'));
+}
+function saveDataCards(){
+  const order=[],hidden=[];
+  document.querySelectorAll('#pin-list .pin-row').forEach(row=>{order.push(row.dataset.muscle);if(!row.querySelector('input').checked)hidden.push(row.dataset.muscle);});
+  if(hidden.length===order.length){showToast('至少要顯示一張卡片');return;}
+  localStorage.setItem('wt_data_cards',JSON.stringify({order,hidden}));syncSettings();
+  closeModal();renderData();syncToggles(false);
+  document.querySelector('#s-data .scroll').scrollTo({top:0,behavior:'smooth'}); // 回到最上面看新的排列
+}
 function renderData(){
+  applyDataCards();
   const animIn=_heatFlicker; // 從其他分頁進來才播動畫
   renderHeat();renderTop(animIn);renderPREvents(loadLogs(),exMuscleMap());
 }
