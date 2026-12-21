@@ -1423,7 +1423,7 @@ function calcVolumeData(logs,db){
   monday.setHours(0,0,0,0);
   const weeks=[];
   for(let i=7;i>=0;i--){const d=new Date(monday);d.setDate(d.getDate()-i*7);weeks.push(d);}
-  const volumeData={};
+  const volumeData={},assist=loadAssist();
   logs.forEach(log=>{
     const p=log.date.split('/');
     const ld=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));
@@ -1431,6 +1431,7 @@ function calcVolumeData(logs,db){
     const lmon=new Date(ld);lmon.setDate(ld.getDate()-(lday===0?6:lday-1));lmon.setHours(0,0,0,0);
     const wk=lmon.getTime();
     (log.exercises||[]).forEach(ex=>{
+      if(assist.includes(ex.name))return; // 輔助重量不是舉起的重量，不計入訓練量
       const muscle=exToMuscle[ex.name]||'其他';
       const vol=(ex.sets||[]).reduce((sum,s)=>sum+(parseFloat(s.w)||0)*(parseInt(s.r)||0),0);
       if(!vol)return;
@@ -1985,22 +1986,23 @@ function confirmDelExercise(m,c,e){
 }
 function delExercise(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderExLists()}
 
-
+// 單次訓練的最佳一組：一般動作取最重，輔助型取最輕（輔助越少越強）；同重量取次數最多
+function dayBest(sets,isAssist){
+  const w=(isAssist?Math.min:Math.max)(...sets.map(s=>s.w));
+  return{w,r:Math.max(...sets.filter(s=>s.w===w).map(s=>s.r))};
+}
 function renderPR(){
   if(prMode==='volume'){renderVolume();return;}
-  const logs=loadLogs(),db=loadDB(),exMap={};
+  const logs=loadLogs(),db=loadDB(),exMap={},pins=loadPins(),assist=loadAssist();
   logs.forEach(w=>{(w.exercises||[]).forEach(e=>{
     if(!exMap[e.name])exMap[e.name]={history:[],muscle:'其他'};
-    const maxW=Math.max(...e.sets.map(s=>s.w));
-    const maxR=Math.max(...e.sets.filter(s=>s.w===maxW).map(s=>s.r));
-    exMap[e.name].history.push({date:w.date,w:maxW,r:maxR});
+    exMap[e.name].history.push({date:w.date,...dayBest(e.sets,assist.includes(e.name))});
     Object.entries(db).forEach(([muscle,cats])=>{Object.values(cats).forEach(exs=>{if(exs.includes(e.name))exMap[e.name].muscle=muscle})});
   })});
   Object.values(exMap).forEach(v=>{v.history.sort((a,b)=>new Date(a.date)-new Date(b.date))});
   const muscles=prVisibleMuscles(db);
   if(!muscles.includes(prFilter))prFilter=muscles[0]||'';
   renderPRFilters(muscles);
-  const pins=loadPins(),assist=loadAssist();
   const filtered=Object.entries(exMap).filter(([,v])=>v.muscle===prFilter);
   filtered.sort(([a],[b])=>{const pa=pins.indexOf(a),pb=pins.indexOf(b);return pa>=0&&pb>=0?pa-pb:pa>=0?-1:pb>=0?1:0;}); // 置頂的在前，照自己排的順序
   if(!filtered.length){document.getElementById('pr-cards').innerHTML='<div class="empty-hint">完成訓練後顯示</div>';document.getElementById('pr-chart-card').style.display='none';return}
@@ -2011,12 +2013,16 @@ function renderPR(){
     const best=isAssist?Math.min(...v.history.map(h=>h.w)):Math.max(...v.history.map(h=>h.w));
     const bestReps=Math.max(...v.history.filter(h=>h.w===best).map(h=>h.r));
     const last=v.history[v.history.length-1];
-    const prev=v.history.length>1?v.history[v.history.length-2].w:null;
-    const diff=prev?Math.round((last.w-prev)*10)/10:null;
-    const trend=diff!=null?(isAssist
-      ?(diff<0?`↑ ${Math.abs(diff)}kg`:diff>0?`↓ +${diff}kg`:'持平')
-      :(diff>0?`↑ +${diff}kg`:diff<0?`↓ ${diff}kg`:'持平')):'';
-    const trendColor=diff!=null?((isAssist?diff<0:diff>0)?'var(--green)':'var(--coral)'):'var(--green)';
+    const prev=v.history.length>1?v.history[v.history.length-2]:null;
+    // 和上一次比：重量不同比重量，重量一樣比次數
+    let trend='',good=true;
+    if(prev){
+      const dw=Math.round((last.w-prev.w)*10)/10,dr=last.r-prev.r,sg=n=>(n>0?'+':'')+n;
+      if(dw){good=isAssist?dw<0:dw>0;trend=isAssist?`輔助 ${sg(dw)}kg`:`${good?'↑':'↓'} ${sg(dw)}kg`;}
+      else if(dr){good=dr>0;trend=`${good?'↑':'↓'} ${sg(dr)} 下`;}
+      else{good=false;trend='持平';}
+    }
+    const trendColor=good?'var(--green)':'var(--coral)';
     const pinned=pins.includes(name);
     return`<div class="swipe-wrap${pinned?' pinned':''}" data-ex="${htmlEsc(name)}">
       <div class="swipe-actions">
@@ -2034,11 +2040,11 @@ function renderPR(){
           ${pinned?'<svg class="pin-dot" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 0 4v4.5c2.2 1 3.5 2.8 3.5 5a1.5 1.5 0 0 1-1.5 1.5h-5.5v5.5a1.5 1.5 0 0 1-3 0V16H5a1.5 1.5 0 0 1-1.5-1.5c0-2.2 1.300-4 3.500-5V5a2 2 0 0 1 0-4z"/></svg>':''}
           <div class="prcard-left">
             <div class="prname"><span class="prname-t">${name}</span>${isAssist?'<span class="assist-tag">輔助</span>':''}${trend?`<span class="prtrend" style="color:${trendColor}">${trend}</span>`:''}</div>
-            <div class="prdate">${last.date}</div>
+            <div class="prdate">最近 ${last.date}</div>
           </div>
           <div class="prcard-right" style="text-align:right">
             <div><span class="prval">${best}</span><span style="font-size:12px;color:var(--coral)"> kg</span></div>
-            <div style="font-size:11px;color:var(--coral);margin-top:1px">${isAssist?'最輕':'RM'} ${bestReps} 下</div>
+            <div style="font-size:11px;color:var(--coral);margin-top:1px">RM ${bestReps} 下</div>
           </div>
         </div>
       </div>
@@ -2140,7 +2146,7 @@ function prDragEnd(e){
   },200);
 }
 function setPRFilter(f){prFilter=f;selectedEx=null;_openSwipe=null;renderPR()}
-function sampleHistory(history,max){
+function sampleHistory(history,max,isAssist){
   if(history.length<=max)return history;
   const result=[history[0]];
   const middle=history.slice(1,history.length-1);
@@ -2148,14 +2154,14 @@ function sampleHistory(history,max){
   const bucketSize=middle.length/bucketCount;
   for(let i=0;i<bucketCount;i++){
     const bucket=middle.slice(Math.floor(i*bucketSize),Math.floor((i+1)*bucketSize));
-    if(bucket.length)result.push(bucket.reduce((a,b)=>a.w>=b.w?a:b));
+    if(bucket.length)result.push(bucket.reduce((a,b)=>(isAssist?a.w<=b.w:a.w>=b.w)?a:b));
   }
   result.push(history[history.length-1]);
   return result;
 }
 function fmtChartDate(d){const p=d.split('/');return String(p[0]).slice(-2)+'/'+parseInt(p[1]);}
 function showPRChart(name,exMap,fromRender){
-  if(!exMap){const logs=loadLogs();exMap={};logs.forEach(w=>{(w.exercises||[]).forEach(e=>{if(!exMap[e.name])exMap[e.name]={history:[]};exMap[e.name].history.push({date:w.date,w:Math.max(...e.sets.map(s=>s.w))})})});Object.values(exMap).forEach(v=>{v.history.sort((a,b)=>new Date(a.date)-new Date(b.date))})}
+  if(!exMap){const logs=loadLogs();exMap={};logs.forEach(w=>{(w.exercises||[]).forEach(e=>{if(!exMap[e.name])exMap[e.name]={history:[]};exMap[e.name].history.push({date:w.date,...dayBest(e.sets,loadAssist().includes(e.name))})})});Object.values(exMap).forEach(v=>{v.history.sort((a,b)=>new Date(a.date)-new Date(b.date))})}
   selectedEx=name;
   const data=exMap[name]||{history:[]};
   const card=document.getElementById('pr-chart-card');
@@ -2168,7 +2174,7 @@ function showPRChart(name,exMap,fromRender){
   const rgb=isAssistChart?'45,125,79':'224,90,58';
   // 線下漸層：上方淡色 → 底部透明
   const chartBg=c=>{const{ctx:g,chartArea:a}=c.chart;if(!a)return`rgba(${rgb},0.1)`;const gr=g.createLinearGradient(0,a.top,0,a.bottom);gr.addColorStop(0,`rgba(${rgb},0.26)`);gr.addColorStop(1,`rgba(${rgb},0)`);return gr;};
-  const sampled=sampleHistory(data.history,10);
+  const sampled=sampleHistory(data.history,10,isAssistChart);
   const xh=crosshair(sampled.map(h=>h.date),'kg');
   prChartInst=new Chart(ctx,{type:'line',data:{labels:sampled.map(h=>fmtChartDate(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:chartColor,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointBorderColor:chartColor,pointBorderWidth:2,pointRadius:c=>c.dataIndex===sampled.length-1?5.5:3,pointHoverRadius:c=>c.dataIndex===sampled.length-1?5.5:3,pointHoverBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointHoverBorderColor:chartColor,pointHoverBorderWidth:2,fill:true}]},plugins:[xh.plugin,{id:'glow',
     // 線條光暈：只在畫線與點時加陰影（填色在 beforeDatasetsDraw 先畫好，不受影響）
