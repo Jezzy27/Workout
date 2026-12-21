@@ -482,7 +482,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .swipe-act-btn.act-pin{background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);color:#fff;box-shadow:0 3px 10px rgba(224,90,58,.25)}
 .swipe-act-btn.act-pin.is-pinned{background:#EEE7E1;color:var(--coral);box-shadow:none}
 .pin-act-label{font-size:11px;font-weight:500;color:inherit}
-.pin-dot{width:11px;height:11px;fill:var(--coral);transform:rotate(-45deg);position:absolute;top:4px;left:4px;pointer-events:none}
+.pin-dot{width:10px;height:10px;fill:var(--coral);transform:rotate(-28deg);position:absolute;top:4.5px;left:5px;pointer-events:none}
 .prname .assist-tag{margin-left:0;flex-shrink:0}
 .assist-tag{font-size:10px;color:#5B8FA8;background:rgba(91,143,168,0.12);border-radius:6px;padding:2px 6px;margin-left:6px;font-weight:500;vertical-align:middle}
 </style>
@@ -2031,7 +2031,7 @@ function renderPR(){
       </div>
       <div class="swipe-card-inner">
         <div class="prcard ${selectedEx===name?'selected':''}" onclick="showPRChart('${name}')">
-          ${pinned?'<svg class="pin-dot" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 9V4h1a1 1 0 0 0 0-2H7a1 1 0 0 0 0 2h1v5a3 3 0 0 1-3 3v2h5.97v7l1 1 1-1v-7H19v-2a3 3 0 0 1-3-3z"/></svg>':''}
+          ${pinned?'<svg class="pin-dot" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 0 4v4.5c2.2 1 3.5 2.8 3.5 5a1.5 1.5 0 0 1-1.5 1.5h-5.5v5.5a1.5 1.5 0 0 1-3 0V16H5a1.5 1.5 0 0 1-1.5-1.5c0-2.2 1.300-4 3.500-5V5a2 2 0 0 1 0-4z"/></svg>':''}
           <div class="prcard-left">
             <div class="prname"><span class="prname-t">${name}</span>${isAssist?'<span class="assist-tag">輔助</span>':''}${trend?`<span class="prtrend" style="color:${trendColor}">${trend}</span>`:''}</div>
             <div class="prdate">${last.date}</div>
