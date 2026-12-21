@@ -66,7 +66,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .stat-card.done{background:linear-gradient(160deg,rgba(255,255,255,0.82) 0%,rgba(226,243,233,0.7) 100%);box-shadow:0 1px 2px rgba(92,64,51,.04),0 8px 22px rgba(45,125,79,.08),inset 0 1px 0 rgba(255,255,255,.7)}
 .cal-card{background:var(--card);margin:12px 18px 12px;border-radius:16px;box-shadow:0 2px 4px rgba(92,64,51,.05),0 12px 30px rgba(92,64,51,.12);padding:10px 12px 12px}
 .cal-card .cal-nav{padding:0 0 8px}
-.cal-card .cal-grid{padding:0;row-gap:10px}
+.cal-card .cal-grid{padding:0;row-gap:8px;grid-template-columns:repeat(7,minmax(0,36px));justify-content:space-between;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cal-card .cal-day{font-size:15px}
 /* 進入首頁：有練的圓圈依日期順序浮現（數字先在、圓圈從小放大＋淡入） */
 .cal-day.checked.pop{background:transparent;z-index:0;animation:calTxt .3s ease var(--d) both}
@@ -107,7 +107,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .plan-info span{cursor:pointer}
 /* 日曆上的計劃期間：墊在日期後面的淺色膠囊，每週一段；比圓圈矮，草稿／已練的圓圈會凸出來 */
 #cal-grid{position:relative;isolation:isolate}
-#cal-grid .pl{position:absolute;left:0;right:0;top:50%;height:28px;margin-top:-14px;border-radius:14px;background:var(--coral-l);z-index:-1;pointer-events:none}
+#cal-grid .pl{position:absolute;left:0;right:0;top:50%;height:24px;margin-top:-12px;border-radius:12px;background:var(--coral-l);z-index:-1;pointer-events:none}
 .plan-ta{display:block;width:100%;height:38vh;max-height:calc(var(--vvh,100vh) - 340px);min-height:90px;padding:14px 16px;border:none;background:none;outline:none;resize:none;-webkit-appearance:none;font-family:inherit;font-size:13.5px;line-height:1.8;color:var(--text)}
 .plan-btns{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
 /* 打字時：只留課表，撐滿到鍵盤上方 */
@@ -532,7 +532,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
         <span class="cal-month" id="cal-month-label"></span>
         <button class="cal-arrow" onclick="changeMonth(1)">›</button>
       </div>
-      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-grid" id="cal-grid" onclick="calGapTap(event)"></div>
     </div>
     <div class="week-muscle-card" id="week-muscle-card">
       <div class="week-muscle-header plan-header">
@@ -1659,6 +1659,16 @@ function renderCal(){
   }
 }
 
+// 圓圈之間的空隙也算進最近的那一天，圓圈縮小後仍好點
+function calGapTap(e){
+  if(e.target.id!=='cal-grid')return;
+  let best=null,bd=1e9;
+  e.target.querySelectorAll('.cal-day').forEach(c=>{
+    const b=c.getBoundingClientRect(),dx=Math.abs(e.clientX-b.left-b.width/2),dy=Math.abs(e.clientY-b.top-b.height/2);
+    if(dx<=30&&dy<=23&&dx+dy<bd){bd=dx+dy;best=c;}
+  });
+  if(best&&!best.classList.contains('other'))best.click();
+}
 function openDay(ds){
   const logs=loadLogs(),existing=logs.find(l=>l.date===ds);
   const today=fmtDate(new Date()),label=ds===today?'今天':ds;
