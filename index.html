@@ -271,11 +271,17 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .dt-sets{font-size:13px;font-weight:600;color:var(--coral)}
 .dt-row .dm-bar{grid-column:2/4;height:5px}
 .dt-more{display:none}
-#data-top.expanded .dt-more{display:grid;animation:dtIn .25s ease both}
+#data-top.expanded .dt-more,#data-pr.expanded .dt-more{display:grid;animation:dtIn .25s ease both}
 @keyframes dtIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .dt-toggle{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;padding:10px 0 2px;border:none;background:none;font-size:12px;color:var(--muted);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dt-toggle svg{transition:transform .25s ease}
-#data-top.expanded .dt-toggle svg{transform:rotate(180deg)}
+#data-top.expanded .dt-toggle svg,#data-pr.expanded .dt-toggle svg{transform:rotate(180deg)}
+.pr-ev{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}
+.pr-ev .ev-date{line-height:16px;font-size:11px;color:var(--muted)}
+.pr-ev .ev-val{text-align:right;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:14.5px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-ev .ev-val i{font-style:normal;font-size:10px;font-weight:500;color:#A89A92;margin:0 3px 0 1.5px}
+.pr-ev .ev-val i+i{margin-left:0}
+.pr-ev .ev-up{line-height:16px;text-align:right;font-size:11.5px;font-weight:500;color:var(--green)}
 .dm-row{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--border)}
 .dm-row:last-child{border-bottom:none}
 .dm-name{font-size:13px;color:var(--text)}
@@ -664,6 +670,10 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     <div class="data-card">
       <div class="data-card-title"><span>最常練的動作</span><span class="data-sub">依組數</span></div>
       <div id="data-top"></div>
+    </div>
+    <div class="data-card">
+      <div class="data-card-title"><span>PR 紀錄</span><span class="data-sub">由近到遠</span></div>
+      <div id="data-pr"></div>
     </div>
     <div style="height:20px"></div>
     <div class="tabs-spacer"></div>
@@ -3199,21 +3209,42 @@ function renderData(){
   document.getElementById('data-top').innerHTML=top.length?top.map(([n,c],i)=>{
     const m=exToMuscle[n]||'';
     return`<div class="dt-row${i>=5?' dt-more':''}" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${animIn?0:c/topMax*100}%" data-w="${c/topMax*100}"></span></div></div>`;
-  }).join('')+(top.length>5?`<button class="dt-toggle" onclick="toggleTopMore()"><span>展開更多</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>`:''):'<div class="empty-hint">還沒有紀錄</div>';
-  document.getElementById('data-top').classList.toggle('expanded',_topExpanded);
+  }).join('')+(top.length>5?moreBtn('data-top'):''):'<div class="empty-hint">還沒有紀錄</div>';
   // 進入分析頁時，長條從 0 依序長到該有的長度
   if(animIn&&top.length)setTimeout(()=>{
     const bars=document.querySelectorAll('#data-top .dm-bar span');
     bars.forEach(b=>b.getBoundingClientRect());
     bars.forEach((b,i)=>{b.style.transition=`width .9s cubic-bezier(.25,.8,.25,1) ${200+i*70}ms`;b.style.width=b.dataset.w+'%';});
   },60);
-  const tb=document.querySelector('#data-top .dt-toggle span');if(tb)tb.textContent=_topExpanded?'收合':'展開更多';
+  moreSync('data-top');
+  renderPREvents(logs,exToMuscle);
 }
-let _topExpanded=false;
-function toggleTopMore(){
-  _topExpanded=!_topExpanded;
-  const box=document.getElementById('data-top');box.classList.toggle('expanded',_topExpanded);
-  const tb=box.querySelector('.dt-toggle span');if(tb)tb.textContent=_topExpanded?'收合':'展開更多';
+// 展開更多／收合（最常練的動作、PR 紀錄共用；各自記住狀態）
+const _more={};
+function moreBtn(id){return `<button class="dt-toggle" onclick="toggleMore('${id}')"><span>展開更多</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>`;}
+function moreSync(id){
+  const box=document.getElementById(id);box.classList.toggle('expanded',!!_more[id]);
+  const tb=box.querySelector('.dt-toggle span');if(tb)tb.textContent=_more[id]?'收合':'展開更多';
+}
+function toggleMore(id){_more[id]=!_more[id];moreSync(id);}
+// 破 PR：當天最佳一組贏過「之前所有次」的最佳（重量更好，或同重量次數更多）；第一次練不算
+function prEvents(logs){
+  const assist=loadAssist(),best={},ev=[];
+  logs.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)).forEach(l=>(l.exercises||[]).forEach(e=>{
+    if(!e.sets||!e.sets.length)return;
+    const as=assist.includes(e.name),cur=dayBest(e.sets,as),t=liftTrend(cur,best[e.name],as);
+    if(t.cls==='up')ev.push({name:e.name,date:l.date,trend:t.trend,...cur});
+    if(!best[e.name]||t.cls==='up')best[e.name]=cur;
+  }));
+  return ev.reverse();
+}
+function renderPREvents(logs,exToMuscle){
+  const ev=prEvents(logs).slice(0,10);
+  document.getElementById('data-pr').innerHTML=ev.length?ev.map((p,i)=>{
+    const m=exToMuscle[p.name]||'';
+    return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(p.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(p.name)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="ev-val">${p.w}<i>kg</i><i>×</i>${p.r}</span><span class="ev-date">${p.date}</span><span class="ev-up">${p.trend}</span></div>`;
+  }).join('')+(ev.length>5?moreBtn('data-pr'):''):'<div class="empty-hint">還沒有破 PR 的紀錄</div>';
+  moreSync('data-pr');
 }
 function htmlEsc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // 從分析頁點動作 → 跳到趨勢頁並顯示該動作的最大重量曲線
