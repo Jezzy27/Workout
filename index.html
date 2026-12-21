@@ -2509,6 +2509,20 @@ function confirmRenameEx(m,c,oldName){
   logs.forEach(w=>{(w.exercises||[]).forEach(e=>{if(e.name===oldName){e.name=newName;if(!affected.includes(w))affected.push(w);}});});
   saveLogs(logs);
   affected.forEach(w=>syncLog(w));
+  // 置頂、輔助型：換成新名字，位置不變
+  const swap=list=>[...new Set(list.map(x=>x===oldName?newName:x))];
+  const pins=loadPins(),assist=loadAssist();
+  if(pins.includes(oldName))savePins(swap(pins));
+  if(assist.includes(oldName))saveAssist(swap(assist));
+  // 沒存檔的草稿：動作順序不變；新名字本來就在同一份草稿裡時，兩邊的組數接在一起
+  Object.keys(localStorage).filter(k=>k.startsWith('wt_draft_')).forEach(k=>{
+    const ds=k.replace('wt_draft_',''),d=loadDraft(ds);
+    if(!d||!d.session||!d.session[oldName])return;
+    const ses={};
+    Object.entries(d.session).forEach(([n,sets])=>{const t=n===oldName?newName:n;ses[t]=(ses[t]||[]).concat(sets||[]);});
+    saveDraft(ds,{...d,session:ses});
+  });
+  if(selectedEx===oldName)selectedEx=newName;
   renderSettings();manageDB();showToast(`「${oldName}」已改名為「${newName}」`);
 }
 function moveEx(fromM,fromC,e,toM,toC){
