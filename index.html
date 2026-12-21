@@ -482,6 +482,14 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .swipe-act-btn.act-pin{background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);color:#fff;box-shadow:0 3px 10px rgba(224,90,58,.25)}
 .swipe-act-btn.act-pin.is-pinned{background:#EEE7E1;color:var(--coral);box-shadow:none}
 .pin-act-label{font-size:11px;font-weight:500;color:inherit}
+.day-list{margin-bottom:14px;border:.5px solid var(--border);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto}
+.day-row{display:contents}
+.day-row>span{display:flex;align-items:center;padding:10px 0;border-bottom:.5px solid var(--border);font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.day-row:last-child>span{border-bottom:0}
+.day-row>.dn{padding-left:14px;font-size:14px;color:var(--text);white-space:normal}
+.day-row>.dt{padding:10px 12px 10px 8px;font-size:12px}
+.day-row>.dt.up{color:var(--green)}
+.day-row>.dw{padding-right:14px;justify-content:flex-end}
 .pin-dot{width:10px;height:10px;fill:var(--coral);transform:rotate(-28deg);position:absolute;top:4.5px;left:5px;pointer-events:none}
 .prname .assist-tag{margin-left:0;flex-shrink:0}
 .assist-tag{font-size:10px;color:#5B8FA8;background:rgba(91,143,168,0.12);border-radius:6px;padding:2px 6px;margin-left:6px;font-weight:500;vertical-align:middle}
@@ -1678,14 +1686,14 @@ function openDay(ds){
   let summary='';
   if(existing&&existing.exercises&&existing.exercises.length){
     const noteHtml=existing.note?`<div style="margin-bottom:14px;background:var(--cream);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap">${htmlEsc(existing.note)}</div>`:'';
-    summary=`<div style="margin-bottom:14px;border:.5px solid var(--border);border-radius:12px;overflow:hidden">
+    // 每個動作和「這一天之前」最近的一次比
+    const assist=loadAssist(),t0=new Date(ds),before=logs.filter(l=>new Date(l.date)<t0).sort((a,b)=>new Date(b.date)-new Date(a.date));
+    summary=`<div class="day-list">
       ${existing.exercises.map(e=>{
-        const maxW=Math.max(...e.sets.map(s=>s.w));
-        const maxR=Math.max(...e.sets.filter(s=>s.w===maxW).map(s=>s.r));
-        return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:.5px solid var(--border)">
-          <span style="font-size:14px;color:var(--text)">${e.name}</span>
-          <span style="font-size:13px;color:var(--muted)">${e.sets.length}組｜${maxW}kg × ${maxR}下</span>
-        </div>`;
+        const as=assist.includes(e.name),cur=dayBest(e.sets,as);
+        let pe=null;for(const l of before){pe=(l.exercises||[]).find(x=>x.name===e.name&&x.sets&&x.sets.length);if(pe)break;}
+        const{trend,good}=liftTrend(cur,pe&&dayBest(pe.sets,as),as);
+        return`<div class="day-row"><span class="dn">${e.name}</span><span class="dt${good?' up':''}">${trend}</span><span class="dc">${e.sets.length}組｜</span><span class="dw">${cur.w}kg × ${cur.r}下</span></div>`;
       }).join('')}
     </div>${noteHtml}`;
   }else{
@@ -1989,6 +1997,14 @@ function dayBest(sets,isAssist){
   const w=(isAssist?Math.min:Math.max)(...sets.map(s=>s.w));
   return{w,r:Math.max(...sets.filter(s=>s.w===w).map(s=>s.r))};
 }
+// 和上一次比：重量不同比重量，重量一樣比次數（趨勢頁、當日訓練共用）
+function liftTrend(cur,prev,isAssist){
+  if(!prev)return{trend:'',good:false};
+  const dw=Math.round((cur.w-prev.w)*10)/10,dr=cur.r-prev.r,sg=n=>(n>0?'+':'')+n;
+  if(dw){const good=isAssist?dw<0:dw>0;return{good,trend:isAssist?`輔助 ${sg(dw)}kg`:`${good?'↑':'↓'} ${sg(dw)}kg`};}
+  if(dr)return{good:dr>0,trend:`${dr>0?'↑':'↓'} ${sg(dr)} 下`};
+  return{good:false,trend:'持平'};
+}
 function renderPR(){
   if(prMode==='volume'){renderVolume();return;}
   const logs=loadLogs(),db=loadDB(),exMap={},pins=loadPins(),assist=loadAssist();
@@ -2012,14 +2028,7 @@ function renderPR(){
     const bestReps=Math.max(...v.history.filter(h=>h.w===best).map(h=>h.r));
     const last=v.history[v.history.length-1];
     const prev=v.history.length>1?v.history[v.history.length-2]:null;
-    // 和上一次比：重量不同比重量，重量一樣比次數
-    let trend='',good=true;
-    if(prev){
-      const dw=Math.round((last.w-prev.w)*10)/10,dr=last.r-prev.r,sg=n=>(n>0?'+':'')+n;
-      if(dw){good=isAssist?dw<0:dw>0;trend=isAssist?`輔助 ${sg(dw)}kg`:`${good?'↑':'↓'} ${sg(dw)}kg`;}
-      else if(dr){good=dr>0;trend=`${good?'↑':'↓'} ${sg(dr)} 下`;}
-      else{good=false;trend='持平';}
-    }
+    const{trend,good}=liftTrend(last,prev,isAssist);
     const trendColor=good?'var(--green)':'var(--coral)';
     const pinned=pins.includes(name);
     return`<div class="swipe-wrap${pinned?' pinned':''}" data-ex="${htmlEsc(name)}">
