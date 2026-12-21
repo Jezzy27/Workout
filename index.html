@@ -245,7 +245,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .modal-grab{width:38px;height:5px;border-radius:3px;background:rgba(92,64,51,.18);margin:-10px auto 12px}
 @keyframes modalUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .backup-status{margin:12px 20px 0;background:var(--coral-l);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--coral);display:none}
-.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(44,31,26,0.5);display:flex;align-items:flex-end;z-index:100}
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(44,31,26,0.5);display:flex;align-items:flex-end;z-index:100;animation:modalBg .28s ease-out}
+@keyframes modalBg{from{background:rgba(44,31,26,0)}}
 .modal{background:var(--cream);border-radius:24px 24px 0 0;padding:20px;padding-bottom:max(24px,env(safe-area-inset-bottom));width:100%;max-height:min(80vh,calc(var(--vvh,100vh) - 24px));overflow-y:auto;animation:modalUp .28s cubic-bezier(.25,.46,.45,.94) both}
 /* 鍵盤跳出時，視窗下緣到鍵盤之間補上同色底，不透出後面的頁面 */
 .modal-under{position:absolute;top:calc(100% - 1px);left:0;right:0;height:70vh;background:var(--cream)}
@@ -1491,6 +1492,7 @@ function renderVolCards(){
 }
 
 function go(id){
+  if(_mClose)hideModal(); // 換頁有自己的動畫，視窗直接收掉
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   syncPill(-1);syncToggles(false);
@@ -2600,6 +2602,13 @@ async function doResetData(){
   setTimeout(()=>location.reload(),800);
 }
 function showModal(title,body){
+  if(_mClose){
+    const m=document.getElementById('modal'),chain=performance.now()-_mClose.t<60; // 剛關就開＝視窗接視窗
+    if(chain){
+      clearTimeout(_mClose.timer);_mClose=null;m.style.transition=m.style.background='';
+      m.querySelectorAll('.modal,.modal-under').forEach(x=>{x.style.transition=x.style.translate=x.style.pointerEvents='';});
+    }else{hideModal();void m.offsetWidth;}
+  }
   document.getElementById('modal-title').textContent=title;document.getElementById('modal-title-tags').innerHTML='';document.getElementById('modal-title-tags').style.cssText='';
   const mb=document.getElementById('modal-body');mb.innerHTML=body;document.getElementById('modal').style.display='flex';
   // 要打字的視窗：在點擊當下立刻聚焦，iPhone 才會跳出鍵盤（延遲聚焦只會選取文字、不出鍵盤）
@@ -2616,7 +2625,28 @@ if(window.visualViewport){
   };
   vv.addEventListener('resize',fitModal);vv.addEventListener('scroll',fitModal);
 }
-function closeModal(e){if(!e||e.target===document.getElementById('modal')){if(document.activeElement)document.activeElement.blur();const m=document.getElementById('modal');m.style.display='none';m.style.background='';const sh=m.querySelector('.modal');if(sh){sh.style.transition='';sh.style.translate='';}window.scrollTo(0,0);}}
+// 關閉：視窗往下滑出、背景淡掉；接著馬上開另一個視窗則直接換內容，跳到別頁則立刻收掉（見 go）
+let _mClose=null; // 收起動畫進行中：{timer,t}
+function hideModal(){
+  if(_mClose){clearTimeout(_mClose.timer);_mClose=null;}
+  const m=document.getElementById('modal'),sh=m.querySelector('.modal'),un=m.querySelector('.modal-under');
+  m.style.display='none';m.style.background=m.style.transition=m.style.animation='';
+  [sh,un].forEach(x=>{x.style.transition=x.style.translate=x.style.pointerEvents='';});
+  window.scrollTo(0,0);
+}
+function closeModal(e){
+  const m=document.getElementById('modal');
+  if(e&&e.target!==m)return;
+  if(document.activeElement)document.activeElement.blur();
+  if(_mClose||m.style.display==='none')return;
+  const sh=m.querySelector('.modal'),un=m.querySelector('.modal-under');
+  const dist=Math.ceil(Math.max(sh.offsetHeight,window.innerHeight-sh.getBoundingClientRect().top))+'px';
+  m.style.animation='none';m.style.transition='background .24s ease-out';m.style.background='rgba(44,31,26,0)';
+  [sh,un].forEach(x=>{x.style.transition='translate .26s cubic-bezier(.35,.2,.7,.9)';x.style.translate='0 '+dist;x.style.pointerEvents='none';});
+  // 滑完才收掉；萬一沒收到結束通知，0.5 秒後保底
+  const k=_mClose={timer:setTimeout(hideModal,500),t:performance.now()};
+  sh.addEventListener('transitionend',function f(ev){if(ev.target!==sh||ev.propertyName!=='translate')return;sh.removeEventListener('transitionend',f);if(_mClose===k)hideModal();});
+}
 // 往下拉關閉：按住拉桿／標題一定可拉；其他地方要等裡面的清單已捲到最上面才算拉視窗（否則是正常捲動）
 // 用 CSS translate（和開啟動畫用的 transform 互不干擾）
 (function(){
@@ -2647,7 +2677,7 @@ function closeModal(e){if(!e||e.target===document.getElementById('modal')){if(do
     if(dy>sh.offsetHeight*0.25||vel>0.6){
       sh.style.transition='translate .22s ease-in';sh.style.translate='0 100%';
       bg.style.transition='background .22s';bg.style.background='rgba(44,31,26,0)';
-      setTimeout(()=>{bg.style.transition='';closeModal();},220);
+      setTimeout(()=>{if(document.activeElement)document.activeElement.blur();hideModal();},220);
     }else{
       sh.style.transition='translate .25s cubic-bezier(.3,1.2,.5,1)';sh.style.translate='0 0';
       bg.style.transition='background .25s';bg.style.background='';
