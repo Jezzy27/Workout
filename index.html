@@ -672,7 +672,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <div id="data-top"></div>
     </div>
     <div class="data-card" data-card="pr">
-      <div class="data-card-title"><span>PR 紀錄</span><span class="data-sub">由近到遠</span></div>
+      <div class="data-card-title"><span>PR 紀錄</span><div class="vol-toggle sm" id="seg-pr"><button class="vol-toggle-btn on" data-u="0" onclick="setPRUniq(0)">全部</button><button class="vol-toggle-btn" data-u="1" onclick="setPRUniq(1)">不重複</button></div></div>
       <div id="data-pr"></div>
     </div>
     </div>
@@ -3188,7 +3188,7 @@ function dataPeriod(dataRange,dataOffset){
   return{start:new Date(y,0,1),end:new Date(y,11,31),label:`${y} 年`};
 }
 let _heatFlicker=false,_heatToken=0;
-// 分析頁卡片的顯示與順序：{order,hidden}，存 wt_data_cards。新卡片在這裡加名稱即可（沒排過的自動顯示在最後）
+// 分析頁卡片的顯示與順序：{order,hidden,prUniq}（prUniq＝PR 紀錄不重複），存 wt_data_cards。新卡片在這裡加名稱即可（沒排過的自動顯示在最後）
 const DATA_CARDS={body:'肌群熱力圖',top:'最常練的動作',pr:'PR 紀錄'};
 function loadDataCards(){try{return JSON.parse(localStorage.getItem('wt_data_cards'))||null}catch(e){return null}}
 function dataCardOrder(){
@@ -3224,7 +3224,7 @@ function saveDataCards(){
   const order=[],hidden=[];
   document.querySelectorAll('#pin-list .pin-row').forEach(row=>{order.push(row.dataset.muscle);if(!row.querySelector('input').checked)hidden.push(row.dataset.muscle);});
   if(hidden.length===order.length){showToast('至少要顯示一張卡片');return;}
-  localStorage.setItem('wt_data_cards',JSON.stringify({order,hidden}));syncSettings();
+  localStorage.setItem('wt_data_cards',JSON.stringify({...loadDataCards(),order,hidden}));syncSettings();
   closeModal();renderData();syncToggles(false);
   document.querySelector('#s-data .scroll').scrollTo({top:0,behavior:'smooth'}); // 回到最上面看新的排列
 }
@@ -3232,6 +3232,7 @@ function renderData(){
   applyDataCards();
   const animIn=_heatFlicker; // 從其他分頁進來才播動畫
   renderHeat();renderTop(animIn);renderPREvents(loadLogs(),exMuscleMap());
+  syncToggles(false); // 記住的選項還原後，滑塊要跟著對位
 }
 function renderHeat(){
   const map=exMuscleMap(),sets={};
@@ -3308,8 +3309,15 @@ function prEvents(logs){
   }));
   return ev.reverse();
 }
+// 不重複：同一個動作只留最新一次破 PR
+function setPRUniq(u){
+  localStorage.setItem('wt_data_cards',JSON.stringify({...loadDataCards(),prUniq:!!u}));syncSettings();
+  renderPREvents(loadLogs(),exMuscleMap());syncToggles(true);
+}
 function renderPREvents(logs,exToMuscle){
-  const ev=prEvents(logs).slice(0,10);
+  const uniq=!!(loadDataCards()||{}).prUniq,seen=new Set();
+  document.querySelectorAll('#seg-pr .vol-toggle-btn').forEach(b=>b.classList.toggle('on',(b.dataset.u==='1')===uniq));
+  const ev=prEvents(logs).filter(p=>!uniq||(!seen.has(p.name)&&seen.add(p.name))).slice(0,10);
   document.getElementById('data-pr').innerHTML=ev.length?ev.map((p,i)=>{
     const m=exToMuscle[p.name]||'';
     return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(p.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(p.name)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="ev-val">${p.w}<i>kg</i><i>×</i>${p.r}</span><span class="ev-date">${p.date}</span><span class="ev-up">${p.trend}</span></div>`;
