@@ -279,17 +279,33 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .dt-sets{font-size:13px;font-weight:600;color:var(--coral)}
 .dt-row .dm-bar{grid-column:2/4;height:5px}
 .dt-more{display:none}
-#data-top.expanded .dt-more,#data-pr.expanded .dt-more{display:grid;animation:dtIn .25s ease both}
+.data-card .expanded .dt-more{display:grid;animation:dtIn .25s ease both}
 @keyframes dtIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .dt-toggle{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;padding:10px 0 2px;border:none;background:none;font-size:12px;color:var(--muted);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dt-toggle svg{transition:transform .25s ease}
-#data-top.expanded .dt-toggle svg,#data-pr.expanded .dt-toggle svg{transform:rotate(180deg)}
+.data-card .expanded .dt-toggle svg{transform:rotate(180deg)}
 .pr-ev{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}
 .pr-ev .ev-date{line-height:16px;font-size:11px;color:var(--muted)}
 .pr-ev .ev-val{text-align:right;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:14.5px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr-ev .ev-val i{font-style:normal;font-size:10px;font-weight:500;color:#A89A92;margin:0 3px 0 1.5px}
 .pr-ev .ev-val i+i{margin-left:0}
 .pr-ev .ev-up{line-height:16px;text-align:right;font-size:11.5px;font-weight:500;color:var(--green)}
+.pr-ev .ev-note{line-height:16px;text-align:right;font-size:11px;color:var(--muted)}
+.ls-row{grid-template-columns:minmax(0,1fr) auto 64px;column-gap:8px;padding:10px 0}
+.ls-row .ls-date{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ls-row .ls-days{text-align:right;font-size:13px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ls-row .ls-days.stale{color:var(--coral);font-weight:600}
+.fq{position:relative;display:flex;height:108px;padding:0 38px 20px 0}
+.fq-col{flex:1;min-width:0;height:100%;padding:0;border:none;background:none;position:relative;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;font-family:inherit;transition:opacity .2s}
+.fq-col i{display:block;width:13px;border-radius:4px 4px 0 0;background:rgba(224,90,58,.26)}
+.fq-col.ok i{background:var(--coral)}
+.fq-col.zero i{height:2px!important;border-radius:1px;background:#E9E2DC}
+.fq-col span{position:absolute;top:100%;margin-top:6px;font-size:10px;line-height:12px;color:#9E8E85;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fq.picked .fq-col:not(.sel){opacity:.4}
+.fq-goal{position:absolute;left:0;right:38px;border-top:1px dashed rgba(92,64,51,.3);pointer-events:none}
+.fq-goal b{position:absolute;left:100%;top:-7px;padding-left:6px;font-size:10px;line-height:12px;font-weight:400;color:#9E8E85;white-space:nowrap}
+.fq-cap{margin-top:10px;font-size:12px;line-height:18px;color:#6B5A50;font-variant-numeric:tabular-nums}
+.fq-cap b{font-weight:600;color:var(--text)}
 .dm-row{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--border)}
 .dm-row:last-child{border-bottom:none}
 .dm-name{font-size:13px;color:var(--text)}
@@ -674,6 +690,18 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     <div class="data-card" data-card="pr">
       <div class="data-card-title"><span>PR 紀錄</span><div class="vol-toggle sm" id="seg-pr"><button class="vol-toggle-btn on" data-u="0" onclick="setPRUniq(0)">全部</button><button class="vol-toggle-btn" data-u="1" onclick="setPRUniq(1)">不重複</button></div></div>
       <div id="data-pr"></div>
+    </div>
+    <div class="data-card" data-card="last">
+      <div class="data-card-title"><span>好久沒練</span><span class="data-sub">距離上次</span></div>
+      <div id="data-last"></div>
+    </div>
+    <div class="data-card" data-card="stuck">
+      <div class="data-card-title"><span>卡關的動作</span><span class="data-sub">超過 4 週沒破 PR</span></div>
+      <div id="data-stuck"></div>
+    </div>
+    <div class="data-card" data-card="freq">
+      <div class="data-card-title"><span>每週訓練次數</span><span class="data-sub">近 12 週</span></div>
+      <div id="data-freq"></div>
     </div>
     </div>
     <button class="data-edit" onclick="editDataCards()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>編輯卡片</button>
@@ -3191,7 +3219,7 @@ function dataPeriod(dataRange,dataOffset){
 }
 let _heatFlicker=false,_heatToken=0;
 // 分析頁卡片的顯示與順序：{order,hidden,prUniq}（prUniq＝PR 紀錄不重複），存 wt_data_cards。新卡片在這裡加名稱即可（沒排過的自動顯示在最後）
-const DATA_CARDS={body:'肌群熱力圖',top:'最常練的動作',pr:'PR 紀錄'};
+const DATA_CARDS={body:'肌群熱力圖',top:'最常練的動作',pr:'PR 紀錄',last:'好久沒練',stuck:'卡關的動作',freq:'每週訓練次數'};
 function loadDataCards(){try{return JSON.parse(localStorage.getItem('wt_data_cards'))||null}catch(e){return null}}
 function dataCardOrder(){
   const all=Object.keys(DATA_CARDS),c=loadDataCards()||{},o=(c.order||[]).filter(k=>all.includes(k));
@@ -3234,6 +3262,7 @@ function renderData(){
   applyDataCards();
   const animIn=_heatFlicker; // 從其他分頁進來才播動畫
   renderHeat();renderTop(animIn);renderPREvents(loadLogs(),exMuscleMap());
+  renderLastTrained();renderStuck();renderFreq();
   syncToggles(false); // 記住的選項還原後，滑塊要跟著對位
 }
 function renderHeat(){
@@ -3325,6 +3354,64 @@ function renderPREvents(logs,exToMuscle){
     return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(p.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(p.name)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="ev-val">${p.w}<i>kg</i><i>×</i>${p.r}</span><span class="ev-date">${p.date}</span><span class="ev-up">${p.trend}</span></div>`;
   }).join('')+(ev.length>5?moreBtn('data-pr'):''):'<div class="empty-hint">還沒有破 PR 的紀錄</div>';
   moreSync('data-pr');
+}
+const dayOf=ds=>{const p=ds.split('/');return new Date(+p[0],p[1]-1,+p[2]);};
+const today0=()=>{const n=new Date();n.setHours(0,0,0,0);return n;};
+const daysAgo=d=>Math.round((today0()-d)/864e5);
+// 好久沒練：每個肌群距離上次練幾天，最久的在最上面；7 天以上標橘色。沒練過的不列
+function renderLastTrained(){
+  const map=exMuscleMap(),last={};
+  loadLogs().forEach(l=>{const d=dayOf(l.date);if(daysAgo(d)<0)return;
+    (l.exercises||[]).forEach(e=>{const m=map[e.name];if(m&&(e.sets||[]).length&&(!last[m]||d>last[m]))last[m]=d;});});
+  const rows=Object.entries(last).map(([m,d])=>({m,d,n:daysAgo(d)})).sort((a,b)=>b.n-a.n);
+  document.getElementById('data-last').innerHTML=rows.length?rows.map(({m,d,n},i)=>
+    `<div class="dt-row ls-row${i>=5?' dt-more':''}" data-m="${htmlEsc(m)}" onclick="openTrendFor('',this.dataset.m)"><span class="dt-name"><b>${htmlEsc(m)}</b></span><span class="ls-date">${d.getFullYear()===new Date().getFullYear()?'':d.getFullYear()+'/'}${d.getMonth()+1}/${d.getDate()}</span><span class="ls-days${n>=7?' stale':''}">${n===0?'今天':n===1?'昨天':n+' 天前'}</span></div>`
+  ).join('')+(rows.length>5?moreBtn('data-last'):''):'<div class="empty-hint">還沒有紀錄</div>';
+  moreSync('data-last');
+}
+// 卡關：最近 4 週還有練、但超過 4 週沒破 PR，而且之後至少又練了 3 次；從沒破過的從第一次練算起
+function stuckList(logs){
+  const pr={},ex={};
+  prEvents(logs).forEach(p=>{if(!pr[p.name])pr[p.name]=p.date;});
+  logs.forEach(l=>{const d=dayOf(l.date);if(daysAgo(d)>=0)(l.exercises||[]).forEach(e=>{if((e.sets||[]).length)(ex[e.name]=ex[e.name]||[]).push(d);});});
+  return Object.entries(ex).map(([name,ds])=>{
+    ds.sort((a,b)=>a-b);
+    const from=pr[name]?dayOf(pr[name]):ds[0];
+    return{name,from,isPR:!!pr[name],days:daysAgo(from),times:ds.filter(d=>d>from).length,idle:daysAgo(ds[ds.length-1])};
+  }).filter(x=>x.days>28&&x.idle<=28&&x.times>=3).sort((a,b)=>b.days-a.days);
+}
+function renderStuck(){
+  const map=exMuscleMap(),rows=stuckList(loadLogs()).slice(0,10);
+  document.getElementById('data-stuck').innerHTML=rows.length?rows.map((x,i)=>{
+    const m=map[x.name]||'';
+    return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(x.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(x.name)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="ev-val">${Math.floor(x.days/7)}<i style="margin-right:0;margin-left:3px;font-size:11px">週</i></span><span class="ev-date">${x.isPR?'上次 PR':'第一次練'} ${fmtDate(x.from)}</span><span class="ev-note">之後練了 ${x.times} 次</span></div>`;
+  }).join('')+(rows.length>5?moreBtn('data-stuck'):''):'<div class="empty-hint">目前沒有卡關的動作</div>';
+  moreSync('data-stuck');
+}
+// 每週訓練次數：近 12 週長條＋目標線；點長條看那一週。平均與達標只算已結束的週（從第一次有紀錄那週起）
+let _freqSel=-1,_freqWk=[];
+function renderFreq(){
+  const mon=today0(),dw=mon.getDay();mon.setDate(mon.getDate()-(dw===0?6:dw-1));
+  const ds=loadLogs().map(l=>dayOf(l.date)),goal=loadWeekGoal(),box=document.getElementById('data-freq');
+  if(!ds.length){box.innerHTML='<div class="empty-hint">還沒有紀錄</div>';return;}
+  _freqWk=Array.from({length:12},(_,i)=>{const a=new Date(mon);a.setDate(a.getDate()-(11-i)*7);const z=new Date(a);z.setDate(z.getDate()+6);return{a,z,n:ds.filter(d=>d>=a&&d<=z).length};});
+  _freqSel=-1;
+  const max=Math.max(goal,..._freqWk.map(w=>w.n)),H=88;
+  box.innerHTML=`<div class="fq" id="fq">${_freqWk.map((w,i)=>`<button class="fq-col${w.n>=goal?' ok':''}${w.n?'':' zero'}" onclick="pickFreq(${i})" aria-label="${w.a.getMonth()+1}/${w.a.getDate()} 那週 ${w.n} 次"><i style="height:${w.n/max*(H-8)}px"></i>${i===11?'<span>本週</span>':i%4===0?`<span>${w.a.getMonth()+1}/${w.a.getDate()}</span>`:''}</button>`).join('')}<div class="fq-goal" style="bottom:${20+goal/max*(H-8)}px"><b>目標 ${goal}</b></div></div><div class="fq-cap" id="fq-cap"></div>`;
+  freqCap();
+}
+function pickFreq(i){
+  _freqSel=_freqSel===i?-1:i;
+  const f=document.getElementById('fq');f.classList.toggle('picked',_freqSel>=0);
+  [...f.querySelectorAll('.fq-col')].forEach((c,k)=>c.classList.toggle('sel',k===_freqSel));
+  freqCap();
+}
+function freqCap(){
+  const el=document.getElementById('fq-cap'),goal=loadWeekGoal(),f=d=>`${d.getMonth()+1}/${d.getDate()}`;
+  if(_freqSel>=0){const w=_freqWk[_freqSel];el.innerHTML=`${f(w.a)} – ${f(w.z)}　<b>${w.n} 次</b>`;return;}
+  const first=Math.min(...loadLogs().map(l=>+dayOf(l.date))),done=_freqWk.slice(0,11).filter(w=>+w.z>=first);
+  if(!done.length){el.textContent='這是第一週，下週開始會有平均';return;}
+  el.innerHTML=`平均每週 <b>${Math.round(done.reduce((a,w)=>a+w.n,0)/done.length*10)/10} 次</b>　達標 <b>${done.filter(w=>w.n>=goal).length}</b> / ${done.length} 週`;
 }
 function htmlEsc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // 從分析頁點動作 → 跳到趨勢頁並顯示該動作的最大重量曲線
