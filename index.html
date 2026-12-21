@@ -482,14 +482,18 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .swipe-act-btn.act-pin{background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);color:#fff;box-shadow:0 3px 10px rgba(224,90,58,.25)}
 .swipe-act-btn.act-pin.is-pinned{background:#EEE7E1;color:var(--coral);box-shadow:none}
 .pin-act-label{font-size:11px;font-weight:500;color:inherit}
-.day-list{margin-bottom:14px;border:.5px solid var(--border);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto}
+.day-list{margin-bottom:12px;background:var(--card);border-radius:16px;padding:2px 14px;box-shadow:0 2px 4px rgba(92,64,51,.04),0 8px 22px rgba(92,64,51,.08);display:grid;grid-template-columns:minmax(0,1fr) auto auto auto}
 .day-row{display:contents}
-.day-row>span{display:flex;align-items:center;padding:10px 0;border-bottom:.5px solid var(--border);font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.day-row>span{display:flex;align-items:center;padding:12px 0;border-bottom:.5px solid rgba(92,64,51,.07);white-space:nowrap;font-variant-numeric:tabular-nums}
 .day-row:last-child>span{border-bottom:0}
-.day-row>.dn{padding-left:14px;font-size:14px;color:var(--text);white-space:normal}
-.day-row>.dt{padding:10px 12px 10px 8px;font-size:12px}
-.day-row>.dt.up{color:var(--green)}
-.day-row>.dw{padding-right:14px;justify-content:flex-end}
+.day-row>.dn{font-size:14px;font-weight:500;color:var(--text);white-space:normal}
+.day-row>.dt{padding:12px 12px 12px 8px;font-size:12px;color:#A89A92}
+.day-row>.dt.up{color:var(--green);font-weight:500}
+.day-row>.dc{padding-right:12px;font-size:12px;color:#A89A92}
+.day-row>.dw{justify-content:flex-end;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:15px;font-weight:600;color:var(--text)}
+.day-row>.dw i{font-style:normal;position:relative;top:1px;font-size:11px;font-weight:500;color:#A89A92;margin:0 4px 0 2px}
+.day-row>.dw i+i{margin:0 4px 0 0;top:0}
+.day-note{margin-bottom:14px;background:#F3EFEA;border-radius:14px;padding:12px 14px;font-size:13px;color:#8A7A70;line-height:1.65;white-space:pre-wrap}
 .pin-dot{width:10px;height:10px;fill:var(--coral);transform:rotate(-28deg);position:absolute;top:4.5px;left:5px;pointer-events:none}
 .prname .assist-tag{margin-left:0;flex-shrink:0}
 .assist-tag{font-size:10px;color:#5B8FA8;background:rgba(91,143,168,0.12);border-radius:6px;padding:2px 6px;margin-left:6px;font-weight:500;vertical-align:middle}
@@ -1685,7 +1689,7 @@ function openDay(ds){
   const today=fmtDate(new Date()),label=ds===today?'今天':ds;
   let summary='';
   if(existing&&existing.exercises&&existing.exercises.length){
-    const noteHtml=existing.note?`<div style="margin-bottom:14px;background:var(--cream);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap">${htmlEsc(existing.note)}</div>`:'';
+    const noteHtml=existing.note?`<div class="day-note">${htmlEsc(existing.note)}</div>`:'';
     // 每個動作和「這一天之前」最近的一次比
     const assist=loadAssist(),t0=new Date(ds),before=logs.filter(l=>new Date(l.date)<t0).sort((a,b)=>new Date(b.date)-new Date(a.date));
     summary=`<div class="day-list">
@@ -1693,7 +1697,7 @@ function openDay(ds){
         const as=assist.includes(e.name),cur=dayBest(e.sets,as);
         let pe=null;for(const l of before){pe=(l.exercises||[]).find(x=>x.name===e.name&&x.sets&&x.sets.length);if(pe)break;}
         const{trend,good}=liftTrend(cur,pe&&dayBest(pe.sets,as),as);
-        return`<div class="day-row"><span class="dn">${e.name}</span><span class="dt${good?' up':''}">${trend}</span><span class="dc">${e.sets.length}組｜</span><span class="dw">${cur.w}kg × ${cur.r}下</span></div>`;
+        return`<div class="day-row"><span class="dn">${e.name}</span><span class="dt${good?' up':''}">${trend}</span><span class="dc">${e.sets.length} 組</span><span class="dw">${cur.w}<i>kg</i><i>×</i>${cur.r}</span></div>`;
       }).join('')}
     </div>${noteHtml}`;
   }else{
@@ -1709,7 +1713,7 @@ function openDay(ds){
             <span style="font-size:13px;color:var(--muted)">${sets.length}組</span>
           </div>`).join('')}
         </div>`:''}
-        ${note?`<div style="margin-bottom:14px;background:var(--cream);border:.5px solid var(--border);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap">${htmlEsc(note)}</div>`:''}`;
+        ${note?`<div class="day-note">${htmlEsc(note)}</div>`:''}`;
       }
     }
   }
@@ -1728,7 +1732,7 @@ function openDay(ds){
         <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="closeModal();moveDay('${ds}')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>搬移日期
         </button>
-        <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid rgba(224,90,58,0.3);background:var(--card);border-radius:12px;font-size:13px;color:var(--coral);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="confirmDeleteDay('${ds}')">
+        <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="confirmDeleteDay('${ds}')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>刪除紀錄
         </button>
       </div>`:''}
