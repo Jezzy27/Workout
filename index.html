@@ -45,8 +45,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-sub{font-size:13px;color:var(--muted);margin-top:4px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px}
 .cal-month{font-size:16px;font-weight:500;color:var(--text)}
-.cal-arrow{background:none;border:.5px solid var(--border);border-radius:10px;width:32px;height:32px;cursor:pointer;color:var(--muted);font-size:16px;transition:color .15s,background .15s;-webkit-tap-highlight-color:transparent}
-.cal-arrow:active{color:var(--coral);background:var(--coral-l)}
+.cal-arrow{background:var(--card);border:none;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(92,64,51,.16);width:32px;height:32px;cursor:pointer;color:var(--muted);font-size:16px;transition:color .15s,background .15s;-webkit-tap-highlight-color:transparent}
+.cal-arrow:disabled{opacity:.35;box-shadow:none;background:none;cursor:default}
+.cal-arrow:active:not(:disabled){color:var(--coral);background:var(--coral-l)}
 .cal-grid{padding:0 24px 20px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal-dow{text-align:center;font-size:11px;color:rgba(158,142,133,.65);padding:4px 0}
 .cal-card .cal-month{font-size:17px;font-weight:600;letter-spacing:-.2px}
@@ -143,9 +144,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .workout-note-input{width:100%;padding:10px 12px 22px;border:.5px solid var(--border);border-radius:12px;font-size:13px;color:var(--text);background:var(--card);resize:none;height:72px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;line-height:1.5}
 .workout-note-input::placeholder{color:var(--muted)}
 .workout-note-count{position:absolute;bottom:8px;right:10px;font-size:11px;color:var(--muted)}
-.muscle-row{display:flex;gap:8px;padding:0 20px 14px;overflow-x:auto;scrollbar-width:none}.muscle-row::-webkit-scrollbar{display:none}
-.mchip{padding:7px 15px;border-radius:20px;border:.5px solid var(--border);background:var(--card);font-size:14px;color:var(--text);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
-.mchip.on{background:var(--coral);color:#fff;border-color:var(--coral)}.mchip .edit-m{font-size:11px;opacity:.6}
+.muscle-row{display:flex;gap:8px;padding:2px 20px 14px;overflow-x:auto;scrollbar-width:none}.muscle-row::-webkit-scrollbar{display:none}
+.mchip{padding:7px 15px;border-radius:20px;border:.5px solid transparent;background:rgba(92,64,51,0.07);font-size:14px;color:#7A6A61;transition:background .2s,color .2s;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.mchip.on{background:var(--card);color:var(--coral);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.07),0 3px 10px rgba(92,64,51,.07)}.mchip .edit-m{font-size:11px;opacity:.6}
 .ex-section{padding:0 20px 12px}
 .ex-sec-title{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .add-small{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer}
@@ -157,7 +158,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .excard{background:var(--card);border-radius:16px;padding:13px 15px;margin:0 20px 10px;border:.5px solid var(--border)}
 .excard-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .excard-name{font-size:15px;font-weight:500;color:var(--text)}
-.del-btn{width:26px;height:26px;border:none;background:#fee;border-radius:8px;color:var(--coral);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.del-btn{width:26px;height:26px;border:none;background:none;border-radius:8px;color:var(--muted);cursor:pointer;margin-right:-5px;display:flex;align-items:center;justify-content:center}
 .set-cols{display:grid;grid-template-columns:18px 1fr 1fr;gap:4px;margin-bottom:4px}
 .set-col-lbl{font-size:11px;color:var(--muted);text-align:center}
 .set-row{display:grid;grid-template-columns:18px 1fr 1fr;gap:4px;align-items:center;padding:5px 0;border-top:.5px solid var(--border)}
@@ -177,10 +178,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tbtn{width:32px;height:32px;background:var(--coral-l);border:none;border-radius:7px;color:var(--coral);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 .set-actions{display:flex;justify-content:space-between;margin-top:6px}
 .sa-btn{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;padding:6px 0}
-.empty-hint{text-align:center;color:var(--muted);font-size:14px;padding:20px 0}
+.empty-hint{text-align:center;color:var(--muted);font-size:13px;padding:20px 0}
 .btm-actions{padding:12px 20px 20px;display:flex;gap:10px}
 .cancel-btn{flex:1;padding:14px;border:.5px solid var(--border);background:var(--card);border-radius:14px;font-size:14px;color:var(--muted);cursor:pointer}
-.finish-btn{flex:2;padding:14px;background:var(--coral);border:none;border-radius:14px;font-size:14px;font-weight:500;color:#fff;cursor:pointer}
+.finish-btn{flex:2;padding:14px;background:var(--coral);border:none;border-radius:14px;font-size:14px;font-weight:500;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .timer-screen{background:var(--cream);align-items:center;justify-content:center;gap:22px;padding:40px 20px}
 .timer-title{font-size:15px;color:var(--muted)}.timer-big{font-size:72px;font-weight:500;color:var(--text);letter-spacing:-2px}
 .tbar-wrap{width:100%;height:4px;background:var(--border);border-radius:2px}.tbar{height:4px;background:var(--coral);border-radius:2px;transition:width 1s linear}
@@ -275,7 +276,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .dt-toggle{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;padding:10px 0 2px;border:none;background:none;font-size:12px;color:var(--muted);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dt-toggle svg{transition:transform .25s ease}
 #data-top.expanded .dt-toggle svg{transform:rotate(180deg)}
-.dt-empty{font-size:13px;color:var(--muted);text-align:center;padding:14px 0}
 .dm-row{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid var(--border)}
 .dm-row:last-child{border-bottom:none}
 .dm-name{font-size:13px;color:var(--text)}
@@ -423,10 +423,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .modal-input{width:100%;padding:13px 14px;border:.5px solid var(--border);border-radius:12px;font-size:16px;background:var(--card);color:var(--text);outline:none;margin-bottom:10px;-webkit-appearance:none}
 .modal-btns{display:flex;gap:8px;margin-top:6px}
 .m-cancel{flex:1;padding:14px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:14px;color:var(--muted);cursor:pointer}
+.m-ok.danger{background:#d94028!important}
+.ask{text-align:center;padding:8px 0 20px;color:var(--muted)}
+.ask svg{display:block;margin:0 auto 12px}
+.ask-msg{font-size:15px;line-height:1.5;color:var(--text)}
+.ask-sub{margin-top:6px;font-size:13px;line-height:1.5}
 .m-ok{flex:2;padding:14px;background:var(--coral);border:none;border-radius:12px;font-size:14px;font-weight:500;color:#fff;cursor:pointer}
 .modal-list{max-height:200px;overflow-y:auto;margin-bottom:10px}
 .modal-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:.5px solid var(--border)}
-.modal-item-name{font-size:14px;color:var(--text)}.modal-item-del{font-size:13px;color:var(--coral);background:none;border:none;cursor:pointer;padding:4px 8px}
+.modal-item-name{font-size:14px;color:var(--text)}.modal-item-del{font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 8px}
 .toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--text);color:#fff;font-size:13px;padding:10px 20px;border-radius:20px;white-space:nowrap;z-index:200;opacity:0;transition:opacity .2s}
 .toast.show{opacity:1}
 .login-screen{display:none;flex:1;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:12dvh;height:100dvh;background:var(--cream);padding-left:28px;padding-right:28px;padding-bottom:32px}.login-screen.active{display:flex}
@@ -457,8 +462,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 @keyframes dbLift{from{transform:scale(.97)}to{transform:scale(1.02)}}
 .db-dragging-src{opacity:.25}
 body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
+.db-btn-xs,.db-btn-del{display:flex;align-items:center;justify-content:center}
 .db-btn-xs{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 6px;border-radius:6px}
-.db-btn-del{font-size:13px;color:var(--coral);background:none;border:none;cursor:pointer;padding:3px 6px}
+.db-btn-del{font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 6px}
 .db-drop-hint{font-size:12px;color:var(--muted);text-align:center;padding:6px 0;font-style:italic}
 .pin-row .db-handle{margin:-6px 0;padding:8px 12px 8px 4px}
 .pin-hint{font-size:11px;color:var(--muted);text-align:center;line-height:16px;transition:opacity .3s}
@@ -578,7 +584,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 <div id="s-workout" class="screen">
   <div class="nav">
     <span class="nav-back" onclick="saveDraftAndLeave()">← 返回</span>
-    <h2>訓練記錄</h2>
+    <h2>訓練紀錄</h2>
     <span style="width:40px"></span>
   </div>
   <div class="workout-date-banner">
@@ -586,10 +592,9 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <div class="workout-date-text" id="workout-date-text"></div>
       <div class="workout-date-sub" id="workout-date-sub"></div>
     </div>
-    <span style="font-size:20px">📝</span>
   </div>
   <div class="workout-note-wrap">
-    <textarea class="workout-note-input" id="workout-note" maxlength="500" onpaste="planPaste(event)" placeholder="備注當天狀況、心得或學到的新東西…" oninput="updateNoteCount()"></textarea>
+    <textarea class="workout-note-input" id="workout-note" maxlength="500" onpaste="planPaste(event)" placeholder="備註當天狀況、心得或學到的新東西…" oninput="updateNoteCount()"></textarea>
     <div class="workout-note-count"><span id="note-count">0</span>/500</div>
   </div>
   <div class="muscle-row" id="muscle-row"></div>
@@ -602,7 +607,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
   </div>
   <div class="btm-actions">
     <button class="cancel-btn" onclick="saveDraftAndLeave()">儲存草稿</button>
-    <button class="finish-btn" onclick="finishWorkout()">✓ 儲存記錄</button>
+    <button class="finish-btn" onclick="finishWorkout()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>儲存紀錄</button>
   </div>
 </div>
 
@@ -758,14 +763,14 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
         <div class="settings-row" onclick="setWeekGoal()">
           <div class="settings-row-left">
             <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></div>
-            <div><div class="settings-row-title">每週目標</div><div class="settings-row-sub" id="stats-goal"></div></div>
+            <div><div class="settings-row-title">本週目標</div><div class="settings-row-sub" id="stats-goal"></div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
         <div class="settings-row" onclick="editMusclePins()">
           <div class="settings-row-left">
             <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
-            <div><div class="settings-row-title">首頁追蹤肌群</div><div class="settings-row-sub" id="stats-mpins"></div></div>
+            <div><div class="settings-row-title">本週組數目標</div><div class="settings-row-sub" id="stats-mpins"></div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
@@ -890,14 +895,18 @@ async function doLogin() {
   if (error) { errEl.textContent = error.message; return; }
   if (_loginMode === 'signup') errEl.textContent = '✓ 確認信已寄出，請收信驗證';
 }
-async function doLogout() {
-  if (!confirm('確定要登出？')) return;
-  // 登出會清掉手機上的資料：還有沒上傳的就先補傳，傳不上去要再確認
-  if (Object.keys(loadPend()).length) {
-    await flushPending();
-    const n = Object.keys(loadPend()).length;
-    if (n && !confirm(`還有 ${n} 項資料沒上傳到雲端，現在登出會遺失這些修改。\n\n確定還是要登出？`)) return;
-  }
+function doLogout() {
+  askBox({title:'登出',icon:'out',msg:'確定要登出？',ok:'登出',yes:async()=>{
+    // 登出會清掉手機上的資料：還有沒上傳的就先補傳，傳不上去要再確認
+    if (Object.keys(loadPend()).length) {
+      await flushPending();
+      const n = Object.keys(loadPend()).length;
+      if (n) { askBox({title:'還有資料沒上傳',icon:'out',msg:`還有 ${n} 項資料沒上傳到雲端`,sub:'現在登出會遺失這些修改',ok:'還是要登出',danger:true,yes:signOutNow}); return; }
+    }
+    signOutNow();
+  }});
+}
+async function signOutNow() {
   try { await _sb.auth.signOut(); } catch(e) { console.error(e); }
 }
 function clearLocalCache() {
@@ -918,7 +927,7 @@ async function pullFromCloud() {
     _sb.from('workout_drafts').select('date,muscle,session,note').eq('user_id', uid)
   ]);
   const errs = [logs, db, settings, profile, inbody, drafts].map(r => r.error).filter(Boolean);
-  if (errs.length) { showToast(isNetErr(errs[0]) ? '目前沒有網路，先顯示手機上的資料' : '⚠️ 雲端載入失敗：' + errs[0].message); return; }
+  if (errs.length) { showToast(isNetErr(errs[0]) ? '目前沒有網路，先顯示手機上的資料' : '雲端載入失敗：' + errs[0].message); return; }
   const pend = loadPend(), pendDel = k => pend[k] && pend[k][0] === 'del'; // 手機上刪了、雲端還沒刪到的，不要補回來
 
   // Logs: 本地優先；本地有的日期保留本地版，雲端有但本地沒有的補回來，本地獨有的推上雲端
@@ -1007,7 +1016,7 @@ function flushPending() {
     _flushing = null;
     if (err) {
       if (isNetErr(err)) { if (!_offlineNotified) { _offlineNotified = true; showToast('目前沒有網路，已先存在手機，連線後會自動補傳', 3500); } }
-      else showToast('⚠️ 同步失敗：' + (err.message || err));
+      else showToast('同步失敗：' + (err.message || err));
       _pendTimer = setTimeout(flushPending, PEND_RETRY_MS);
     } else if (_offlineNotified) { _offlineNotified = false; showToast('✓ 已補傳到雲端'); }
     updateSyncStatus();
@@ -1166,6 +1175,7 @@ function prMuscleOrder(db){
 }
 function refreshSettingsIfOpen(){if(document.getElementById('s-settings')?.classList.contains('active'))renderSettings();}
 function prVisibleMuscles(db){const{ordered,hidden}=prMuscleOrder(db);return ordered.filter(m=>!hidden.includes(m));}
+const TRASH_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>';
 const PENCIL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>';
 function renderPRFilters(muscles){
   document.getElementById('pr-filters').innerHTML=muscles.map(t=>`<div class="fchip ${t===prFilter?'on':''}" onclick="setPRFilter('${t}')">${t}</div>`).join('')
@@ -1204,7 +1214,7 @@ function loadProfile(){try{return JSON.parse(localStorage.getItem('wt_profile'))
 function saveProfile(d){try{localStorage.setItem('wt_profile',JSON.stringify(d));syncProfile();}catch(e){}}
 function editProfile(){
   const p=loadProfile();
-  showModal('個人資料',`
+  showModal('基本資料',`
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
       <div style="font-size:13px;color:var(--muted)">身高（cm）</div>
       <input class="modal-input" id="p-height" type="number" inputmode="decimal" placeholder="例：175" value="${p.height||''}">
@@ -1237,7 +1247,7 @@ function confirmSaveProfile(){
   if(height)p.height=parseFloat(height);
   if(birth)p.birth=birth;
   if(gender)p.gender=gender;
-  saveProfile(p);closeModal();renderSettings();showToast('已儲存個人資料');
+  saveProfile(p);closeModal();renderSettings();showToast('已儲存基本資料');
 }
 function getAge(birth){
   if(!birth)return null;
@@ -1332,7 +1342,7 @@ function renderInBody(){
   IB_METRICS.forEach(m=>{
     const data=records.filter(r=>r[m.key]!=null&&r[m.key]!=='');
     const wrap=document.getElementById('ib-chart-wrap-'+m.key);
-    if(data.length<1){wrap.innerHTML=`<div style="text-align:center;padding:20px 0;color:var(--muted);font-size:13px">尚無資料</div>`;return;}
+    if(data.length<1){wrap.innerHTML=`<div class="empty-hint">還沒有紀錄</div>`;return;}
     const canvas=document.createElement('canvas');canvas.height=150;wrap.appendChild(canvas);
     ibChartInsts[m.key]=styledLineChart(canvas.getContext('2d'),data.map(r=>{const p=String(r.date).split(/[-/]/);return p[0].slice(-2)+'/'+parseInt(p[1]);}),data.map(r=>parseFloat(r[m.key])),data.map(r=>r.date),m.unit);
   });
@@ -1377,16 +1387,29 @@ function confirmAddInBody(){
   if(idx>=0)records[idx]=record;else records.push(record);
   saveInBody(records);closeModal();renderInBody();showToast('已儲存');
 }
-function confirmDelInBody(date){
-  showModal('確認刪除',`
-    <div style="text-align:center;padding:8px 0 18px">
-      <div style="font-size:15px;color:var(--text);margin-bottom:6px">確定刪除 <strong>${date}</strong> 的紀錄？</div>
+// 共用確認視窗：danger＝刪除類（垃圾桶圖示＋紅色按鈕）；按鈕執行 yes / no
+let _ask=null;
+const ASK_ICON={
+  del:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  inp:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="8 11 12 15 16 11"/><line x1="12" y1="3" x2="12" y2="15"/>'
+};
+function askBox({title,icon,msg,sub,ok,cancel,danger,yes,no}){
+  _ask={yes,no};
+  showModal(title,`
+    <div class="ask">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ASK_ICON[icon||'del']}</svg>
+      <div class="ask-msg">${msg}</div>${sub?`<div class="ask-sub">${sub}</div>`:''}
     </div>
     <div class="modal-btns">
-      <button class="m-cancel" onclick="closeModal()">取消</button>
-      <button class="m-ok" style="background:#d94028" onclick="delInBody('${date}')">確認刪除</button>
+      ${cancel===''?'':`<button class="m-cancel" onclick="askGo(0)">${cancel||'取消'}</button>`}
+      <button class="m-ok${danger?' danger':''}" onclick="askGo(1)">${ok}</button>
     </div>`);
 }
+function askGo(y){const a=_ask;_ask=null;closeModal();const f=a&&(y?a.yes:a.no);if(f)f();}
+function askDelete(msg,sub,yes,no){askBox({title:'確認刪除',msg,sub,ok:'確認刪除',danger:true,yes,no});}
+function confirmDelInBody(date){askDelete(`確定刪除 <strong>${date}</strong> 的紀錄？`,'刪除後無法復原',()=>delInBody(date));}
 function delInBody(date){saveInBody(loadInBody().filter(r=>r.date!==date));closeModal();renderInBody();showToast('已刪除');}
 
 function loadDraft(ds){try{return JSON.parse(localStorage.getItem('wt_draft_'+ds))||null}catch(e){return null}}
@@ -1463,7 +1486,7 @@ function renderVolume(){
   renderPRFilters(muscles);
   if(!logs.length){
     document.getElementById('pr-chart-card').style.display='none';
-    document.getElementById('pr-cards').innerHTML='<div class="empty-hint">完成訓練後顯示</div>';return;
+    document.getElementById('pr-cards').innerHTML='<div class="empty-hint">還沒有紀錄</div>';return;
   }
   const{volumeData,weeks}=calcVolumeData(logs,db);
   _volWeeks=weeks;_volData=volumeData;
@@ -1495,20 +1518,20 @@ function renderVolCards(){
   const selWeekData=volumeData[selWeek.getTime()]?.[prFilter];
   const isCurrentWeek=volWeekIdx===weeks.length-1;
   const weekLabel=isCurrentWeek?'本週':`${selWeek.getMonth()+1}/${selWeek.getDate()} 週`;
-  const navBtn=(dir,disabled)=>`<button onclick="changeVolWeek(${dir})" style="width:32px;height:32px;border:none;background:${disabled?'transparent':'var(--card)'};border-radius:50%;font-size:16px;color:${disabled?'var(--border)':'var(--muted)'};cursor:${disabled?'default':'pointer'};display:flex;align-items:center;justify-content:center;box-shadow:${disabled?'none':'0 1px 3px rgba(0,0,0,0.08)'}">${dir<0?'‹':'›'}</button>`;
+  const navBtn=(dir,disabled)=>`<button class="cal-arrow" onclick="changeVolWeek(${dir})"${disabled?' disabled':''}>${dir<0?'‹':'›'}</button>`;
   if(!selWeekData||!selWeekData.total){
     document.getElementById('pr-cards').innerHTML=`
       <div style="padding:10px 20px 6px;display:flex;align-items:center;justify-content:space-between">
         <span class="sec-label">${weekLabel}各動作</span>
-        <div style="display:flex;gap:4px">${navBtn(-1,volWeekIdx===0)}${navBtn(1,isCurrentWeek)}</div>
+        <div style="display:flex;gap:8px">${navBtn(-1,volWeekIdx===0)}${navBtn(1,isCurrentWeek)}</div>
       </div>
-      <div style="padding:8px 20px;font-size:13px;color:var(--muted)">該週尚無訓練資料</div>`;return;
+      <div class="empty-hint">還沒有紀錄</div>`;return;
   }
   const exEntries=Object.entries(selWeekData.exercises).sort((a,b)=>b[1]-a[1]);
   document.getElementById('pr-cards').innerHTML=`
     <div style="padding:10px 20px 6px;display:flex;align-items:center;justify-content:space-between">
       <span class="sec-label">${weekLabel}各動作</span>
-      <div style="display:flex;gap:4px">${navBtn(-1,volWeekIdx===0)}${navBtn(1,isCurrentWeek)}</div>
+      <div style="display:flex;gap:8px">${navBtn(-1,volWeekIdx===0)}${navBtn(1,isCurrentWeek)}</div>
     </div>
     <div style="margin:0 20px 20px;background:var(--card);border-radius:16px;border:.5px solid var(--border);overflow:hidden">
       ${exEntries.map(([name,vol],i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:13px 16px;${i<exEntries.length-1?'border-bottom:.5px solid var(--border)':''}"><span style="font-size:14px;color:var(--text)">${name}</span><span style="font-size:14px;font-weight:500;color:var(--coral)">${Math.round(vol).toLocaleString()} kg</span></div>`).join('')}
@@ -1581,7 +1604,7 @@ function loadWeekGoal(){const v=parseInt(localStorage.getItem('wt_week_goal'));r
 function saveWeekGoal(v){localStorage.setItem('wt_week_goal',v);syncSettings();}
 function setWeekGoal(){
   const cur=loadWeekGoal();
-  showModal('每週目標',`<div style="padding:4px 0 8px"><p style="font-size:14px;color:var(--muted);margin-bottom:16px;text-align:center">設定每週訓練目標次數</p><div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.max(1,parseInt(i.value||1)-1)">－</button><input id="gi" type="number" class="nval" style="width:64px;text-align:center;font-size:22px;font-weight:600" value="${cur}" min="1" max="14"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.min(14,parseInt(i.value||1)+1)">＋</button></div><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="var v=parseInt(document.getElementById('gi').value);if(v>0&&v<=14){saveWeekGoal(v);closeModal();renderStats();refreshSettingsIfOpen();showToast('已更新週目標');}">儲存</button></div></div>`);
+  showModal('本週目標',`<div style="padding:4px 0 8px"><p style="font-size:14px;color:var(--muted);margin-bottom:16px;text-align:center">設定每週訓練目標次數</p><div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.max(1,parseInt(i.value||1)-1)">－</button><input id="gi" type="number" class="nval" style="width:64px;text-align:center;font-size:22px;font-weight:600" value="${cur}" min="1" max="14"><button class="nbtn" onclick="var i=document.getElementById('gi');i.value=Math.min(14,parseInt(i.value||1)+1)">＋</button></div><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="var v=parseInt(document.getElementById('gi').value);if(v>0&&v<=14){saveWeekGoal(v);closeModal();renderStats();refreshSettingsIfOpen();showToast('已更新週目標');}">儲存</button></div></div>`);
 }
 function renderStats(){
   const logs=loadLogs(),now=new Date();
@@ -1708,11 +1731,8 @@ function openDay(ds){
       const note=(draft.note||'').trim();
       if(exs.length||note){
         summary=`<div style="font-size:12px;color:var(--coral);margin-bottom:8px">草稿（尚未儲存）</div>
-        ${exs.length?`<div style="margin-bottom:14px;border:.5px dashed rgba(224,90,58,0.4);border-radius:12px;overflow:hidden">
-          ${exs.map(([name,sets])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:.5px solid var(--border)">
-            <span style="font-size:14px;color:var(--text)">${name}</span>
-            <span style="font-size:13px;color:var(--muted)">${sets.length}組</span>
-          </div>`).join('')}
+        ${exs.length?`<div class="day-list">
+          ${exs.map(([name,sets])=>{const b=dayBest(sets,loadAssist().includes(name));return`<div class="day-row"><span class="dn">${name}</span><span class="dt"></span><span class="dc">${sets.length} 組</span><span class="dw">${b.w}<i>kg</i><i>×</i>${b.r}</span></div>`;}).join('')}
         </div>`:''}
         ${note?`<div class="day-note">${htmlEsc(note)}</div>`:''}`;
       }
@@ -1723,7 +1743,7 @@ function openDay(ds){
     <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px">
       <button class="m-ok" style="flex:none;display:flex;align-items:center;justify-content:center" onclick="closeModal();startWorkoutOn('${ds}')">
         ${existing&&existing.exercises&&existing.exercises.length
-          ?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>編輯訓練記錄'
+          ?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>編輯訓練紀錄'
           :'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="margin-right:6px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>記錄訓練'}
       </button>
       ${existing?`<div style="display:flex;gap:8px">
@@ -1789,24 +1809,10 @@ function moveDay(fromDs){
 function confirmMoveDay(fromDs,toDs){
   const logs=loadLogs();
   if(logs.find(l=>l.date===toDs)){
-    showModal('日期已有紀錄',`
-      <div style="text-align:center;padding:8px 0 18px">
-        <div style="font-size:32px;margin-bottom:10px">⚠️</div>
-        <div style="font-size:15px;color:var(--text);margin-bottom:6px">${toDs} 已有訓練紀錄</div>
-        <div style="font-size:13px;color:var(--muted)">無法搬移，請選擇其他日期</div>
-      </div>
-      <button class="m-ok" style="width:100%" onclick="moveDay('${fromDs}')">重新選擇</button>`);
+    askBox({title:'日期已有紀錄',icon:'cal',msg:`${toDs} 已有訓練紀錄`,sub:'無法搬移，請選擇其他日期',ok:'重新選擇',cancel:'',yes:()=>moveDay(fromDs)});
     return;
   }
-  showModal('確認搬移',`
-    <div style="text-align:center;padding:8px 0 18px">
-      <div style="font-size:32px;margin-bottom:10px">📅</div>
-      <div style="font-size:15px;color:var(--text);margin-bottom:6px">將 <strong>${fromDs}</strong> 的訓練<br>搬移到 <strong>${toDs}</strong>？</div>
-    </div>
-    <div class="modal-btns">
-      <button class="m-cancel" onclick="moveDay('${fromDs}')">返回</button>
-      <button class="m-ok" onclick="closeModal();executeMoveDay('${fromDs}','${toDs}')">確認搬移</button>
-    </div>`);
+  askBox({title:'確認搬移',icon:'cal',msg:`將 <strong>${fromDs}</strong> 的訓練<br>搬移到 <strong>${toDs}</strong>？`,ok:'確認搬移',cancel:'返回',yes:()=>executeMoveDay(fromDs,toDs),no:()=>moveDay(fromDs)});
 }
 function executeMoveDay(fromDs,toDs){
   const logs=loadLogs();
@@ -1819,18 +1825,7 @@ function executeMoveDay(fromDs,toDs){
   renderCal();
   showToast(`已搬移到 ${toDs}`);
 }
-function confirmDeleteDay(ds){
-  showModal('確認刪除',`
-    <div style="text-align:center;padding:8px 0 18px">
-      <div style="font-size:32px;margin-bottom:10px">🗑️</div>
-      <div style="font-size:15px;color:var(--text);margin-bottom:6px">確定刪除 <strong>${ds}</strong> 的訓練紀錄？</div>
-      <div style="font-size:13px;color:var(--muted)">此動作無法復原</div>
-    </div>
-    <div class="modal-btns">
-      <button class="m-cancel" onclick="openDay('${ds}')">返回</button>
-      <button class="m-ok" style="background:#d94028" onclick="closeModal();deleteDay('${ds}')">確認刪除</button>
-    </div>`);
-}
+function confirmDeleteDay(ds){askDelete(`確定刪除 <strong>${ds}</strong> 的訓練紀錄？`,'刪除後無法復原',()=>deleteDay(ds),()=>openDay(ds));}
 function deleteDay(ds){saveLogs(loadLogs().filter(l=>l.date!==ds));deleteCloudLog(ds);clearDraft(ds);renderCal()}
 
 function startWorkoutOn(ds){
@@ -1915,7 +1910,7 @@ function renderRecCards(){
   document.getElementById('rec-cards').innerHTML=keys.map(name=>{
     const sets=session[name];
     return`<div class="excard" data-ex="${name}">
-      <div class="excard-head"><span class="excard-name">${name}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')">🗑</button></div>
+      <div class="excard-head"><span class="excard-name">${name}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>
       <div class="set-cols"><span></span><div class="set-col-lbl">重量(kg)</div><div class="set-col-lbl">次數</div><span></span></div>
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
@@ -1926,16 +1921,7 @@ function renderRecCards(){
     </div>`;
   }).join('');
 }
-function confirmDelFromSession(n){
-  showModal('確認刪除',`
-    <div style="text-align:center;padding:8px 0 18px">
-      <div style="font-size:15px;color:var(--text);margin-bottom:6px">確定移除「<strong>${n}</strong>」的紀錄？</div>
-    </div>
-    <div class="modal-btns">
-      <button class="m-cancel" onclick="closeModal()">取消</button>
-      <button class="m-ok" style="background:#d94028" onclick="closeModal();delFromSession('${n}')">確認刪除</button>
-    </div>`);
-}
+function confirmDelFromSession(n){askDelete(`確定刪除「<strong>${n}</strong>」？`,'這個動作記錄的組數會一起刪除',()=>delFromSession(n));}
 function delFromSession(n){delete session[n];renderRecCards();autoSaveDraft()}
 function addSet(n){const s=session[n];s.push({...s[s.length-1]});renderRecCards();autoSaveDraft()}
 function rmSet(n){if(session[n].length>1)session[n].pop();renderRecCards();autoSaveDraft()}
@@ -1955,7 +1941,7 @@ function adj(n,i,k,d){
 }
 function finishWorkout(){
   const keys=Object.keys(session);
-  if(!keys.length){alert('還沒有記錄任何動作！');return}
+  if(!keys.length){showToast('還沒有記錄任何動作');return}
   const logs=loadLogs(),idx=logs.findIndex(l=>l.date===workoutDate);
   const note=(document.getElementById('workout-note')?.value||'').trim();
   const entry={date:workoutDate,exercises:keys.map(n=>({name:n,sets:session[n].map(s=>({...s}))}))};
@@ -1984,17 +1970,7 @@ function addCategory(m){showModal(`新增類別到「${m}」`,`<input class="mod
 function confirmAddCat(m){const v=document.getElementById('c-inp').value.trim();if(!v)return;const db=loadDB();if(!db[m][v])db[m][v]=[];saveDB(db);closeModal();renderExLists()}
 function addExercise(m,c){showModal(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱" data-autofocus><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddEx('${m}','${c}')">新增</button></div>`)}
 function confirmAddEx(m,c){const v=document.getElementById('e-inp').value.trim();if(!v)return;const db=loadDB();if(!db[m][c].includes(v))db[m][c].push(v);saveDB(db);closeModal();renderExLists()}
-function confirmDelExercise(m,c,e){
-  showModal('確認刪除動作',`
-    <div style="text-align:center;padding:8px 0 18px">
-      <div style="font-size:15px;color:var(--text);margin-bottom:6px">確定刪除「<strong>${e}</strong>」？</div>
-      <div style="font-size:13px;color:var(--muted)">此動作會從資料庫移除</div>
-    </div>
-    <div class="modal-btns">
-      <button class="m-cancel" onclick="closeModal()">取消</button>
-      <button class="m-ok" style="background:#d94028" onclick="closeModal();delExercise('${m}','${c}','${e}')">確認刪除</button>
-    </div>`);
-}
+function confirmDelExercise(m,c,e){askDelete(`確定刪除「<strong>${e}</strong>」？`,'會從動作資料庫移除',()=>delExercise(m,c,e));}
 function delExercise(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderExLists()}
 
 // 單次訓練的最佳一組：一般動作取最重，輔助型取最輕（輔助越少越強）；同重量取次數最多
@@ -2024,7 +2000,7 @@ function renderPR(){
   renderPRFilters(muscles);
   const filtered=Object.entries(exMap).filter(([,v])=>v.muscle===prFilter);
   filtered.sort(([a],[b])=>{const pa=pins.indexOf(a),pb=pins.indexOf(b);return pa>=0&&pb>=0?pa-pb:pa>=0?-1:pb>=0?1:0;}); // 置頂的在前，照自己排的順序
-  if(!filtered.length){document.getElementById('pr-cards').innerHTML='<div class="empty-hint">完成訓練後顯示</div>';document.getElementById('pr-chart-card').style.display='none';return}
+  if(!filtered.length){document.getElementById('pr-cards').innerHTML='<div class="empty-hint">還沒有紀錄</div>';document.getElementById('pr-chart-card').style.display='none';return}
   if(!selectedEx||!exMap[selectedEx]||exMap[selectedEx].muscle!==prFilter)selectedEx=filtered[0][0];
   const pinHint=filtered.filter(([n])=>pins.includes(n)).length>1&&!localStorage.getItem('wt_pin_hint')?'<div class="pin-hint" id="pin-hint">長按置頂的卡片可以調整順序</div>':'';
   document.getElementById('pr-cards').innerHTML=pinHint+filtered.map(([name,v])=>{
@@ -2212,7 +2188,7 @@ function manageDB(restoreScroll){
           <span>${m}</span>
         </span>
         <div style="display:flex;gap:4px">
-          <button class="db-btn-xs" onclick="confirmDelMuscle('${dbEsc(m)}')">刪除</button>
+          <button class="db-btn-xs" onclick="confirmDelMuscle('${dbEsc(m)}')" aria-label="刪除">${TRASH_SVG}</button>
         </div>
       </div>
       ${Object.entries(cats).map(([cat,exs])=>`
@@ -2227,7 +2203,7 @@ function manageDB(restoreScroll){
               <div class="db-ex-row" data-name="${e}">
                 <span class="db-handle" data-kind="ex">⠿</span>
                 <span class="db-ex-lbl" onclick="dbExRename(this)">${e}</span>
-                <button class="db-btn-del" onclick="dbExDel(this)">✕</button>
+                <button class="db-btn-del" onclick="dbExDel(this)" aria-label="刪除">${TRASH_SVG}</button>
               </div>`).join('')}
           </div>
         </div>`).join('')}
@@ -2277,7 +2253,7 @@ function dbSaveFromDOM(){
     if(!has&&!hint){const h=document.createElement('div');h.className='db-drop-hint';h.textContent='拖曳動作到這裡';list.appendChild(h);}
   });
 }
-// 長按拖曳排序（動作資料庫、首頁追蹤肌群、趨勢頁肌群共用）
+// 長按拖曳排序（動作資料庫、本週組數目標、趨勢頁肌群共用）
 function dbBindDrag(sc){
   if(!sc)return;
   sc.addEventListener('pointerdown',dbPointerDown);
@@ -2432,7 +2408,7 @@ function editMusclePins(){
       </div>
     </div>`;
   }).join('');
-  showModal('追蹤肌群設定',`
+  showModal('本週組數目標',`
     <div style="font-size:12px;color:var(--muted);margin-bottom:10px">勾選要追蹤的肌群，長按 ⠿ 拖曳調整顯示順序</div>
     <div class="modal-list" id="pin-list" style="max-height:55vh">${rows}</div>
     <div class="modal-btns">
@@ -2537,27 +2513,9 @@ function showToast(msg,ms){
   t.textContent=msg;t.classList.add('show');
   clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),ms||2500);
 }
-function confirmDelExFromSettings(m,c,e){
-  showModal('確認刪除',`
-    <div style="text-align:center;padding:8px 0 18px">
-      <div style="font-size:15px;color:var(--text);margin-bottom:6px">確定刪除「<strong>${e}</strong>」？</div>
-    </div>
-    <div class="modal-btns">
-      <button class="m-cancel" onclick="manageDB()">取消</button>
-      <button class="m-ok" style="background:#d94028" onclick="delExS('${m}','${c}','${e}')">確認刪除</button>
-    </div>`);
-}
+function confirmDelExFromSettings(m,c,e){askDelete(`確定刪除「<strong>${e}</strong>」？`,'會從動作資料庫移除',()=>delExS(m,c,e),()=>manageDB());}
 function delExS(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderSettings();manageDB();}
-function confirmDelMuscle(m){
-  showModal('確認刪除',`
-    <div style="text-align:center;padding:8px 0 18px">
-      <div style="font-size:15px;color:var(--text);margin-bottom:6px">確定刪除「<strong>${m}</strong>」及所有動作？</div>
-    </div>
-    <div class="modal-btns">
-      <button class="m-cancel" onclick="manageDB()">取消</button>
-      <button class="m-ok" style="background:#d94028" onclick="delMuscleS('${m}')">確認刪除</button>
-    </div>`);
-}
+function confirmDelMuscle(m){askDelete(`確定刪除「<strong>${m}</strong>」？`,'這個肌群底下的動作會一起刪除',()=>delMuscleS(m),()=>manageDB());}
 function delMuscleS(m){const db=loadDB();delete db[m];saveDB(db);renderSettings();manageDB();}
 function renderSettings(){
   const emailEl=document.getElementById('settings-email');
@@ -2607,11 +2565,11 @@ async function syncImportToCloud(){
   await pushAllToCloud();
   const keep=new Set(loadLogs().map(l=>l.date));
   const{data,error}=await _sb.from('workout_logs').select('date').eq('user_id',_user.id);
-  if(error){showToast('⚠️ 同步失敗：'+error.message);return;}
+  if(error){showToast('同步失敗：'+error.message);return;}
   const extra=(data||[]).map(r=>r.date).filter(d=>!keep.has(d));
   if(extra.length){
     const{error:e2}=await _sb.from('workout_logs').delete().eq('user_id',_user.id).in('date',extra);
-    if(e2)showToast('⚠️ 同步失敗：'+e2.message);
+    if(e2)showToast('同步失敗：'+e2.message);
   }
 }
 // 超過 30 天沒備份（或從未備份）就提醒，一天最多提醒一次
@@ -2631,8 +2589,14 @@ function importData(event){
   reader.onload=function(e){
     try{
       const data=JSON.parse(e.target.result);
-      if(!data.logs||!data.db){alert('檔案格式不正確');return}
-      if(!confirm(`確定要匯入備份嗎？\n這會覆蓋目前所有資料。\n備份日期：${data.exported||'未知'}`))return;
+      if(!data.logs||!data.db){showToast('檔案格式不正確');return}
+      askBox({title:'匯入備份',icon:'inp',msg:'確定要匯入這份備份？',sub:`備份日期：${htmlEsc(String(data.exported||'未知'))}<br>會覆蓋目前所有資料`,ok:'確認匯入',danger:true,yes:()=>applyImport(data)});
+    }catch(err){showToast('讀取檔案失敗')}
+  };
+  reader.readAsText(file);event.target.value='';
+}
+function applyImport(data){
+    try{
       localStorage.setItem('wt_logs',JSON.stringify(data.logs));
       localStorage.setItem('wt_db',JSON.stringify(data.db));
       if(data.inbody)localStorage.setItem('wt_inbody',JSON.stringify(data.inbody));
@@ -2647,11 +2611,9 @@ function importData(event){
         if(st.plan!=null)localStorage.setItem('wt_plan',st.plan);
         if(st.plan_dates!=null)localStorage.setItem('wt_plan_dates',JSON.stringify(st.plan_dates));
       }
-      showStatus('✅ 匯入成功！資料已還原，正在同步到雲端…');renderSettings();
+      showStatus('匯入成功！資料已還原，正在同步到雲端…');renderSettings();
       syncImportToCloud();
-    }catch(err){alert('讀取檔案失敗')}
-  };
-  reader.readAsText(file);event.target.value='';
+    }catch(err){showToast('匯入失敗')}
 }
 function showStatus(msg){const el=document.getElementById('backup-status');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3000)}
 
@@ -2661,7 +2623,7 @@ function openResetData(){
   showModal('刪除所有資料',`
     <div style="font-size:13.5px;color:var(--text);line-height:1.7;margin-bottom:12px">
       將永久刪除<b>這個帳號</b>在手機與雲端的所有資料，<b>無法復原</b>：<br>
-      <span style="color:var(--muted)">訓練紀錄、草稿、InBody、動作資料庫、個人資料與所有設定</span>
+      <span style="color:var(--muted)">訓練紀錄、草稿、InBody、動作資料庫、基本資料與所有設定</span>
     </div>
     <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:14px">建議先到「匯出備份」存一份，之後還能用「匯入備份」還原。</div>
     <div style="font-size:13px;color:var(--muted);margin-bottom:8px">請輸入「<span style="color:var(--text);font-weight:600">${RESET_PHRASE}</span>」以確認</div>
@@ -2690,7 +2652,7 @@ async function doResetData(){
       _sb.from('workout_profiles').upsert({user_id:uid,data:{},updated_at:now},{onConflict:'user_id'})
     ]).catch(e=>[{error:e}]);
     const err=rs.map(r=>r.error).find(Boolean);
-    if(err){b.disabled=false;b.textContent='永久刪除';showToast('⚠️ 刪除失敗：'+(err.message||err)+'，本機資料未變動');return;}
+    if(err){b.disabled=false;b.textContent='永久刪除';showToast('刪除失敗：'+(err.message||err)+'，本機資料未變動');return;}
   }
   Object.keys(localStorage).filter(k=>k.startsWith('wt_')).forEach(k=>localStorage.removeItem(k));
   closeModal();
@@ -2785,33 +2747,6 @@ function closeModal(e){
 
 // ══ 分享圖：取景器 + 框 ══
 // 人形肌群圖（只畫右半邊 x>=100，左半邊鏡像；正面、背面各一個 200×420 的座標系）
-const BODY_OUTLINE='M100,6 C110,6 117,14 117,27 C117,38 113,46 109,50 L109,57 C116,62 126,64 136,65 C149,66 157,76 158,90 C159,100 158,106 157,112 C160,126 160,140 156,152 C162,166 163,186 158,212 C162,222 162,236 157,242 C152,245 147,242 146,236 C145,228 146,220 148,214 C144,200 140,184 140,168 C140,160 140,154 140,150 C139,138 138,124 137,112 C135,122 134,140 131,160 C129,172 130,184 134,196 C138,214 138,238 133,258 C130,272 126,282 124,290 C130,310 132,330 129,354 C127,372 124,386 122,396 C128,402 132,410 128,414 L108,414 C106,404 108,398 110,394 C106,372 105,350 106,328 C106,312 107,300 107,290 C104,272 102,250 102,226 C102,214 101,206 100,202';
-const BODY_FRONT={
-  traps:'M109,57 C116,62 126,64 134,66 C124,68 116,68 110,66 Z',
-  sideDelt:'M136,66 C149,67 157,77 157,91 C157,100 155,106 151,110 C147,100 144,88 140,78 C139,73 138,69 136,66 Z',
-  frontDelt:'M122,68 C130,66 137,69 140,78 C143,88 144,98 143,106 C136,96 128,84 120,74 Z',
-  chest:'M101,72 C110,68 120,70 127,76 C134,84 138,96 136,106 C128,114 114,116 104,112 C101,108 101,100 101,94 Z',
-  abs:'M101,117 L114,117 C116,132 116,152 115,172 C114,184 110,194 101,200 Z',
-  obliques:'M117,117 C126,117 131,121 132,130 C132,146 130,162 128,176 C124,186 119,194 116,198 C118,174 118,146 117,117 Z',
-  biceps:'M140,111 C146,110 154,114 155,124 C157,136 156,146 152,152 C147,154 143,152 141,146 C139,134 139,122 140,111 Z',
-  forearms:'M142,157 C150,156 157,161 159,173 C161,188 159,202 156,211 L149,211 C145,200 142,186 141,171 C141,165 141,161 142,157 Z',
-  quads:'M104,205 C112,199 126,197 133,205 C137,221 136,240 131,258 C128,270 124,280 120,286 L110,286 C105,270 102,248 102,228 C102,216 103,209 104,205 Z',
-  calves:'M109,300 C116,296 125,300 128,312 C130,330 128,350 124,368 C122,378 121,386 120,392 L112,392 C108,374 107,350 107,330 C107,318 107,308 109,300 Z'
-};
-const BODY_FRONT_DETAIL=['M101,134 L115,133','M101,152 L116,151','M101,170 L115,169','M119,212 C119,240 117,262 114,284','M104,62 C106,66 110,68 114,68'];
-const BODY_BACK={
-  traps:'M100,52 L109,57 C116,62 126,64 136,66 C126,72 118,82 113,96 C109,106 104,116 100,126 Z',
-  rearDelt:'M131,70 C138,66 145,68 149,75 C151,85 150,96 147,105 C141,94 136,82 131,70 Z',
-  sideDelt:'M140,66 C151,67 157,77 157,91 C157,100 155,106 151,110 C152,96 151,83 148,74 C146,70 143,67 140,66 Z',
-  lats:'M114,98 C120,86 130,80 140,84 C140,102 136,120 131,136 C126,150 118,162 108,172 C106,154 108,124 114,98 Z',
-  lowerBack:'M101,130 C104,126 108,118 112,108 C110,132 108,152 108,174 C106,182 103,190 101,194 Z',
-  triceps:'M141,111 C148,109 155,114 156,124 C157,136 155,146 151,153 C146,154 142,150 141,144 C139,132 139,121 141,111 Z',
-  forearms:BODY_FRONT.forearms,
-  glutes:'M101,193 C110,187 124,187 132,195 C137,205 137,215 134,225 C126,235 112,237 102,233 C101,221 101,207 101,193 Z',
-  hamstrings:'M103,237 C112,239 124,237 133,231 C136,247 134,265 130,279 C127,287 124,291 121,295 L108,295 C104,279 102,259 103,237 Z',
-  calves:'M107,301 C116,297 126,301 129,313 C131,329 129,345 124,359 C122,371 121,383 120,392 L112,392 C108,374 105,352 105,330 C105,316 105,307 107,301 Z'
-};
-const BODY_BACK_DETAIL=['M118,242 C118,262 116,280 114,293','M117,305 C117,320 116,336 115,352'];
 // ══ 分析頁熱力圖的人形：壯碩身材、雙腳張開的站姿（區塊名稱與原本相同；只畫右半邊，左邊鏡像）══
 const PRO_OUTLINE='M100,48 L115,48 C115,54 115.4,58 117,62 C122,68 130,71.5 139,73.5 C153,73 163,82 165,96 C166,104 165.5,111 164,118 C169.5,127 172.5,141 171.5,156 C177,164 179.5,180 176,198 C174.6,206 174,211 174.4,216 C178.4,222 180.4,231 179,240 C178,247.6 174,254 169.4,254.6 C166,254.8 164.4,251 163.8,246 C162.2,248 159.8,247.4 158.8,243.6 C157.6,236 158.8,226 161.6,218 C156.6,205 152,191 150,175 C149,167 149,161 149,156 C146.4,144 144,132 141.6,121 C141,132 138.6,143 136,153 C134.4,161 133.6,169 134.6,177 C138,187 143,199 145.5,213 C149,234 149.4,258 147,280 C146.4,286 146.6,292 147.6,297 C153.6,309 156,326 153.6,345 C152,357 150.6,368 150.6,378 C155,384 162.4,392 167.4,400.6 C170,406 167,411 160.6,412 C152,413.2 143.6,412.8 137,411 C133,409.6 132.6,403 134.6,396 C136,389 136.8,383 136.4,378 C131.6,364 126,345 126,327 C126,315 127,305 126.4,295 C122,278 113,252 107.5,232 C105,224 102.6,218 100,215';
 const PRO_HEAD='M100,4 C112.5,4 120.5,13 120.5,27 C120.5,38 117,47 112,54 C108.6,59 104.6,62.5 100,62.5';
@@ -2847,13 +2782,16 @@ const PRO_LINES=[
   ['M114,54 C112.4,64 107.6,74 101.6,81','M131.6,290 C135,286.6 141,286.6 143.6,291 C145,297.6 142.4,303.4 138,303.6 C133.4,303.4 130.8,297 131.6,290 Z','M162,397 C164.4,401 165,405.6 163.6,410.6','M157,399 C158.8,403 159,407.6 158,411.6','M151.6,401 C153,404.6 153,408.6 152.2,412.2','M145.6,402 C146.6,405.6 146.6,409 146,412.4','M100,168.4 C101.2,168.4 101.6,170 100.8,171.4',...PRO_HAND],
   ['M128.6,296.6 C133,300 141,299.6 146,296','M139,394 C142,397.6 148,397.6 152,393',...PRO_HAND]
 ];
-// 線條粗細與配色都跟 drawBody 相同（同一組 o）；相鄰肌肉共用的邊合成一條路徑一次畫完，才不會疊深
+// 線條粗細與配色都由 o 決定；相鄰肌肉共用的邊合成一條路徑一次畫完，才不會疊深
 function drawBodyPro(ctx,active,x,y,w,o){
   const s=w/410,lv=k=>active.get(k)||0;
   const join=list=>{const r=new Path2D();list.forEach(d=>{const p=new Path2D(d);r.addPath(p);r.addPath(p,new DOMMatrix([-1,0,0,1,200,0]));});return r;};
   const stroke=(list,c,lw)=>{if(!list.length)return;ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.stroke(join(list));};
   [[PRO_FRONT,0],[PRO_BACK,210]].forEach(([parts,dx],side)=>{
     ctx.save();ctx.translate(x+dx*s,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
+    // 頭部範圍先挖掉，底色半透明時脖子的線才不會透出來
+    const hole=new Path2D();hole.rect(-30,-20,260,480);hole.addPath(join([PRO_HEAD+' Z']));
+    ctx.save();ctx.clip(hole,'evenodd');
     ctx.fillStyle=o.sil;ctx.fill(join([PRO_OUTLINE+' Z']));
     const ks=Object.keys(parts),isOn=k=>lv(k)>0&&!(side?FRONT_ONLY:BACK_ONLY).has(k),on=ks.filter(isOn),off=ks.filter(k=>!isOn(k));
     on.forEach(k=>{ctx.fillStyle=o.hot(lv(k));ctx.fill(join([parts[k]]));});
@@ -2861,6 +2799,7 @@ function drawBodyPro(ctx,active,x,y,w,o){
     stroke(on.map(k=>parts[k]),o.partOn,.8);
     stroke(PRO_LINES[side],o.detail,.7);
     stroke([PRO_OUTLINE],o.outline,1.3);
+    ctx.restore();
     ctx.fillStyle=o.sil;ctx.fill(join([PRO_HEAD+' Z']));
     stroke([PRO_HEAD],o.outline,1.3);
     ctx.restore();
@@ -2883,29 +2822,9 @@ function muscleRegions(name){
 }
 // 主要在背面的肌群：平面圖的正面只留線條、不上色
 const BACK_ONLY=new Set(['traps','triceps','calves']),FRONT_ONLY=new Set(['abs','obliques']); // 核心則相反：背面不上色
-// 在 canvas 上畫正面＋背面人形；x,y 為左上角，w 為總寬
-// active：Set（亮的區塊）或 Map（區塊 → 0~1 的深淺）；opt 可換配色（預設為深色照片上的白線版）
-function drawBody(ctx,active,x,y,w,opt){
-  const o=Object.assign({sil:'rgba(255,255,255,0.07)',part:'rgba(255,255,255,0.42)',partOn:'rgba(255,255,255,0.7)',detail:'rgba(255,255,255,0.3)',outline:'rgba(255,255,255,0.92)',hot:a=>`rgba(255,107,44,${a})`},opt||{});
-  const lv=k=>active instanceof Map?(active.get(k)||0):(active.has(k)?1:0);
-  const s=w/410;
-  const sil=new Path2D(BODY_OUTLINE+' L100,6 Z'),outline=new Path2D(BODY_OUTLINE);
-  const both=(fn)=>{fn();ctx.save();ctx.translate(200,0);ctx.scale(-1,1);fn();ctx.restore();};
-  [[BODY_FRONT,BODY_FRONT_DETAIL,0],[BODY_BACK,BODY_BACK_DETAIL,210]].forEach(([parts,details,dx])=>{
-    ctx.save();ctx.translate(x+dx*s,y);ctx.scale(s,s);ctx.lineJoin='round';ctx.lineCap='round';
-    both(()=>{ctx.fillStyle=o.sil;ctx.fill(sil);});
-    Object.entries(parts).forEach(([k,d])=>{
-      const p=new Path2D(d),a=dx===0&&BACK_ONLY.has(k)?0:lv(k);
-      both(()=>{
-        if(a>0){ctx.fillStyle=o.hot(a);ctx.fill(p);}
-        ctx.strokeStyle=a>0?o.partOn:o.part;ctx.lineWidth=0.8;ctx.stroke(p);
-      });
-    });
-    details.forEach(d=>{const p=new Path2D(d);both(()=>{ctx.strokeStyle=o.detail;ctx.lineWidth=0.7;ctx.stroke(p);});});
-    both(()=>{ctx.strokeStyle=o.outline;ctx.lineWidth=1.3;ctx.stroke(outline);});
-    ctx.restore();
-  });
-}
+// 分享圖用的配色：深色照片上的白線版
+const SHARE_PAL={sil:'rgba(255,255,255,0.07)',part:'rgba(255,255,255,0.42)',partOn:'rgba(255,255,255,0.7)',detail:'rgba(255,255,255,0.3)',outline:'rgba(255,255,255,0.92)',hot:a=>`rgba(255,107,44,${a})`};
+const regionMap=set=>new Map([...set].map(k=>[k,1]));
 function shareInfo(ds){
   const log=loadLogs().find(l=>l.date===ds)||{exercises:[]};
   const db=loadDB(),exToMuscle={};
@@ -2942,7 +2861,7 @@ function drawShareOverlay(ctx,info){
   drawSpaced(ctx,`${info.sets} ${info.sets===1?'SET':'SETS'} · ${info.vol.toLocaleString('en-US')} KG`,84,1570,3);
   ctx.shadowBlur=0;ctx.shadowColor='transparent';
   // 人形
-  drawBody(ctx,info.regions,548,1368,476);
+  drawBodyPro(ctx,regionMap(info.regions),548,1368,476,SHARE_PAL);
   // 簽名：App 的 Pro 字樣（與首頁裝飾同一組線條）
   ctx.save();ctx.translate(84,H-170);ctx.scale(0.5,0.5);
   ctx.strokeStyle='rgba(255,255,255,0.85)';ctx.lineWidth=18;ctx.lineCap='round';ctx.lineJoin='round';
@@ -3155,7 +3074,7 @@ function openPlan(){
       <button class="m-ok" style="flex:none;display:flex;align-items:center;justify-content:center" onclick="closeModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>完成</button>
       <div style="display:flex;gap:8px">
         <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="planSet(..._planBefore)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>取消</button>
-        <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid rgba(224,90,58,0.3);background:var(--card);border-radius:12px;font-size:13px;color:var(--coral);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="planDelete()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>刪除計劃</button>
+        <button style="flex:1;min-width:0;padding:12px 8px;border:.5px solid var(--border);background:var(--card);border-radius:12px;font-size:13px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="planDelete()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>刪除計劃</button>
       </div>
     </div></div>`);
   const d=loadPlanDates();
@@ -3170,7 +3089,8 @@ function planSet(text,dates){
 function planDelete(){
   const d=loadPlanDates();
   if(!loadPlan().trim()&&!d.from&&!d.to){closeModal();return;}
-  if(confirm('確定要刪除這份訓練計劃嗎？\n課表內容和日期都會清空。'))planSet('','{"from":"","to":""}');
+  const before=_planBefore; // 取消時回到計劃，保留原本可還原的內容
+  askDelete('確定刪除這份訓練計劃？','課表內容和日期都會清空',()=>planSet('','{"from":"","to":""}'),()=>{openPlan();_planBefore=before;});
 }
 // ── 嘴砲跑馬燈開關（預設開；存 wt_taunt，'0'＝關）──
 function loadTauntOn(){return localStorage.getItem('wt_taunt')!=='0';}
@@ -3227,7 +3147,7 @@ function renderData(){
   Object.entries(db).forEach(([m,cats])=>Object.values(cats).forEach(exs=>exs.forEach(e=>{exToMuscle[e]=m;})));
   const{start,end,label}=dataPeriod();
   document.getElementById('data-range-label').textContent=label;
-  const nx=document.getElementById('data-next');nx.disabled=dataOffset>=0;nx.style.opacity=dataOffset>=0?.3:1;
+  const nx=document.getElementById('data-next');nx.disabled=dataOffset>=0;
   const toDate=ds=>{const p=ds.split('/');return new Date(+p[0],p[1]-1,+p[2]);};
   const sets={},exSets={};
   logs.forEach(l=>{
@@ -3279,7 +3199,7 @@ function renderData(){
   document.getElementById('data-top').innerHTML=top.length?top.map(([n,c],i)=>{
     const m=exToMuscle[n]||'';
     return`<div class="dt-row${i>=5?' dt-more':''}" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${animIn?0:c/topMax*100}%" data-w="${c/topMax*100}"></span></div></div>`;
-  }).join('')+(top.length>5?`<button class="dt-toggle" onclick="toggleTopMore()"><span>展開更多</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>`:''):'<div class="dt-empty">這段期間沒有訓練紀錄</div>';
+  }).join('')+(top.length>5?`<button class="dt-toggle" onclick="toggleTopMore()"><span>展開更多</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>`:''):'<div class="empty-hint">還沒有紀錄</div>';
   document.getElementById('data-top').classList.toggle('expanded',_topExpanded);
   // 進入分析頁時，長條從 0 依序長到該有的長度
   if(animIn&&top.length)setTimeout(()=>{
@@ -3307,11 +3227,11 @@ function openTrendFor(name,muscle){
 // ===== 新手教學（設定 → 新手教學）=====
 const TUT_SLIDES=[
   {hero:1,h:'歡迎使用 PROFIT',p:'記錄每一次訓練，看見自己的進步。<br>接下來帶你快速認識主要功能。',art:'hello'},
-  {t:'STEP 1',path:'日曆|點選日期|記錄訓練',h:'記錄一次訓練',p:'<ol><li>在<b>日曆</b>點選日期，按<b>記錄訓練</b></li><li>選擇肌群，點動作加入訓練</li><li>輸入每一組的<b>重量</b>與<b>次數</b>，按<b>儲存記錄</b></li></ol><div style="margin-top:6px">還沒存的日期會顯示<b>淡橘色</b>（草稿），存好後變成<b>橘色圓圈</b>。</div>',art:'workout'},
+  {t:'STEP 1',path:'日曆|點選日期|記錄訓練',h:'記錄一次訓練',p:'<ol><li>在<b>日曆</b>點選日期，按<b>記錄訓練</b></li><li>選擇肌群，點動作加入訓練</li><li>輸入每一組的<b>重量</b>與<b>次數</b>，按<b>儲存紀錄</b></li></ol><div style="margin-top:6px">還沒存的日期會顯示<b>淡橘色</b>（草稿），存好後變成<b>橘色圓圈</b>。</div>',art:'workout'},
   {t:'STEP 2',path:'設定|動作資料庫',h:'補充你的動作',p:'App 已經預設好常用動作，可以直接開始記錄。<br>找不到想練的動作，就到<b>設定 → 動作資料庫</b>新增；長按 <b>⠿</b> 再拖曳可以調整順序。',art:'db'},
   {t:'STEP 3',path:'趨勢,分析',h:'看見自己的進步',p:'記錄越多，看到的越多：<br><b>趨勢</b>頁看每個動作的重量變化曲線；<b>分析</b>頁用肌群熱力圖看最近練了哪些部位。',art:'progress'},
   {hero:1,gap:1,h:'探索其他特色功能',p:'學會上面三步就可以開始使用了。<br>接下來介紹幾個讓訓練更有動力的小功能，也可以直接略過。',art:'explore'},
-  {t:'特色 1',f:1,path:'設定|每週目標・首頁追蹤肌群',h:'每週目標',p:'到<b>設定</b>選擇<b>每週目標</b>（一週練幾次）和<b>首頁追蹤肌群</b>的組數目標，首頁會用進度圓環顯示這週的達成狀況。',art:'goal'},
+  {t:'特色 1',f:1,path:'設定|本週目標・本週組數目標',h:'每週目標',p:'到<b>設定</b>選擇<b>本週目標</b>（一週練幾次）和<b>本週組數目標</b>（各肌群練幾組），首頁會用進度圓環顯示這週的達成狀況。',art:'goal'},
   {t:'特色 2',f:1,path:'InBody|右下角 ＋',h:'InBody 身體數據',p:'在 <b>InBody</b> 頁按右下角 <b>＋</b>，輸入體重、骨骼肌、體脂率，就能看到身體組成的變化曲線。',art:'inbody'},
   {t:'特色 3',f:1,path:'日曆|有紀錄的日期|分享',h:'分享訓練成果',p:'在日曆點選有紀錄的日期，按<b>分享</b>，拍一張照片或從相簿選取，當天的訓練資訊會自動套在照片上，存下來就能發文。',art:'share'},
   {t:'使用提醒',f:1,h:'請固定用一部裝置',p:'請都在<b>同一部手機</b>上記錄。兩部裝置輪流使用，舊的資料可能會蓋掉新的。<br>之後換新手機，只要登入<b>同一個帳號</b>，紀錄就會自動帶過去。',art:'device'},
@@ -3341,7 +3261,7 @@ function tutArt(k){
     <div class="tm-title" style="margin-bottom:2px">槓鈴深蹲</div>
     <div class="tm-set"><span class="n">1</span><span class="tm-box tm-ring">60<small>kg</small></span><span class="tm-box">8<small>次</small></span></div>
     <div class="tm-set"><span class="n">2</span><span class="tm-box">60<small>kg</small></span><span class="tm-box">8<small>次</small></span></div>
-    <div class="tm-save">✓ 儲存記錄</div></div></div>`;
+    <div class="tm-save">✓ 儲存紀錄</div></div></div>`;
   }
   if(k==='db')return`<div class="tm"><div class="tm-title">胸部</div><div class="tm-lab">器械</div>
     <div class="tm-row"><span>器械胸推</span><span class="g">⠿</span></div>
@@ -3421,7 +3341,7 @@ function openTutorial(){
     const c=el.querySelector('.tut-body');
     if(c){const w=c.clientWidth||260,h=118,d=window.devicePixelRatio||1,bw=Math.min(w*.8,h*410/420);c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBodyPro(x,hot,(w-bw)/2,0,bw,{sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`});}
     const s=el.querySelector('.tut-share-body');
-    if(s){const w=62,h=64,d=window.devicePixelRatio||1;s.width=w*d;s.height=h*d;const x=s.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBody(x,new Set(['quads','glutes','hamstrings']),0,0,w);}
+    if(s){const w=62,h=64,d=window.devicePixelRatio||1;s.width=w*d;s.height=h*d;const x=s.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBodyPro(x,regionMap(['quads','glutes','hamstrings']),0,0,w,SHARE_PAL);}
   });
 }
 // 螢幕高度不夠時，把示意圖（含路徑）等比例縮小到剛好放得下，避免被切掉或壓到下方文字
