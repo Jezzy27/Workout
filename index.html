@@ -574,7 +574,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
         <span class="week-muscle-title" style="display:flex;align-items:center;gap:4px;cursor:pointer" role="button" aria-label="訓練計劃" onclick="openPlan()">訓練計劃<span class="week-muscle-edit">›</span></span>
       </div>
       <div class="week-muscle-header">
-        <span class="week-muscle-title" style="display:flex;align-items:center;gap:4px;cursor:pointer" role="button" aria-label="編輯追蹤肌群" onclick="editMusclePins()">本週組數目標<span class="week-muscle-edit">›</span></span>
+        <span class="week-muscle-title" style="display:flex;align-items:center;gap:4px;cursor:pointer" role="button" aria-label="編輯追蹤肌群" onclick="editMusclePins()">本週目標組數<span class="week-muscle-edit">›</span></span>
       </div>
       <div class="week-muscle-row" id="week-muscle-row"></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -782,7 +782,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
         <div class="settings-row" onclick="editMusclePins()">
           <div class="settings-row-left">
             <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>
-            <div><div class="settings-row-title">本週組數目標</div><div class="settings-row-sub" id="stats-mpins"></div></div>
+            <div><div class="settings-row-title">本週目標組數</div><div class="settings-row-sub" id="stats-mpins"></div></div>
           </div>
           <span class="settings-arrow">›</span>
         </div>
@@ -1645,7 +1645,7 @@ function renderStats(){
   weekLogs.forEach(log=>{(log.exercises||[]).forEach(ex=>{const m=exToMuscle[ex.name]||'其他';muscleSets[m]=(muscleSets[m]||0)+(ex.sets||[]).length;});});
   const pins=loadMusclePins();
   if(!pins||pins.length===0){
-    document.getElementById('week-muscle-row').innerHTML='<div class="week-muscle-empty" style="grid-column:1/-1">點上方「本週組數目標 ›」選擇要追蹤的肌群</div>';
+    document.getElementById('week-muscle-row').innerHTML='<div class="week-muscle-empty" style="grid-column:1/-1">點上方「本週目標組數 ›」選擇要追蹤的肌群</div>';
   }else{
     const anim=_ringAnim;_ringAnim=false;
     document.getElementById('week-muscle-row').innerHTML=pins.map(({m,target})=>{
@@ -2266,7 +2266,7 @@ function dbSaveFromDOM(){
     if(!has&&!hint){const h=document.createElement('div');h.className='db-drop-hint';h.textContent='拖曳動作到這裡';list.appendChild(h);}
   });
 }
-// 長按拖曳排序（動作資料庫、本週組數目標、趨勢頁肌群共用）
+// 長按拖曳排序（動作資料庫、本週目標組數、趨勢頁肌群共用）
 function dbBindDrag(sc){
   if(!sc)return;
   sc.addEventListener('pointerdown',dbPointerDown);
@@ -2421,7 +2421,7 @@ function editMusclePins(){
       </div>
     </div>`;
   }).join('');
-  showModal('本週組數目標',`
+  showModal('本週目標組數',`
     <div style="font-size:12px;color:var(--muted);margin-bottom:10px">勾選要追蹤的肌群，長按 ⠿ 拖曳調整顯示順序</div>
     <div class="modal-list" id="pin-list" style="max-height:55vh">${rows}</div>
     <div class="modal-btns">
@@ -3340,7 +3340,7 @@ const TUT_SLIDES=[
   {t:'STEP 2',path:'設定|動作資料庫',h:'補充你的動作',p:'App 已經預設好常用動作，可以直接開始記錄。<br>找不到想練的動作，就到<b>設定 → 動作資料庫</b>新增；長按 <b>⠿</b> 再拖曳可以調整順序。',art:'db'},
   {t:'STEP 3',path:'趨勢,分析',h:'看見自己的進步',p:'記錄越多，看到的越多：<br><b>趨勢</b>頁看每個動作的重量變化曲線；<b>分析</b>頁用肌群熱力圖看最近練了哪些部位。',art:'progress'},
   {hero:1,gap:1,h:'探索其他特色功能',p:'學會上面三步就可以開始使用了。<br>接下來介紹幾個讓訓練更有動力的小功能，也可以直接略過。',art:'explore'},
-  {t:'特色 1',f:1,path:'設定|本週目標健身次數・本週組數目標',h:'每週目標',p:'到<b>設定</b>選擇<b>本週目標健身次數</b>和<b>本週組數目標</b>（各肌群練幾組），首頁會用進度圓環顯示這週的達成狀況。',art:'goal'},
+  {t:'特色 1',f:1,path:'設定|本週目標健身次數・本週目標組數',h:'每週目標',p:'到<b>設定</b>選擇<b>本週目標健身次數</b>和<b>本週目標組數</b>（各肌群練幾組），首頁會用進度圓環顯示這週的達成狀況。',art:'goal'},
   {t:'特色 2',f:1,path:'InBody|右下角 ＋',h:'InBody 身體數據',p:'在 <b>InBody</b> 頁按右下角 <b>＋</b>，輸入體重、骨骼肌、體脂率，就能看到身體組成的變化曲線。',art:'inbody'},
   {t:'特色 3',f:1,path:'日曆|有紀錄的日期|分享',h:'分享訓練成果',p:'在日曆點選有紀錄的日期，按<b>分享</b>，拍一張照片或從相簿選取，當天的訓練資訊會自動套在照片上，存下來就能發文。',art:'share'},
   {t:'使用提醒',f:1,h:'請固定用一部裝置',p:'請都在<b>同一部手機</b>上記錄。兩部裝置輪流使用，舊的資料可能會蓋掉新的。<br>之後換新手機，只要登入<b>同一個帳號</b>，紀錄就會自動帶過去。',art:'device'},
@@ -3420,7 +3420,7 @@ function tutArt(k){
   if(k==='goal'){
     const ring=(n,t,lab,ok)=>{const R=17,C=2*Math.PI*R,pct=Math.min(1,n/t);return`<div class="tm-gr"><div class="tm-gring"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="${R}" fill="none" stroke="rgba(92,64,51,.1)" stroke-width="2.5"/><circle cx="20" cy="20" r="${R}" fill="none" stroke="${ok?'#2D7D4F':'#E05A3A'}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b style="color:${ok?'#2D7D4F':'var(--text)'}">${n}<small>/${t}</small></b></div><span>${lab}</span></div>`;};
     return`<div class="tm-col"><div class="tm" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--muted)">本週目標</span><b style="font-size:20px;color:#2D7D4F;font-weight:600">3/3</b></div>
-    <div class="tm"><div class="tm-title">本週組數目標</div><div class="tm-goal">${ring(12,10,'胸部',1)}${ring(7,10,'背部')}${ring(4,10,'臀腿')}${ring(9,10,'肩')}</div></div></div>`;
+    <div class="tm"><div class="tm-title">本週目標組數</div><div class="tm-goal">${ring(12,10,'胸部',1)}${ring(7,10,'背部')}${ring(4,10,'臀腿')}${ring(9,10,'肩')}</div></div></div>`;
   }
   if(k==='inbody')return`<div class="tm-col" style="position:relative"><div class="tm"><div class="tm-title">體重<span class="tm-muted">kg</span></div>
     <svg viewBox="0 0 260 70" style="width:100%;display:block"><path d="M8,18 C50,22 80,30 120,34 S200,44 252,50 L252,68 L8,68Z" fill="url(#tmg2)"/><defs><linearGradient id="tmg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E05A3A" stop-opacity=".18"/><stop offset="1" stop-color="#E05A3A" stop-opacity="0"/></linearGradient></defs>
