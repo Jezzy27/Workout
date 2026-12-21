@@ -1343,6 +1343,7 @@ function styledLineChart(ctx,labels,values,dates,unit){
 }
 function renderInBody(){
   const records=loadInBody().slice().sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const sc=document.querySelector('#s-inbody .scroll'),y=sc.scrollTop; // 圖表重畫時頁面會瞬間變短，先記住捲動位置
   // destroy old charts
   Object.values(ibChartInsts).forEach(c=>c.destroy());
   ibChartInsts={};
@@ -1359,6 +1360,7 @@ function renderInBody(){
     const canvas=document.createElement('canvas');canvas.height=150;wrap.appendChild(canvas);
     ibChartInsts[m.key]=styledLineChart(canvas.getContext('2d'),data.map(r=>{const p=String(r.date).split(/[-/]/);return p[0].slice(-2)+'/'+parseInt(p[1]);}),data.map(r=>parseFloat(r[m.key])),data.map(r=>r.date),m.unit);
   });
+  sc.scrollTop=y;
 }
 function addInBodyRecord(){
   const _d=new Date();
