@@ -1867,9 +1867,7 @@ function getLastWeight(name){
     if(logs[i].date===workoutDate)continue;
     const ex=(logs[i].exercises||[]).find(e=>e.name===name);
     if(ex&&ex.sets&&ex.sets.length){
-      const maxW=Math.max(...ex.sets.map(s=>s.w));
-      const maxR=Math.max(...ex.sets.filter(s=>s.w===maxW).map(s=>s.r));
-      return {w:maxW,r:maxR};
+      return dayBest(ex.sets,loadAssist().includes(name)); // 輔助型帶最輕的那組
     }
   }
   return null;
