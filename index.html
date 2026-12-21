@@ -210,7 +210,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .prcard.selected{background:#fff;border-color:transparent;box-shadow:0 2px 4px rgba(92,64,51,.05),0 10px 24px rgba(92,64,51,.1)}
 .prcard.selected::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--coral)}
 .prcard-left{min-width:0;flex:1;margin-right:10px}.prcard-left .prname{font-size:14px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:8px;min-width:0}.prname-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prcard-left .prdate{font-size:12px;color:var(--muted);margin-top:2px}
-.prcard-left .prtrend{font-size:12px;font-weight:400;color:var(--green);white-space:nowrap;flex-shrink:0}
+.prcard-left .prtrend{font-size:12px;font-weight:400;white-space:nowrap;flex-shrink:0}
 .prcard-right .prval{font-size:22px;line-height:1.1;font-weight:500;color:var(--coral)}.prcard-right .prlabel{font-size:11px;color:var(--muted);text-align:right}
 .inbody-header{padding: max(16px, calc(env(safe-area-inset-top) + 16px)) 24px 10px 24px;display:flex;align-items:flex-end;justify-content:center}
 
@@ -487,8 +487,9 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .day-row>span{display:flex;align-items:center;padding:12px 0;border-bottom:.5px solid rgba(92,64,51,.07);white-space:nowrap;font-variant-numeric:tabular-nums}
 .day-row:last-child>span{border-bottom:0}
 .day-row>.dn{font-size:14px;font-weight:500;color:var(--text);white-space:normal}
-.day-row>.dt{padding:12px 8px;font-size:11.5px;color:#A89A92}
-.day-row>.dt.up{color:var(--green);font-weight:500}
+.day-row>.dt{padding:12px 8px;font-size:11.5px}
+.day-row>.dt.lt-up,.day-row>.dt.lt-down{font-weight:500}
+.lt-up{color:var(--green)}.lt-down{color:var(--coral)}.lt-flat{color:#A89A92}
 .day-row>.dc{padding-right:8px;font-size:11.5px;color:#A89A92}
 .day-row>.dw{justify-content:flex-end;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:14.5px;font-weight:600;color:var(--text)}
 .day-row>.dw i{font-style:normal;position:relative;top:1px;font-size:10px;font-weight:500;color:#A89A92;margin:0 3px 0 1.5px}
@@ -1696,8 +1697,8 @@ function openDay(ds){
       ${existing.exercises.map(e=>{
         const as=assist.includes(e.name),cur=dayBest(e.sets,as);
         let pe=null;for(const l of before){pe=(l.exercises||[]).find(x=>x.name===e.name&&x.sets&&x.sets.length);if(pe)break;}
-        const{trend,good}=liftTrend(cur,pe&&dayBest(pe.sets,as),as);
-        return`<div class="day-row"><span class="dn">${e.name}</span><span class="dt${good?' up':''}">${trend}</span><span class="dc">${e.sets.length} 組</span><span class="dw">${cur.w}<i>kg</i><i>×</i>${cur.r}</span></div>`;
+        const{trend,cls}=liftTrend(cur,pe&&dayBest(pe.sets,as),as);
+        return`<div class="day-row"><span class="dn">${e.name}</span><span class="dt lt-${cls}">${trend}</span><span class="dc">${e.sets.length} 組</span><span class="dw">${cur.w}<i>kg</i><i>×</i>${cur.r}</span></div>`;
       }).join('')}
     </div>${noteHtml}`;
   }else{
@@ -2001,13 +2002,13 @@ function dayBest(sets,isAssist){
   const w=(isAssist?Math.min:Math.max)(...sets.map(s=>s.w));
   return{w,r:Math.max(...sets.filter(s=>s.w===w).map(s=>s.r))};
 }
-// 和上一次比：重量不同比重量，重量一樣比次數（趨勢頁、當日訓練共用）
+// 和上一次比：重量不同比重量，重量一樣比次數（趨勢頁、當日訓練共用；cls：up 綠、down 橘、flat 淺灰）
 function liftTrend(cur,prev,isAssist){
-  if(!prev)return{trend:'',good:false};
+  if(!prev)return{trend:'',cls:''};
   const dw=Math.round((cur.w-prev.w)*10)/10,dr=cur.r-prev.r,sg=n=>(n>0?'+':'')+n;
-  if(dw){const good=isAssist?dw<0:dw>0;return{good,trend:isAssist?`輔助 ${sg(dw)}kg`:`${good?'↑':'↓'} ${sg(dw)}kg`};}
-  if(dr)return{good:dr>0,trend:`${dr>0?'↑':'↓'} ${sg(dr)} 下`};
-  return{good:false,trend:'持平'};
+  if(dw){const good=isAssist?dw<0:dw>0;return{cls:good?'up':'down',trend:isAssist?`輔助 ${sg(dw)}kg`:`${good?'↑':'↓'} ${sg(dw)}kg`};}
+  if(dr)return{cls:dr>0?'up':'down',trend:`${dr>0?'↑':'↓'} ${sg(dr)} 下`};
+  return{cls:'flat',trend:'持平'};
 }
 function renderPR(){
   if(prMode==='volume'){renderVolume();return;}
@@ -2032,8 +2033,7 @@ function renderPR(){
     const bestReps=Math.max(...v.history.filter(h=>h.w===best).map(h=>h.r));
     const last=v.history[v.history.length-1];
     const prev=v.history.length>1?v.history[v.history.length-2]:null;
-    const{trend,good}=liftTrend(last,prev,isAssist);
-    const trendColor=good?'var(--green)':'var(--coral)';
+    const{trend,cls}=liftTrend(last,prev,isAssist);
     const pinned=pins.includes(name);
     return`<div class="swipe-wrap${pinned?' pinned':''}" data-ex="${htmlEsc(name)}">
       <div class="swipe-actions">
@@ -2050,7 +2050,7 @@ function renderPR(){
         <div class="prcard ${selectedEx===name?'selected':''}" onclick="showPRChart('${name}')">
           ${pinned?'<svg class="pin-dot" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 0 4v4.5c2.2 1 3.5 2.8 3.5 5a1.5 1.5 0 0 1-1.5 1.5h-5.5v5.5a1.5 1.5 0 0 1-3 0V16H5a1.5 1.5 0 0 1-1.5-1.5c0-2.2 1.300-4 3.500-5V5a2 2 0 0 1 0-4z"/></svg>':''}
           <div class="prcard-left">
-            <div class="prname"><span class="prname-t">${name}</span>${isAssist?'<span class="assist-tag">輔助</span>':''}${trend?`<span class="prtrend" style="color:${trendColor}">${trend}</span>`:''}</div>
+            <div class="prname"><span class="prname-t">${name}</span>${isAssist?'<span class="assist-tag">輔助</span>':''}${trend?`<span class="prtrend lt-${cls}">${trend}</span>`:''}</div>
             <div class="prdate">最近 ${last.date}</div>
           </div>
           <div class="prcard-right" style="text-align:right">
