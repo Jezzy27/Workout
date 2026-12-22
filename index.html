@@ -828,6 +828,13 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
           </div>
           <span class="sw" id="taunt-sw"></span>
         </div>
+        <div class="settings-row" onclick="toggleHaptic()">
+          <div class="settings-row-left">
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M1.5 10v4M22.5 10v4"/></svg></div>
+            <div><div class="settings-row-title">震動回饋</div><div class="settings-row-sub">新增組數、調整重量、拖曳排序時輕震一下</div></div>
+          </div>
+          <span class="sw" id="haptic-sw"></span>
+        </div>
       </div>
     </div>
     <div class="settings-section">
@@ -1451,7 +1458,7 @@ function askBox({title,icon,msg,sub,ok,cancel,danger,yes,no}){
     </div>`);
 }
 function askGo(y){const a=_ask;_ask=null;closeModal();const f=a&&(y?a.yes:a.no);if(f)f();}
-function askDelete(msg,sub,yes,no){askBox({title:'確認刪除',msg,sub,ok:'確認刪除',danger:true,yes,no});}
+function askDelete(msg,sub,yes,no){haptic();askBox({title:'確認刪除',msg,sub,ok:'確認刪除',danger:true,yes,no});}
 function confirmDelInBody(date){askDelete(`確定刪除 <strong>${date}</strong> 的紀錄？`,'刪除後無法復原',()=>delInBody(date));}
 function delInBody(date){saveInBody(loadInBody().filter(r=>r.date!==date));closeModal();renderInBody();showToast('已刪除');}
 
@@ -1924,7 +1931,7 @@ function getLastWeight(name){
   return null;
 }
 function addToSession(n){
-  if(!session[n]){const last=getLastWeight(n);session[n]=[{w:last?last.w:20,r:last?last.r:10}]}
+  if(!session[n]){haptic();const last=getLastWeight(n);session[n]=[{w:last?last.w:20,r:last?last.r:10}]}
   renderRecCards();autoSaveDraft();
   // 新增後捲到這個動作的卡片
   const card=[...document.querySelectorAll('#rec-cards .excard')].find(c=>c.dataset.ex===n);
@@ -1966,7 +1973,7 @@ function renderRecCards(){
 }
 function confirmDelFromSession(n){askDelete(`確定刪除「<strong>${n}</strong>」？`,'這個動作記錄的組數會一起刪除',()=>delFromSession(n));}
 function delFromSession(n){delete session[n];renderRecCards();autoSaveDraft()}
-function addSet(n){const s=session[n];s.push({...s[s.length-1]});renderRecCards();autoSaveDraft()}
+function addSet(n){haptic();const s=session[n];s.push({...s[s.length-1]});renderRecCards();autoSaveDraft()}
 function rmSet(n){if(session[n].length>1)session[n].pop();renderRecCards();autoSaveDraft()}
 function adjW(n,i,d){
   session[n][i].w=Math.max(0,Math.round((session[n][i].w+d)*10)/10);
@@ -2143,7 +2150,7 @@ function prDragStart(w,y,id){
   const list=[...document.querySelectorAll('#pr-cards .swipe-wrap.pinned')],rc=list.map(x=>x.getBoundingClientRect()),i=list.indexOf(w);
   const step=rc[1].top-rc[0].top;
   _prd={w,list,i,to:i,y,id,step,min:rc[0].top-rc[i].top,max:rc[rc.length-1].top-rc[i].top};
-  list.forEach(x=>x.classList.add('pr-shift'));w.classList.add('pr-lift');
+  list.forEach(x=>x.classList.add('pr-shift'));w.classList.add('pr-lift');haptic();
   window.addEventListener('pointermove',prDragMove);window.addEventListener('pointerup',prDragEnd);window.addEventListener('pointercancel',prDragEnd);
 }
 function prDragMove(e){
@@ -2152,7 +2159,7 @@ function prDragMove(e){
   if(dy<d.min)dy=d.min+(dy-d.min)*.2;else if(dy>d.max)dy=d.max+(dy-d.max)*.2; // 超出置頂區時有阻力
   d.w.style.translate=`0 ${dy}px`;
   const to=Math.max(0,Math.min(d.list.length-1,d.i+Math.round(dy/d.step)));
-  if(to===d.to)return;d.to=to;
+  if(to===d.to)return;d.to=to;haptic();
   d.list.forEach((x,k)=>{if(x===d.w)return;x.style.translate=k>d.i&&k<=to?`0 ${-d.step}px`:k<d.i&&k>=to?`0 ${d.step}px`:'';});
 }
 function prDragEnd(e){
@@ -2339,7 +2346,7 @@ function dbStartDrag(handle,px,py,pid){
   item.classList.add('db-dragging-src');
   document.body.classList.add('db-dragging');
   const line=document.createElement('div');line.className='db-insert-line';
-  _dbd={kind,item,ghost,line,sc,offY:py-r.top,x:px,y:py,raf:0,id:pid};
+  _dbd={kind,item,ghost,line,sc,offY:py-r.top,x:px,y:py,raf:0,id:pid};haptic();
   window.addEventListener('pointermove',dbPointerMove,{passive:false});
   window.addEventListener('pointerup',dbPointerUp);
   window.addEventListener('pointercancel',dbPointerCancel);
@@ -2356,6 +2363,11 @@ function dbPointerMove(ev){
 // 依手指位置決定橘線放在哪
 function dbPlaceLine(){
   const d=_dbd;if(!d)return;
+  dbPlaceLine2(d);
+  const slot=d.line.nextElementSibling||d.line.parentNode; // 橘線換位置時輕震
+  if(d.slot&&d.slot!==slot)haptic();d.slot=slot;
+}
+function dbPlaceLine2(d){
   if(d.kind!=='ex'){
     const secs=[...d.sc.querySelectorAll(d.kind==='pin'?'.pin-row':'.db-section')].filter(x=>x!==d.item);
     const before=secs.find(x=>{const r=x.getBoundingClientRect();return d.y<r.top+r.height/2;});
@@ -3162,6 +3174,22 @@ function toggleTaunt(){
   localStorage.setItem('wt_taunt',loadTauntOn()?'0':'1');applyTaunt();syncSettings();
 }
 applyTaunt();
+// ── 震動回饋（預設開；存 wt_haptic，'0'＝關，只存在這台手機）──
+// iPhone 網頁不能直接震動：點一下隱藏的系統開關（iOS 18 起切換時會輕震）；Android 用 vibrate
+function loadHapticOn(){return localStorage.getItem('wt_haptic')!=='0';}
+function haptic(){
+  if(!loadHapticOn())return;
+  try{
+    if(navigator.vibrate){navigator.vibrate(8);return;}
+    const l=document.createElement('label'),i=document.createElement('input');
+    l.ariaHidden='true';l.style.display='none';i.type='checkbox';i.setAttribute('switch','');
+    l.appendChild(i);document.head.appendChild(l);l.click();l.remove();
+  }catch(e){}
+}
+function applyHaptic(){const sw=document.getElementById('haptic-sw');if(sw)sw.classList.toggle('on',loadHapticOn());}
+function toggleHaptic(){localStorage.setItem('wt_haptic',loadHapticOn()?'0':'1');applyHaptic();haptic();}
+applyHaptic();
+document.addEventListener('click',e=>{if(e.target.closest('.nbtn'))haptic();},true); // 所有 −＋
 // ── 首頁標題下的小字：每 10 秒隨機換一句（淡出 → 換字 → 由下往上浮現），不和上一句重複 ──
 const TAUNTS=['細狗 我看你還是別練了吧～','蛤！你有在健身哦？','練成這樣 幹你打藥哦！？','該練腿了 三秒俠～','別在自慰逃避一切了 去健身！','我看不出來你有在練欸～','你有在健身應該很多女人追吧？','女生不喜歡太壯的','幹你玻璃哦 一天到晚在受傷','你練成這樣要不要乾脆放棄啊','欸兄弟 別練了～你不適合','全健身房就你TM最牛','今天是健身的好日子！','我怕我自己練太壯','原來你也有在健身哦？','你看起來是練身體健康的欸～','今天我就是健身房最壯的','我都可以舉鐵了 還怕什麼？','我整根腿充血 褲子快炸裂！','這翹臀 我是第一名'];
 (function(){
