@@ -24,8 +24,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 #app{width:100%;max-width:430px;height:100dvh;background:var(--cream);display:flex;flex-direction:column;position:relative;overflow:hidden}
 .screen{display:none;flex-direction:column;flex:1;height:100dvh;overflow:hidden;position:relative;isolation:isolate}.screen.active{display:flex}
 .scroll{overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
-.tabs-wrap{background:transparent;padding-bottom:env(safe-area-inset-bottom);position:absolute;bottom:0;left:0;right:0;z-index:20}.tabs-spacer{height:calc(78px + env(safe-area-inset-bottom));flex-shrink:0;pointer-events:none}.tabs{display:flex;padding:6px 8px;gap:4px;border-radius:999px;background:var(--cream);box-shadow:0 2px 20px rgba(0,0,0,0.10);border:.5px solid var(--border);margin:10px 16px}
-.tab{flex:1;padding:7px 0 6px;border:none;background:transparent;font-size:10.5px;line-height:13px;color:#75625A;cursor:pointer;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs-wrap{background:transparent;padding-bottom:env(safe-area-inset-bottom);position:absolute;bottom:0;left:0;right:0;z-index:20}.tabs-spacer{height:calc(78px + env(safe-area-inset-bottom));flex-shrink:0;pointer-events:none}.tabs{display:flex;padding:6px 8px;gap:4px;border-radius:999px;background:#2A211D;box-shadow:0 6px 24px rgba(44,31,26,0.28);border:none;margin:10px 16px}
+.tab{flex:1;padding:7px 0 6px;border:none;background:transparent;font-size:10.5px;line-height:13px;color:rgba(255,255,255,.6);cursor:pointer;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .tabs{position:relative}.tab{position:relative;z-index:1;transition:color .3s ease;-webkit-tap-highlight-color:transparent;outline:none}
 .tab.on{color:#fff;font-weight:500}
 .tab-pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:999px;background:linear-gradient(145deg,#F0997A 0%,var(--coral) 100%);box-shadow:0 3px 10px rgba(224,90,58,0.28);pointer-events:none;z-index:0;will-change:transform}
@@ -242,7 +242,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 #set-tut.hint .settings-row-title{font-weight:600}
 #set-tut.hint .settings-arrow{display:none}#set-tut.hint .tut-badge{display:inline-block}
 .tab .ti{position:relative}
-.tab.hint .ti::after{content:'';position:absolute;top:-1px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px #fff}
+.tab.hint .ti::after{content:'';position:absolute;top:-1px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 2px #2A211D}
 .tab.hint.on .ti::after{background:#fff;box-shadow:none}
 @keyframes screenUp{from{transform:translateY(48px);opacity:0}to{transform:translateY(0);opacity:1}}
 .screen.slide-in{animation:screenUp .32s cubic-bezier(.25,.46,.45,.94) both}
