@@ -138,12 +138,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .wmc.zero .wmc-label{color:rgba(158,142,133,0.8)}
 .week-muscle-empty{font-size:12px;color:var(--muted);text-align:center;padding:12px 0;font-style:italic}
 .cal-hint{text-align:center;font-size:13px;color:var(--muted);padding:0 24px 16px}
-.workout-date-banner{margin:0 20px 10px;background:var(--coral-l);border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
-.workout-date-text{font-size:14px;font-weight:500;color:var(--coral)}.workout-date-sub{font-size:12px;color:var(--coral-m)}
-.workout-note-wrap{margin:0 20px 12px;position:relative}
-.workout-note-input{width:100%;padding:10px 12px 22px;border:.5px solid var(--border);border-radius:12px;font-size:13px;color:var(--text);background:var(--card);resize:none;height:72px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;line-height:1.5}
-.workout-note-input::placeholder{color:var(--muted)}
-.workout-note-count{position:absolute;bottom:8px;right:10px;font-size:11px;color:var(--muted)}
+.workout-date-banner{margin:0 20px 12px;background:var(--coral-l);border-radius:14px;padding:11px 16px 8px}
+.wd-line{display:flex;align-items:baseline}
+.workout-date-text{font-size:14px;font-weight:500;color:var(--coral)}.workout-date-sub{font-size:12px;color:var(--coral-m);margin-left:6px}
+.workout-note-wrap{margin-top:9px;padding-top:7px;border-top:.5px solid rgba(224,90,58,.2)}
+.workout-note-input{display:block;width:100%;padding:0;border:none;border-radius:0;font-size:12px;color:#6B5A50;background:transparent;resize:none;height:36px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;line-height:18px}
+.workout-note-input::placeholder{color:rgba(224,90,58,.42)}
+.workout-note-count{margin-left:auto;font-size:11px;color:var(--coral-m);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .2s}
+.workout-date-banner:focus-within .workout-note-count{opacity:1}
 .muscle-row{display:flex;gap:6px;padding:2px 20px 14px;overflow-x:auto;scrollbar-width:none}.muscle-row::-webkit-scrollbar{display:none}
 .mchip{padding:5px 12px;border-radius:20px;border:.5px solid transparent;background:rgba(92,64,51,0.07);font-size:12px;color:#7A6A61;transition:background .2s,color .2s;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
 .mchip.on{background:var(--card);color:var(--coral);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.07),0 3px 10px rgba(92,64,51,.07)}.mchip .edit-m{font-size:11px;opacity:.6}
@@ -618,14 +620,13 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
     <span style="width:40px"></span>
   </div>
   <div class="workout-date-banner">
-    <div>
-      <div class="workout-date-text" id="workout-date-text"></div>
-      <div class="workout-date-sub" id="workout-date-sub"></div>
+    <div class="wd-line">
+      <span class="workout-date-text" id="workout-date-text"></span><span class="workout-date-sub" id="workout-date-sub"></span>
+      <span class="workout-note-count"><span id="note-count">0</span>/500</span>
     </div>
-  </div>
-  <div class="workout-note-wrap">
-    <textarea class="workout-note-input" id="workout-note" maxlength="500" onpaste="planPaste(event)" placeholder="備註當天狀況、心得或學到的新東西…" oninput="updateNoteCount()"></textarea>
-    <div class="workout-note-count"><span id="note-count">0</span>/500</div>
+    <div class="workout-note-wrap">
+      <textarea class="workout-note-input" id="workout-note" maxlength="500" onpaste="planPaste(event)" placeholder="備註" oninput="updateNoteCount()"></textarea>
+    </div>
   </div>
   <div class="muscle-row" id="muscle-row"></div>
   <div class="scroll">
@@ -1480,10 +1481,10 @@ function autoSaveDraft(){
 function updateNoteCount(){
   const el=document.getElementById('workout-note');
   document.getElementById('note-count').textContent=el.value.length;
-  // 內容多時自動長高（最少 72px、最多 240px，再多就在框內捲動）
+  // 內容多時自動長高（最少 36px、最多 240px，再多就在框內捲動）
   const sc=el.closest('.screen'),y=sc?sc.scrollTop:0;
-  el.style.height='72px';
-  if(el.scrollHeight>72)el.style.height=Math.min(240,el.scrollHeight+2)+'px';
+  el.style.height='36px';
+  if(el.scrollHeight>36)el.style.height=Math.min(240,el.scrollHeight+2)+'px';
   if(sc)sc.scrollTop=y;
 }
 function saveDraftAndLeave(){autoSaveDraft();go('s-home');}
@@ -1901,7 +1902,7 @@ function startWorkoutOn(ds){
   const wday=['日','一','二','三','四','五','六'];
   const p=ds.split('/'),d=new Date(p[0],p[1]-1,p[2]);
   document.getElementById('workout-date-text').textContent=ds===fmtDate(new Date())?`今天 · ${ds}`:`補記 · ${ds}`;
-  document.getElementById('workout-date-sub').textContent=`星期${wday[d.getDay()]}`;
+  document.getElementById('workout-date-sub').textContent=`週${wday[d.getDay()]}`;
   const noteEl=document.getElementById('workout-note');
   noteEl.value=note;
   renderMuscleTabs();renderExLists();renderRecCards();
