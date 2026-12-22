@@ -533,6 +533,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .day-row>.dw{justify-content:flex-end;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:14.5px;font-weight:600;color:var(--text)}
 .day-row>.dw i{font-style:normal;position:relative;top:1px;font-size:10px;font-weight:500;color:#A89A92;margin:0 3px 0 1.5px}
 .day-row>.dw i+i{margin:0 3px 0 0;top:0}
+.dn-k{font-weight:500;color:#6B5A50}
 .day-note{margin-bottom:14px;padding:2px 14px;font-size:13px;color:#8A7A70;line-height:1.65;white-space:pre-wrap}
 .pin-dot{width:10px;height:10px;fill:var(--coral);transform:rotate(-28deg);position:absolute;top:4.5px;left:5px;pointer-events:none}
 .prname .assist-tag{margin-left:0;flex-shrink:0}
@@ -1770,7 +1771,7 @@ function openDay(ds){
   const today=fmtDate(new Date()),label=ds===today?'今天':ds;
   let summary='';
   if(existing&&existing.exercises&&existing.exercises.length){
-    const noteHtml=existing.note?`<div class="day-note">${htmlEsc(existing.note)}</div>`:'';
+    const noteHtml=existing.note?`<div class="day-note"><b class="dn-k">備註：</b>${htmlEsc(existing.note)}</div>`:'';
     // 每個動作和「這一天之前」最近的一次比
     const assist=loadAssist(),t0=new Date(ds),before=logs.filter(l=>new Date(l.date)<t0).sort((a,b)=>new Date(b.date)-new Date(a.date));
     summary=`<div class="day-list">
@@ -1791,7 +1792,7 @@ function openDay(ds){
         ${exs.length?`<div class="day-list">
           ${exs.map(([name,sets])=>{const b=dayBest(sets,loadAssist().includes(name));return`<div class="day-row"><span class="dn">${name}</span><span class="dt"></span><span class="dc">${sets.length} 組</span><span class="dw">${b.w}<i>kg</i><i>×</i>${b.r}</span></div>`;}).join('')}
         </div>`:''}
-        ${note?`<div class="day-note">${htmlEsc(note)}</div>`:''}`;
+        ${note?`<div class="day-note"><b class="dn-k">備註：</b>${htmlEsc(note)}</div>`:''}`;
       }
     }
   }
