@@ -298,6 +298,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .mchip .trophy{margin-right:-2px}
 .data-card-title .trophy{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 #app{--trophy-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M6.5 3h11v6.5a5.5 5.5 0 0 1-11 0z'/%3E%3Cpath d='M6.5 5H4.2a2.8 2.8 0 0 0 3 4.4M17.5 5h2.3a2.8 2.8 0 0 1-3 4.4' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round'/%3E%3Cpath d='M10.8 14.6h2.4v3.6h-2.4z'/%3E%3Crect x='7.5' y='18' width='9' height='3' rx='1.2'/%3E%3C/svg%3E")}
+.bg-date{display:flex;align-items:center;gap:10px;margin:-4px 0 18px;padding:10px 14px;border-radius:12px;background:var(--card);border:.5px solid var(--border)}
+.bg-date span{font-size:13px;color:var(--muted);flex-shrink:0}
+.bg-date input{flex:1;min-width:0;border:none;background:none;font-size:15px;color:var(--text);font-family:inherit;text-align:right;outline:none;-webkit-appearance:none;appearance:none;min-height:24px}
+.bg-clr{border:none;background:none;font-size:12px;color:var(--coral);padding:4px 0 4px 6px;font-family:inherit;flex-shrink:0}
+.bc-sub .late{color:var(--coral)}
 .bench-card{padding:0;overflow:hidden;border:none;box-shadow:0 2px 4px rgba(224,90,58,.06),0 10px 26px rgba(224,90,58,.13)}
 .bc-head{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:15px 16px 16px;color:#fff;background:linear-gradient(120deg,#F2B84B 0%,#EE8A47 58%,#E05A3A 100%)}
 .bc-head::after{content:'';position:absolute;right:92px;top:-10px;width:70px;height:70px;opacity:.14;transform:rotate(14deg);background:var(--trophy-w) center/contain no-repeat;pointer-events:none}
@@ -317,7 +322,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .bc-name{margin-top:9px;font-size:13px;font-weight:500;color:var(--text);display:flex;align-items:center;max-width:100%}
 .bc-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bc-name .bn-go{margin:-8px -6px -8px 0;padding:0 0 0 4px}
-.bc-sub{margin-top:3px;font-size:11px;color:var(--muted);display:flex;align-items:center}
+.bc-sub{margin-top:3px;font-size:11px;color:var(--muted);text-align:center}
 .bc-item.ok .bc-sub{color:#C98A12;font-weight:500}
 .bc-item.ok .bc-sub .trophy{width:11px;height:11px}
 .bn-row{padding:11px 0;border-bottom:.5px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2640,7 +2645,7 @@ function confirmRenameEx(m,c,oldName){
   const pins=loadPins(),assist=loadAssist();
   if(pins.includes(oldName))savePins(swap(pins));
   if(assist.includes(oldName))saveAssist(swap(assist));
-  {const c=loadDataCards()||{},g=c.benchGoals||{};if(oldName in g){const n={...g,[newName]:g[oldName]};delete n[oldName];localStorage.setItem('wt_data_cards',JSON.stringify({...c,benchGoals:n}));syncSettings();}} // 指標目標跟著改名
+  {const c=loadDataCards()||{},g=c.benchGoals||{};if(oldName in g){const n={...g,[newName]:g[oldName]};delete n[oldName];const b={...(c.benchBy||{})};if(oldName in b){b[newName]=b[oldName];delete b[oldName];}localStorage.setItem('wt_data_cards',JSON.stringify({...c,benchGoals:n,benchBy:b}));syncSettings();}} // 指標目標跟著改名
   // 沒存檔的草稿：動作順序不變；新名字本來就在同一份草稿裡時，兩邊的組數接在一起
   Object.keys(localStorage).filter(k=>k.startsWith('wt_draft_')).forEach(k=>{
     const ds=k.replace('wt_draft_',''),d=loadDraft(ds);
@@ -3524,19 +3529,23 @@ function freqCap(){
   el.innerHTML=`平均每週 <b>${Math.round(done.reduce((a,w)=>a+w.n,0)/done.length*10)/10} 次</b>　達標 <b>${done.filter(w=>w.n>=goal).length}</b> / ${done.length} 週`;
 }
 function benchGoals(){return(loadDataCards()||{}).benchGoals||{};}
+function benchBy(){return(loadDataCards()||{}).benchBy||{};} // 指標目標的截止日期 {動作:'YYYY-MM-DD'}
+function byLeft(d){if(!d)return null;const p=d.split('-');return Math.round((new Date(+p[0],p[1]-1,+p[2])-today0())/864e5);}
+const byText=n=>n==null?'':n>0?`剩 ${n} 天`:n===0?'今天截止':`已過 ${-n} 天`;
 function renderBench(){
   const bu=benchUnits(),goals=benchGoals(),best={},box=document.getElementById('data-bench');
   loadLogs().forEach(l=>(l.exercises||[]).forEach(e=>{if(bu[e.name]&&(e.sets||[]).length){const r=Math.max(...e.sets.map(s=>+s.r||0));if(!best[e.name]||r>best[e.name].r)best[e.name]={r,date:l.date};}}));
-  const names=Object.keys(bu),withGoal=names.filter(n=>goals[n]),done=withGoal.filter(n=>best[n]&&best[n].r>=goals[n]).length;
+  const bys=benchBy(),names=Object.keys(bu),withGoal=names.filter(n=>goals[n]),done=withGoal.filter(n=>best[n]&&best[n].r>=goals[n]).length;
   document.getElementById('bench-title').innerHTML=TROPHY_SVG.replace('class="trophy"','class="trophy" style="margin:0"')+'指標挑戰';
   document.getElementById('bench-sum').innerHTML=withGoal.length?`已達標 <b>${done}</b> / ${withGoal.length}`:'點一下設定目標';
   if(!names.length){box.style.display='block';box.innerHTML='<div class="empty-hint">到動作資料庫的「指標」新增動作</div>';return;}
   box.style.display='';
   const R=38,C=2*Math.PI*R;
   box.innerHTML=names.map((n,i)=>{
-    const u=bu[n],b=best[n],g=goals[n],ok=b&&g&&b.r>=g,pct=b&&g?Math.min(1,b.r/g):0;
+    const u=bu[n],b=best[n],g=goals[n],ok=b&&g&&b.r>=g,pct=b&&g?Math.min(1,b.r/g):0,left=g?byLeft(bys[n]):null;
     const mid=b?`<b>${b.r}</b><small>${g?`/ ${g} ${u}`:u}</small>`:`<b>—</b><small>${g?`目標 ${g} ${u}`:u}</small>`;
-    const sub=ok?TROPHY_SVG+'已達標':!b?'還沒有紀錄':g?`還差 ${g-b.r} ${u}`:'點一下設定目標';
+    const dl=left==null?'':` · <span${left<0?' class="late"':''}>${byText(left)}</span>`;
+    const sub=ok?TROPHY_SVG+'已達標':!b?'還沒有紀錄'+dl:g?`還差 ${g-b.r} ${u}`+dl:'點一下設定目標';
     return`<div class="bc-item${ok?' ok':''}${b?'':' none'}" data-ex="${htmlEsc(n)}" onclick="setBenchGoal(this.dataset.ex)">
       <div class="bc-ring"><svg width="88" height="88" viewBox="0 0 88 88"><defs><linearGradient id="bcg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2B84B"/><stop offset="1" stop-color="#E05A3A"/></linearGradient></defs>
         <circle cx="44" cy="44" r="${R}" fill="none" stroke="rgba(92,64,51,${b?.07:.14})" stroke-width="6"${b?'':' stroke-dasharray="3 5"'}/>
@@ -3549,14 +3558,15 @@ function renderBench(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('.arc').forEach((c,i)=>{c.style.transitionDelay=i*80+'ms';c.style.strokeDashoffset=c.dataset.off;})));
 }
 function setBenchGoal(n){
-  const u=benchUnits()[n],g=benchGoals()[n],st=u==='秒'?5:1,def=g||(u==='秒'?60:10);
-  showModal(`${htmlEsc(n)} 的目標`,`<div style="padding:4px 0 8px"><p style="font-size:14px;color:var(--muted);margin-bottom:16px;text-align:center">想達到幾${u}？</p><div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px"><button class="nbtn" onclick="var i=document.getElementById('bgi');i.value=Math.max(${st},(parseInt(i.value)||0)-${st})">－</button><input id="bgi" type="number" inputmode="numeric" class="nval" style="width:72px;text-align:center;font-size:22px;font-weight:600" value="${def}"><button class="nbtn" onclick="var i=document.getElementById('bgi');i.value=(parseInt(i.value)||0)+${st}">＋</button></div><div class="modal-btns">${g?`<button class="m-cancel" onclick="saveBenchGoal(this.dataset.ex,0)" data-ex="${htmlEsc(n)}">清除目標</button>`:`<button class="m-cancel" onclick="closeModal()">取消</button>`}<button class="m-ok" data-ex="${htmlEsc(n)}" onclick="saveBenchGoal(this.dataset.ex,parseInt(document.getElementById('bgi').value))">儲存</button></div></div>`);
+  const u=benchUnits()[n],g=benchGoals()[n],by=benchBy()[n]||'',st=u==='秒'?5:1,def=g||(u==='秒'?60:10);
+  showModal(`${htmlEsc(n)} 的目標`,`<div style="padding:4px 0 8px"><p style="font-size:14px;color:var(--muted);margin-bottom:16px;text-align:center">想達到幾${u}？</p><div style="display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px"><button class="nbtn" onclick="var i=document.getElementById('bgi');i.value=Math.max(${st},(parseInt(i.value)||0)-${st})">－</button><input id="bgi" type="number" inputmode="numeric" class="nval" style="width:72px;text-align:center;font-size:22px;font-weight:600" value="${def}"><button class="nbtn" onclick="var i=document.getElementById('bgi');i.value=(parseInt(i.value)||0)+${st}">＋</button></div><div class="bg-date"><span>截止日期</span><input id="bgd" type="date" value="${by}" min="${today0().toLocaleDateString('sv')}"><button class="bg-clr" onclick="document.getElementById('bgd').value=''" aria-label="不設日期">不設</button></div><div class="modal-btns">${g?`<button class="m-cancel" onclick="saveBenchGoal(this.dataset.ex,0)" data-ex="${htmlEsc(n)}">清除目標</button>`:`<button class="m-cancel" onclick="closeModal()">取消</button>`}<button class="m-ok" data-ex="${htmlEsc(n)}" onclick="saveBenchGoal(this.dataset.ex,parseInt(document.getElementById('bgi').value),document.getElementById('bgd').value)">儲存</button></div></div>`);
 }
-function saveBenchGoal(n,v){
+function saveBenchGoal(n,v,by){
   if(isNaN(v)||v<0)return;
-  const c=loadDataCards()||{},g={...(c.benchGoals||{})};
+  const c=loadDataCards()||{},g={...(c.benchGoals||{})},b={...(c.benchBy||{})};
   if(v>0)g[n]=v;else delete g[n];
-  localStorage.setItem('wt_data_cards',JSON.stringify({...c,benchGoals:g}));syncSettings();
+  if(v>0&&by)b[n]=by;else delete b[n];
+  localStorage.setItem('wt_data_cards',JSON.stringify({...c,benchGoals:g,benchBy:b}));syncSettings();
   closeModal();renderBench();
 }
 function htmlEsc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
