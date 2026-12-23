@@ -297,6 +297,29 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .trophy{display:inline-block;width:12px;height:12px;color:#E0A526;vertical-align:-1.5px;margin-right:3px;flex-shrink:0}
 .mchip .trophy{margin-right:-2px}
 .data-card-title .trophy{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+#app{--trophy-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M6.5 3h11v6.5a5.5 5.5 0 0 1-11 0z'/%3E%3Cpath d='M6.5 5H4.2a2.8 2.8 0 0 0 3 4.4M17.5 5h2.3a2.8 2.8 0 0 1-3 4.4' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round'/%3E%3Cpath d='M10.8 14.6h2.4v3.6h-2.4z'/%3E%3Crect x='7.5' y='18' width='9' height='3' rx='1.2'/%3E%3C/svg%3E")}
+.bench-card{padding:0;overflow:hidden;border:none;box-shadow:0 2px 4px rgba(224,90,58,.06),0 10px 26px rgba(224,90,58,.13)}
+.bc-head{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:15px 16px 16px;color:#fff;background:linear-gradient(120deg,#F2B84B 0%,#EE8A47 58%,#E05A3A 100%)}
+.bc-head::after{content:'';position:absolute;right:92px;top:-10px;width:70px;height:70px;opacity:.14;transform:rotate(14deg);background:var(--trophy-w) center/contain no-repeat;pointer-events:none}
+.bc-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px;position:relative}
+.bc-title .trophy{color:#fff;width:15px;height:15px;margin:0}
+.bc-sum{font-size:11.5px;color:rgba(255,255,255,.9);position:relative;font-variant-numeric:tabular-nums}
+.bc-sum b{font-size:13px;font-weight:600;color:#fff}
+#data-bench{display:grid;grid-template-columns:1fr 1fr;gap:16px 8px;padding:18px 10px 16px}
+.bc-item{display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bc-ring{position:relative;width:88px;height:88px}
+.bc-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.bc-ring .arc{transition:stroke-dashoffset 1.1s cubic-bezier(.25,.8,.25,1)}
+.bc-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.bc-mid b{font-family:ui-rounded,'SF Pro Rounded',-apple-system,sans-serif;font-size:24px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.bc-mid small{margin-top:4px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bc-item.none .bc-mid b{color:#C9BDB5}
+.bc-name{margin-top:9px;font-size:13px;font-weight:500;color:var(--text);display:flex;align-items:center;max-width:100%}
+.bc-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc-name .bn-go{margin:-8px -6px -8px 0;padding:0 0 0 4px}
+.bc-sub{margin-top:3px;font-size:11px;color:var(--muted);display:flex;align-items:center}
+.bc-item.ok .bc-sub{color:#C98A12;font-weight:500}
+.bc-item.ok .bc-sub .trophy{width:11px;height:11px}
 .bn-row{padding:11px 0;border-bottom:.5px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bn-row:last-child{border-bottom:none;padding-bottom:4px}
 .bn-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -719,8 +742,8 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <div class="data-card-title"><span>卡關的動作</span><span class="data-sub">超過 4 週沒破 PR</span></div>
       <div id="data-stuck"></div>
     </div>
-    <div class="data-card" data-card="bench">
-      <div class="data-card-title"><span><svg class="trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11v6.5a5.5 5.5 0 0 1-11 0z" fill="currentColor"/><path d="M6.5 5H4.2a2.8 2.8 0 0 0 3 4.4M17.5 5h2.3a2.8 2.8 0 0 1-3 4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M10.8 14.6h2.4v3.6h-2.4z" fill="currentColor"/><rect x="7.5" y="18" width="9" height="3" rx="1.2" fill="currentColor"/></svg>指標挑戰</span><span class="data-sub">點一下設定目標</span></div>
+    <div class="data-card bench-card" data-card="bench">
+      <div class="bc-head"><span class="bc-title" id="bench-title"></span><span class="bc-sum" id="bench-sum"></span></div>
       <div id="data-bench"></div>
     </div>
     <div class="data-card" data-card="freq">
@@ -3504,14 +3527,26 @@ function benchGoals(){return(loadDataCards()||{}).benchGoals||{};}
 function renderBench(){
   const bu=benchUnits(),goals=benchGoals(),best={},box=document.getElementById('data-bench');
   loadLogs().forEach(l=>(l.exercises||[]).forEach(e=>{if(bu[e.name]&&(e.sets||[]).length){const r=Math.max(...e.sets.map(s=>+s.r||0));if(!best[e.name]||r>best[e.name].r)best[e.name]={r,date:l.date};}}));
-  const names=Object.keys(bu);
-  if(!names.length){box.innerHTML='<div class="empty-hint">到動作資料庫的「指標」新增動作</div>';return;}
-  box.innerHTML=names.map(n=>{
-    const u=bu[n],b=best[n],g=goals[n],ok=b&&g&&b.r>=g;
-    const val=g?`<em>${b?b.r:0}</em>/ ${g} ${u}`:b?`<em>${b.r}</em>${u}`:'';
-    const sub=ok?TROPHY_SVG+'已達標':b?(g?`還差 ${g-b.r} ${u} · 最佳 ${b.date}`:'點一下設定目標'):'還沒有紀錄';
-    return`<div class="bn-row${ok?' ok':''}" data-ex="${htmlEsc(n)}" onclick="setBenchGoal(this.dataset.ex)"><div class="bn-top"><b>${htmlEsc(n)}</b><span class="bn-val">${val}</span>${b?`<button class="bn-go" aria-label="看走勢" onclick="event.stopPropagation();openTrendFor(this.closest('.bn-row').dataset.ex,BENCH)">›</button>`:''}</div>${g?`<div class="bn-bar"><i style="width:${Math.min(100,(b?b.r:0)/g*100)}%"></i></div>`:''}<div class="bn-sub">${sub}</div></div>`;
+  const names=Object.keys(bu),withGoal=names.filter(n=>goals[n]),done=withGoal.filter(n=>best[n]&&best[n].r>=goals[n]).length;
+  document.getElementById('bench-title').innerHTML=TROPHY_SVG.replace('class="trophy"','class="trophy" style="margin:0"')+'指標挑戰';
+  document.getElementById('bench-sum').innerHTML=withGoal.length?`已達標 <b>${done}</b> / ${withGoal.length}`:'點一下設定目標';
+  if(!names.length){box.style.display='block';box.innerHTML='<div class="empty-hint">到動作資料庫的「指標」新增動作</div>';return;}
+  box.style.display='';
+  const R=38,C=2*Math.PI*R;
+  box.innerHTML=names.map((n,i)=>{
+    const u=bu[n],b=best[n],g=goals[n],ok=b&&g&&b.r>=g,pct=b&&g?Math.min(1,b.r/g):0;
+    const mid=b?`<b>${b.r}</b><small>${g?`/ ${g} ${u}`:u}</small>`:`<b>—</b><small>${g?`目標 ${g} ${u}`:u}</small>`;
+    const sub=ok?TROPHY_SVG+'已達標':!b?'還沒有紀錄':g?`還差 ${g-b.r} ${u}`:'點一下設定目標';
+    return`<div class="bc-item${ok?' ok':''}${b?'':' none'}" data-ex="${htmlEsc(n)}" onclick="setBenchGoal(this.dataset.ex)">
+      <div class="bc-ring"><svg width="88" height="88" viewBox="0 0 88 88"><defs><linearGradient id="bcg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2B84B"/><stop offset="1" stop-color="#E05A3A"/></linearGradient></defs>
+        <circle cx="44" cy="44" r="${R}" fill="none" stroke="rgba(92,64,51,${b?.07:.14})" stroke-width="6"${b?'':' stroke-dasharray="3 5"'}/>
+        ${pct>0?`<circle class="arc" cx="44" cy="44" r="${R}" fill="none" stroke="url(#bcg${i})" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-pct)}"/>`:''}</svg>
+        <div class="bc-mid">${mid}</div></div>
+      <div class="bc-name"><span>${htmlEsc(n)}</span>${b?`<button class="bn-go" aria-label="看走勢" onclick="event.stopPropagation();openTrendFor(this.closest('.bc-item').dataset.ex,BENCH)">›</button>`:''}</div>
+      <div class="bc-sub">${sub}</div></div>`;
   }).join('');
+  // 圓環從 0 跑到目前進度
+  requestAnimationFrame(()=>requestAnimationFrame(()=>box.querySelectorAll('.arc').forEach((c,i)=>{c.style.transitionDelay=i*80+'ms';c.style.strokeDashoffset=c.dataset.off;})));
 }
 function setBenchGoal(n){
   const u=benchUnits()[n],g=benchGoals()[n],st=u==='秒'?5:1,def=g||(u==='秒'?60:10);
