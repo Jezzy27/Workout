@@ -300,6 +300,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .bn-top b{font-size:14px;font-weight:500;color:var(--text)}
 .bn-val{font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bn-val em{font-style:normal;font-size:17px;font-weight:600;color:var(--text);margin-right:3px}
+.bn-top b{margin-right:auto}
+.bn-go{border:none;background:none;padding:0 0 0 10px;margin:-8px -4px -8px 0;height:30px;font-size:18px;line-height:30px;color:#A89A92;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
 .bn-bar{height:6px;border-radius:3px;background:rgba(92,64,51,.07);margin-top:8px;overflow:hidden}
 .bn-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#F0997A,var(--coral))}
 .bn-row.ok .bn-bar i{background:var(--green)}
@@ -1212,7 +1214,7 @@ const DEFAULT_DB={
   '指標':{'次數':['引體向上'],'秒數':['吊單槓']}
 };
 // 「指標」：測能力的動作（引體向上、吊單槓…）。類別決定單位：「秒數」裡的記秒，其他記次數；只記一個數字（存在 r，w 固定 0）
-// 不算進肌群組數、熱力圖、最常練、訓練量、趨勢頁；會算進 PR、好久沒練、卡關、分析頁「指標挑戰」
+// 不算進肌群組數、熱力圖、最常練、訓練量；趨勢頁只在「最大重量」顯示；會算進 PR、好久沒練、卡關、分析頁「指標挑戰」
 const BENCH='指標';
 function benchUnits(db){const u={},c=(db||loadDB())[BENCH]||{};Object.entries(c).forEach(([k,exs])=>exs.forEach(e=>{u[e]=k==='秒數'?'秒':'次';}));return u;}
 const fmtBest=(b,u)=>u?`${b.r}<i>${u}</i>`:`${b.w}<i>kg</i><i>×</i>${b.r}`;
@@ -1250,7 +1252,7 @@ function saveMusclePins(d){try{localStorage.setItem('wt_muscle_pins',JSON.string
 function loadPRMuscles(){try{return JSON.parse(localStorage.getItem('wt_pr_muscles'))||null}catch(e){return null}}
 function savePRMuscles(d){try{localStorage.setItem('wt_pr_muscles',JSON.stringify(d));syncSettings();}catch(e){}}
 function prMuscleOrder(db){
-  const all=Object.keys(db).filter(m=>m!==BENCH),cfg=loadPRMuscles()||{order:[],hidden:[]};
+  const all=Object.keys(db),cfg=loadPRMuscles()||{order:[],hidden:[]};
   const ordered=[...(cfg.order||[]).filter(m=>all.includes(m)),...all.filter(m=>!(cfg.order||[]).includes(m))];
   return{ordered,hidden:(cfg.hidden||[]).filter(m=>all.includes(m))};
 }
@@ -1564,7 +1566,7 @@ function calcVolumeData(logs,db){
 }
 function renderVolume(){
   const logs=loadLogs(),db=loadDB();
-  const muscles=prVisibleMuscles(db);
+  const muscles=prVisibleMuscles(db).filter(m=>m!==BENCH); // 指標沒有訓練量
   if(!muscles.includes(prFilter))prFilter=muscles[0]||'';
   renderPRFilters(muscles);
   if(!logs.length){
@@ -2096,20 +2098,24 @@ function renderPR(){
   if(!filtered.length){document.getElementById('pr-cards').innerHTML='<div class="empty-hint">還沒有紀錄</div>';document.getElementById('pr-chart-card').style.display='none';return}
   if(!selectedEx||!exMap[selectedEx]||exMap[selectedEx].muscle!==prFilter)selectedEx=filtered[0][0];
   const pinHint=filtered.filter(([n])=>pins.includes(n)).length>1&&!localStorage.getItem('wt_pin_hint')?'<div class="pin-hint" id="pin-hint">長按置頂的卡片可以調整順序</div>':'';
+  const bu=benchUnits(db),goals=benchGoals();
   document.getElementById('pr-cards').innerHTML=pinHint+filtered.map(([name,v])=>{
-    const isAssist=assist.includes(name);
+    const u=bu[name],isAssist=!u&&assist.includes(name);
     const best=isAssist?Math.min(...v.history.map(h=>h.w)):Math.max(...v.history.map(h=>h.w));
     const bestReps=Math.max(...v.history.filter(h=>h.w===best).map(h=>h.r));
     const last=v.history[v.history.length-1];
     const prev=v.history.length>1?v.history[v.history.length-2]:null;
-    const{trend,cls}=liftTrend(last,prev,isAssist);
+    const{trend,cls}=liftTrend(last,prev,isAssist,u);
     const pinned=pins.includes(name);
+    const right=u?`<div><span class="prval">${Math.max(...v.history.map(h=>h.r))}</span><span style="font-size:12px;color:var(--coral)"> ${u}</span></div>${goals[name]?`<div style="font-size:11px;color:var(--coral);margin-top:1px">目標 ${goals[name]} ${u}</div>`:''}`
+      :`<div><span class="prval">${best}</span><span style="font-size:12px;color:var(--coral)"> kg</span></div>
+            <div style="font-size:11px;color:var(--coral);margin-top:1px">RM ${bestReps} 下</div>`;
     return`<div class="swipe-wrap${pinned?' pinned':''}" data-ex="${htmlEsc(name)}">
       <div class="swipe-actions">
-        <div class="swipe-act-btn act-assist ${isAssist?'is-on':''}" onclick="toggleAssist('${name}')">
+        ${u?'':`<div class="swipe-act-btn act-assist ${isAssist?'is-on':''}" onclick="toggleAssist('${name}')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
           <span class="pin-act-label">${isAssist?'取消輔助':'輔助型'}</span>
-        </div>
+        </div>`}
         <div class="swipe-act-btn act-pin ${pinned?'is-pinned':''}" onclick="togglePin('${name}')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
           <span class="pin-act-label">${pinned?'取消置頂':'置頂'}</span>
@@ -2123,8 +2129,7 @@ function renderPR(){
             <div class="prdate">最近 ${last.date}</div>
           </div>
           <div class="prcard-right" style="text-align:right">
-            <div><span class="prval">${best}</span><span style="font-size:12px;color:var(--coral)"> kg</span></div>
-            <div style="font-size:11px;color:var(--coral);margin-top:1px">RM ${bestReps} 下</div>
+            ${right}
           </div>
         </div>
       </div>
@@ -2246,7 +2251,7 @@ function showPRChart(name,exMap,fromRender){
   const data=exMap[name]||{history:[]};
   const card=document.getElementById('pr-chart-card');
   card.style.display='block';
-  const isAssistChart=loadAssist().includes(name);
+  const cu=benchUnits()[name],goal=cu&&benchGoals()[name],isAssistChart=!cu&&loadAssist().includes(name);
   document.getElementById('pr-chart-title').textContent=name;
   const ctx=document.getElementById('prChart').getContext('2d');
   if(prChartInst)prChartInst.destroy();
@@ -2254,16 +2259,20 @@ function showPRChart(name,exMap,fromRender){
   const rgb=isAssistChart?'45,125,79':'224,90,58';
   // 線下漸層：上方淡色 → 底部透明
   const chartBg=c=>{const{ctx:g,chartArea:a}=c.chart;if(!a)return`rgba(${rgb},0.1)`;const gr=g.createLinearGradient(0,a.top,0,a.bottom);gr.addColorStop(0,`rgba(${rgb},0.26)`);gr.addColorStop(1,`rgba(${rgb},0)`);return gr;};
-  const sampled=sampleHistory(data.history,10,isAssistChart);
-  const xh=crosshair(sampled.map(h=>h.date),'kg');
+  const sampled=sampleHistory(cu?data.history.map(h=>({...h,w:h.r})):data.history,10,isAssistChart); // 指標畫次數／秒數
+  const xh=crosshair(sampled.map(h=>h.date),cu||'kg');
   prChartInst=new Chart(ctx,{type:'line',data:{labels:sampled.map(h=>fmtChartDate(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:chartColor,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointBorderColor:chartColor,pointBorderWidth:2,pointRadius:c=>c.dataIndex===sampled.length-1?5.5:3,pointHoverRadius:c=>c.dataIndex===sampled.length-1?5.5:3,pointHoverBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointHoverBorderColor:chartColor,pointHoverBorderWidth:2,fill:true}]},plugins:[xh.plugin,{id:'glow',
+    // 指標的目標：虛線＋右上小字
+    beforeDatasetsDraw(ch){if(!goal)return;const g=ch.ctx,a=ch.chartArea,y=ch.scales.y.getPixelForValue(goal);if(y<a.top-1||y>a.bottom+1)return;
+      g.save();g.setLineDash([4,4]);g.strokeStyle='rgba(92,64,51,0.3)';g.lineWidth=1;g.beginPath();g.moveTo(a.left,y);g.lineTo(a.right,y);g.stroke();
+      g.setLineDash([]);g.fillStyle='#9E8E85';g.font='10px -apple-system,BlinkMacSystemFont,sans-serif';g.textAlign='left';g.textBaseline='bottom';g.fillText(`目標 ${goal}`,a.left+2,y-3);g.restore();},
     // 線條光暈：只在畫線與點時加陰影（填色在 beforeDatasetsDraw 先畫好，不受影響）
     beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor=`rgba(${rgb},0.35)`;g.shadowBlur=10;g.shadowOffsetY=4;},
     afterDatasetDraw(ch){const g=ch.ctx;g.restore();
       // 最新一筆外圍一圈淡光暈
       const pt=ch.getDatasetMeta(0).data[sampled.length-1];if(!pt)return;
       g.save();g.beginPath();g.arc(pt.x,pt.y,10,0,Math.PI*2);g.strokeStyle=`rgba(${rgb},0.22)`;g.lineWidth=4;g.stroke();g.restore();}
-  }],options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'},tooltip:xh.tooltip},scales:{y:{beginAtZero:false,reverse:isAssistChart,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10}}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
+  }],options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'},tooltip:xh.tooltip},scales:{y:{beginAtZero:false,reverse:isAssistChart,...(goal?{suggestedMax:goal}:{}),grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10}}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
   if(!fromRender)renderPR(); // 圖表已固定在上方，不需再捲動
 }
 
@@ -3495,7 +3504,7 @@ function renderBench(){
     const u=bu[n],b=best[n],g=goals[n],ok=b&&g&&b.r>=g;
     const val=g?`<em>${b?b.r:0}</em>/ ${g} ${u}`:b?`<em>${b.r}</em>${u}`:'';
     const sub=ok?'✓ 已達標':b?(g?`還差 ${g-b.r} ${u} · 最佳 ${b.date}`:'點一下設定目標'):'還沒有紀錄';
-    return`<div class="bn-row${ok?' ok':''}" data-ex="${htmlEsc(n)}" onclick="setBenchGoal(this.dataset.ex)"><div class="bn-top"><b>${htmlEsc(n)}</b><span class="bn-val">${val}</span></div>${g?`<div class="bn-bar"><i style="width:${Math.min(100,(b?b.r:0)/g*100)}%"></i></div>`:''}<div class="bn-sub">${sub}</div></div>`;
+    return`<div class="bn-row${ok?' ok':''}" data-ex="${htmlEsc(n)}" onclick="setBenchGoal(this.dataset.ex)"><div class="bn-top"><b>${htmlEsc(n)}</b><span class="bn-val">${val}</span>${b?`<button class="bn-go" aria-label="看走勢" onclick="event.stopPropagation();openTrendFor(this.closest('.bn-row').dataset.ex,BENCH)">›</button>`:''}</div>${g?`<div class="bn-bar"><i style="width:${Math.min(100,(b?b.r:0)/g*100)}%"></i></div>`:''}<div class="bn-sub">${sub}</div></div>`;
   }).join('');
 }
 function setBenchGoal(n){
@@ -3514,7 +3523,6 @@ function htmlEsc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function openTrendFor(name,muscle){
   prMode='pr';_openSwipe=null;
   document.querySelectorAll('.vol-toggle-btn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode==='pr'));
-  if(muscle===BENCH)return; // 指標不在趨勢頁
   if(muscle&&prVisibleMuscles(loadDB()).includes(muscle)){prFilter=muscle;selectedEx=name;}
   goTab('s-pr');
   document.querySelector('#s-pr .scroll')?.scrollTo(0,0);
