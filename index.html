@@ -294,6 +294,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .pr-ev .ev-up{line-height:16px;text-align:right;font-size:11.5px;font-weight:500;color:var(--green)}
 .pr-ev .ev-note{line-height:16px;text-align:right;font-size:11px;color:var(--muted)}
 .stk-at{font-weight:500;color:#6B5A50}
+.trophy{display:inline-block;width:12px;height:12px;color:#E0A526;vertical-align:-1.5px;margin-right:3px;flex-shrink:0}
+.mchip .trophy{margin-right:-2px}
+.data-card-title .trophy{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .bn-row{padding:11px 0;border-bottom:.5px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bn-row:last-child{border-bottom:none;padding-bottom:4px}
 .bn-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -717,7 +720,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
       <div id="data-stuck"></div>
     </div>
     <div class="data-card" data-card="bench">
-      <div class="data-card-title"><span>指標挑戰</span><span class="data-sub">點一下設定目標</span></div>
+      <div class="data-card-title"><span><svg class="trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11v6.5a5.5 5.5 0 0 1-11 0z" fill="currentColor"/><path d="M6.5 5H4.2a2.8 2.8 0 0 0 3 4.4M17.5 5h2.3a2.8 2.8 0 0 1-3 4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M10.8 14.6h2.4v3.6h-2.4z" fill="currentColor"/><rect x="7.5" y="18" width="9" height="3" rx="1.2" fill="currentColor"/></svg>指標挑戰</span><span class="data-sub">點一下設定目標</span></div>
       <div id="data-bench"></div>
     </div>
     <div class="data-card" data-card="freq">
@@ -1217,6 +1220,9 @@ const DEFAULT_DB={
 // 不算進肌群組數、熱力圖、最常練、訓練量；趨勢頁只在「最大重量」顯示；會算進 PR、好久沒練、卡關、分析頁「指標挑戰」
 const BENCH='指標';
 function benchUnits(db){const u={},c=(db||loadDB())[BENCH]||{};Object.entries(c).forEach(([k,exs])=>exs.forEach(e=>{u[e]=k==='秒數'?'秒':'次';}));return u;}
+// 指標的專屬符號：金色小獎盃（挑戰、考試的感覺）
+const TROPHY_SVG='<svg class="trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11v6.5a5.5 5.5 0 0 1-11 0z" fill="currentColor"/><path d="M6.5 5H4.2a2.8 2.8 0 0 0 3 4.4M17.5 5h2.3a2.8 2.8 0 0 1-3 4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M10.8 14.6h2.4v3.6h-2.4z" fill="currentColor"/><rect x="7.5" y="18" width="9" height="3" rx="1.2" fill="currentColor"/></svg>';
+const mName=m=>m===BENCH?TROPHY_SVG+m:m; // 肌群名稱（指標前面加獎盃）
 const fmtBest=(b,u)=>u?`${b.r}<i>${u}</i>`:`${b.w}<i>kg</i><i>×</i>${b.r}`;
 // 每個肌群固定「器械」在上、「自由重量」在下（缺的補空類別，其他舊類別保留在後面）；有變動就存回去
 function normalizeDB(db){
@@ -1261,7 +1267,7 @@ function prVisibleMuscles(db){const{ordered,hidden}=prMuscleOrder(db);return ord
 const TRASH_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>';
 const PENCIL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>';
 function renderPRFilters(muscles){
-  document.getElementById('pr-filters').innerHTML=muscles.map(t=>`<div class="fchip ${t===prFilter?'on':''}" onclick="setPRFilter('${t}')">${t}</div>`).join('')
+  document.getElementById('pr-filters').innerHTML=muscles.map(t=>`<div class="fchip ${t===prFilter?'on':''}" onclick="setPRFilter('${t}')">${mName(t)}</div>`).join('')
     +`<div class="fchip fchip-edit" onclick="editPRMuscles()" aria-label="編輯肌群">${PENCIL_SVG}</div>`;
 }
 function editPRMuscles(){
@@ -1848,7 +1854,7 @@ function openDay(ds){
     Object.entries(db).forEach(([muscle,cats])=>{Object.values(cats).forEach(exs=>exs.forEach(ex=>{exToMuscle[ex]=muscle;}));});
     const muscles=[...new Set(existing.exercises.map(e=>exToMuscle[e.name]).filter(Boolean))];
     if(muscles.length){
-      document.getElementById('modal-title-tags').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end">${muscles.map(m=>`<span class="muscle-tag">${m}</span>`).join('')}</div>`;
+      document.getElementById('modal-title-tags').innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end">${muscles.map(m=>`<span class="muscle-tag">${mName(m)}</span>`).join('')}</div>`;
     }
   }
 }
@@ -1943,7 +1949,7 @@ function startWorkoutOn(ds){
 function renderMuscleTabs(){
   const db=loadDB();
   document.getElementById('muscle-row').innerHTML=Object.keys(db).map(m=>
-    `<div class="mchip ${m===curMuscle?'on':''}" onclick="selMuscle('${m}')">${m}</div>`).join('');
+    `<div class="mchip ${m===curMuscle?'on':''}" onclick="selMuscle('${m}')">${mName(m)}</div>`).join('');
 }
 function selMuscle(m){curMuscle=m;renderMuscleTabs();renderExLists()}
 function renderExLists(){
@@ -3392,7 +3398,7 @@ function renderTop(animIn){
   const topMax=top.length?top[0][1]:1;
   document.getElementById('data-top').innerHTML=top.length?top.map(([n,c],i)=>{
     const m=exToMuscle[n]||'';
-    return`<div class="dt-row${i>=5?' dt-more':''}" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${animIn?0:c/topMax*100}%" data-w="${c/topMax*100}"></span></div></div>`;
+    return`<div class="dt-row${i>=5?' dt-more':''}" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${mName(htmlEsc(m))}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${animIn?0:c/topMax*100}%" data-w="${c/topMax*100}"></span></div></div>`;
   }).join('')+(top.length>5?moreBtn('data-top'):''):'<div class="empty-hint">還沒有紀錄</div>';
   // 進入分析頁時，長條從 0 依序長到該有的長度
   if(animIn&&top.length)setTimeout(()=>{
@@ -3432,7 +3438,7 @@ function renderPREvents(logs,exToMuscle){
   const ev=prEvents(logs).filter(p=>!uniq||(!seen.has(p.name)&&seen.add(p.name))).slice(0,10);
   document.getElementById('data-pr').innerHTML=ev.length?ev.map((p,i)=>{
     const m=exToMuscle[p.name]||'';
-    return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(p.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(p.name)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="ev-val">${fmtBest(p,p.u)}</span><span class="ev-date">${p.date}</span><span class="ev-up">${p.trend}</span></div>`;
+    return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(p.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(p.name)}</b>${m?`<span class="muscle-tag">${mName(htmlEsc(m))}</span>`:''}</span><span class="ev-val">${fmtBest(p,p.u)}</span><span class="ev-date">${p.date}</span><span class="ev-up">${p.trend}</span></div>`;
   }).join('')+(ev.length>5?moreBtn('data-pr'):''):'<div class="empty-hint">還沒有破 PR 的紀錄</div>';
   moreSync('data-pr');
 }
@@ -3446,7 +3452,7 @@ function renderLastTrained(){
     (l.exercises||[]).forEach(e=>{const m=map[e.name];if(m&&(e.sets||[]).length&&(!last[m]||d>last[m]))last[m]=d;});});
   const rows=Object.entries(last).map(([m,d])=>({m,d,n:daysAgo(d)})).sort((a,b)=>b.n-a.n);
   document.getElementById('data-last').innerHTML=rows.length?rows.map(({m,d,n},i)=>
-    `<div class="dt-row ls-row${i>=5?' dt-more':''}" data-m="${htmlEsc(m)}" onclick="openTrendFor('',this.dataset.m)"><span class="dt-name"><b>${htmlEsc(m)}</b></span><span class="ls-date">${d.getFullYear()===new Date().getFullYear()?'':d.getFullYear()+'/'}${d.getMonth()+1}/${d.getDate()}</span><span class="ls-days${n>=7?' stale':''}">${n===0?'今天':n===1?'昨天':n+' 天前'}</span></div>`
+    `<div class="dt-row ls-row${i>=5?' dt-more':''}" data-m="${htmlEsc(m)}" onclick="openTrendFor('',this.dataset.m)"><span class="dt-name"><b>${mName(htmlEsc(m))}</b></span><span class="ls-date">${d.getFullYear()===new Date().getFullYear()?'':d.getFullYear()+'/'}${d.getMonth()+1}/${d.getDate()}</span><span class="ls-days${n>=7?' stale':''}">${n===0?'今天':n===1?'昨天':n+' 天前'}</span></div>`
   ).join('')+(rows.length>5?moreBtn('data-last'):''):'<div class="empty-hint">還沒有紀錄</div>';
   moreSync('data-last');
 }
@@ -3465,7 +3471,7 @@ function renderStuck(){
   const map=exMuscleMap(),rows=stuckList(loadLogs()).slice(0,10);
   document.getElementById('data-stuck').innerHTML=rows.length?rows.map((x,i)=>{
     const m=map[x.name]||'';
-    return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(x.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(x.name)}</b>${m?`<span class="muscle-tag">${htmlEsc(m)}</span>`:''}</span><span class="ev-val">${Math.floor(x.days/7)}<i style="margin-right:0;margin-left:3px;font-size:11px">週</i></span><span class="ev-date">卡在 <b class="stk-at">${x.u?`${x.r} ${x.u}`:`${x.w} kg × ${x.r}`}</b> · ${fmtDate(x.from)}</span><span class="ev-note">之後練了 ${x.times} 次</span></div>`;
+    return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(x.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(x.name)}</b>${m?`<span class="muscle-tag">${mName(htmlEsc(m))}</span>`:''}</span><span class="ev-val">${Math.floor(x.days/7)}<i style="margin-right:0;margin-left:3px;font-size:11px">週</i></span><span class="ev-date">卡在 <b class="stk-at">${x.u?`${x.r} ${x.u}`:`${x.w} kg × ${x.r}`}</b> · ${fmtDate(x.from)}</span><span class="ev-note">之後練了 ${x.times} 次</span></div>`;
   }).join('')+(rows.length>5?moreBtn('data-stuck'):''):'<div class="empty-hint">目前沒有卡關的動作</div>';
   moreSync('data-stuck');
 }
@@ -3503,7 +3509,7 @@ function renderBench(){
   box.innerHTML=names.map(n=>{
     const u=bu[n],b=best[n],g=goals[n],ok=b&&g&&b.r>=g;
     const val=g?`<em>${b?b.r:0}</em>/ ${g} ${u}`:b?`<em>${b.r}</em>${u}`:'';
-    const sub=ok?'✓ 已達標':b?(g?`還差 ${g-b.r} ${u} · 最佳 ${b.date}`:'點一下設定目標'):'還沒有紀錄';
+    const sub=ok?TROPHY_SVG+'已達標':b?(g?`還差 ${g-b.r} ${u} · 最佳 ${b.date}`:'點一下設定目標'):'還沒有紀錄';
     return`<div class="bn-row${ok?' ok':''}" data-ex="${htmlEsc(n)}" onclick="setBenchGoal(this.dataset.ex)"><div class="bn-top"><b>${htmlEsc(n)}</b><span class="bn-val">${val}</span>${b?`<button class="bn-go" aria-label="看走勢" onclick="event.stopPropagation();openTrendFor(this.closest('.bn-row').dataset.ex,BENCH)">›</button>`:''}</div>${g?`<div class="bn-bar"><i style="width:${Math.min(100,(b?b.r:0)/g*100)}%"></i></div>`:''}<div class="bn-sub">${sub}</div></div>`;
   }).join('');
 }
