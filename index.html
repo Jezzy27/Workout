@@ -253,7 +253,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 @keyframes modalBg{from{background:rgba(44,31,26,0)}}
 .modal{background:var(--cream);border-radius:24px 24px 0 0;padding:20px;padding-bottom:max(24px,env(safe-area-inset-bottom));width:100%;max-height:min(80vh,calc(var(--vvh,100vh) - 24px));overflow-y:auto;animation:modalUp .28s cubic-bezier(.25,.46,.45,.94) both}
 /* 鍵盤跳出時，視窗下緣到鍵盤之間補上同色底，不透出後面的頁面 */
-.modal-under{position:absolute;top:calc(100% - 1px);left:0;right:0;height:70vh;background:var(--cream)}
+.modal-under{position:absolute;top:calc(100% - 1px);left:0;right:0;height:70vh;background:var(--cream);max-width:480px;margin:0 auto}
+/* 寬螢幕：底部視窗最寬 480px、置中 */
+.modal-bg{justify-content:center}
+.modal{max-width:480px}
+/* 疊層：後面的視窗往後縮一點，上面的小視窗滑上來 */
+#modal>.modal{transform-origin:50% 100%;transition:scale .34s cubic-bezier(.25,.46,.45,.94),border-radius .34s}
+#modal.stacked>.modal{scale:.93;border-radius:24px}
+#modal2{z-index:101;background:rgba(44,31,26,.28)}
 .mp-note{font-size:11px;color:var(--muted);opacity:.85;line-height:1.45;padding-left:4px}
 .modal-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:16px}
 .modal h3{font-size:17px;font-weight:500;color:var(--text);margin-bottom:0;flex-shrink:0}
@@ -978,6 +985,18 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
   </div>
   <div class="modal-under"></div>
 </div>
+<!-- 疊在上面的小視窗（動作資料庫裡的新增、編輯、移動、刪除確認）：後面的視窗縮小留著 -->
+<div class="modal-bg modal-stack" id="modal2" style="display:none" onclick="closeSub(event)">
+  <div class="modal">
+    <div class="modal-grab"></div>
+    <div class="modal-title-row">
+      <h3 id="modal2-title"></h3>
+      <div id="modal2-title-tags"></div>
+    </div>
+    <div id="modal2-body"></div>
+  </div>
+  <div class="modal-under"></div>
+</div>
 
 <script>
 // ── Supabase ──
@@ -1551,9 +1570,9 @@ const ASK_ICON={
   out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
   inp:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="8 11 12 15 16 11"/><line x1="12" y1="3" x2="12" y2="15"/>'
 };
-function askBox({title,icon,msg,sub,ok,cancel,danger,yes,no}){
-  _ask={yes,no};
-  showModal(title,`
+function askBox({title,icon,msg,sub,ok,cancel,danger,yes,no,stack}){
+  _ask={yes,no,stack};
+  (stack?showSub:showModal)(title,`
     <div class="ask">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ASK_ICON[icon||'del']}</svg>
       <div class="ask-msg">${msg}</div>${sub?`<div class="ask-sub">${sub}</div>`:''}
@@ -1563,7 +1582,7 @@ function askBox({title,icon,msg,sub,ok,cancel,danger,yes,no}){
       <button class="m-ok${danger?' danger':''}" onclick="askGo(1)">${ok}</button>
     </div>`);
 }
-function askGo(y){const a=_ask;_ask=null;closeModal();const f=a&&(y?a.yes:a.no);if(f)f();}
+function askGo(y){const a=_ask;_ask=null;if(a&&a.stack)closeSub();else closeModal();const f=a&&(y?a.yes:a.no);if(f)f();}
 function askDelete(msg,sub,yes,no){haptic();askBox({title:'確認刪除',msg,sub,ok:'確認刪除',danger:true,yes,no});}
 function confirmDelInBody(date){askDelete(`確定刪除 <strong>${date}</strong> 的紀錄？`,'刪除後無法復原',()=>delInBody(date));}
 function delInBody(date){saveInBody(loadInBody().filter(r=>r.date!==date));closeModal();renderInBody();showToast('已刪除');}
@@ -2397,6 +2416,7 @@ function manageDB(restoreScroll){
     sc.addEventListener('scroll',()=>{_dbLastScroll=sc.scrollTop;},{passive:true});
     dbBindDrag(sc);
   }
+  if(subOpen())closeSub(); // 從疊層小視窗回來：後面的清單已更新，小視窗滑下去
 }
 function dbRowInfo(el){
   const row=el.closest('.db-ex-row'),zone=el.closest('.db-cat-zone');
@@ -2629,8 +2649,8 @@ function addMuscleFromSettings(){
   const groups=MUSCLE_PRESETS.map(([g,ms])=>`<div class="mp-group"><div class="mp-g">${g}</div><div class="mp-chips">${ms.map(m=>db[m]
     ?`<span class="mp-chip has">${m} ✓</span>`
     :`<button class="mp-chip" onclick="confirmAddMuscleS('${m}')">＋ ${m}</button>`).join('')}</div></div>`).join('');
-  showModal('新增肌群',`${groups}<div class="mp-tip">「臀腿」＝ 臀部＋股四頭＋腿後側，二選一使用：想粗略記錄選「臀腿」，想細分選後三個。「背部」已包含下背與斜方肌，同理。</div><div class="modal-btns"><button class="m-cancel" onclick="manageDB()">返回</button></div>`);
-  const tg=document.getElementById('modal-title-tags');
+  showSub('新增肌群',`${groups}<div class="mp-tip">「臀腿」＝ 臀部＋股四頭＋腿後側，二選一使用：想粗略記錄選「臀腿」，想細分選後三個。「背部」已包含下背與斜方肌，同理。</div><div class="modal-btns"><button class="m-cancel" onclick="closeSub()">返回</button></div>`);
+  const tg=document.getElementById(subOpen()?'modal2-title-tags':'modal-title-tags');
   tg.innerHTML='<div class="mp-note">肌群已對應熱力圖部位，記錄後就會在分析頁亮起</div>';tg.style.cssText='flex:1;align-self:center';
 }
 function confirmAddMuscleS(v){
@@ -2638,7 +2658,7 @@ function confirmAddMuscleS(v){
   const db=loadDB();if(!db[v])db[v]={'器械':[],'自由重量':[]};saveDB(db);renderSettings();manageDB();
 }
 function addExFromSettings(m,c){
-  showModal(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱" data-autofocus>${TYPE_SEG('kg')}<div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmAddExS('${m}','${c}')">新增</button></div>`);
+  showSub(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱" data-autofocus>${TYPE_SEG('kg')}<div class="modal-btns"><button class="m-cancel" onclick="closeSub()">取消</button><button class="m-ok" onclick="confirmAddExS('${m}','${c}')">新增</button></div>`);
 }
 function confirmAddExS(m,c){
   const v=document.getElementById('e-inp').value.trim();if(!v)return;
@@ -2654,7 +2674,7 @@ function moveExPrompt(m,c,e){
       options.push({muscle,cat});
     });
   });
-  showModal(`移動「${e}」`,`
+  showSub(`移動「${e}」`,`
     <div style="font-size:13px;color:var(--muted);margin-bottom:10px">選擇目標分類</div>
     <div class="modal-list" style="max-height:260px">
       ${options.map(o=>`<div class="modal-item" style="cursor:pointer" onclick="moveEx('${m}','${c}','${e}','${o.muscle}','${o.cat}')">
@@ -2662,10 +2682,10 @@ function moveExPrompt(m,c,e){
         <span style="font-size:13px;color:var(--coral)">移過去</span>
       </div>`).join('')}
     </div>
-    <div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button></div>`);
+    <div class="modal-btns"><button class="m-cancel" onclick="closeSub()">取消</button></div>`);
 }
 function renameExPrompt(m,c,e){
-  showModal(`編輯「${e}」`,`<input class="modal-input" id="ren-inp" placeholder="新名稱" value="${e}" data-autofocus>${TYPE_SEG(exType(e))}<div class="modal-btns"><button class="m-cancel" onclick="manageDB()">取消</button><button class="m-ok" onclick="confirmRenameEx('${m}','${c}','${e}')">確認</button></div>`);
+  showSub(`編輯「${e}」`,`<input class="modal-input" id="ren-inp" placeholder="新名稱" value="${e}" data-autofocus>${TYPE_SEG(exType(e))}<div class="modal-btns"><button class="m-cancel" onclick="closeSub()">取消</button><button class="m-ok" onclick="confirmRenameEx('${m}','${c}','${e}')">確認</button></div>`);
 }
 function confirmRenameEx(m,c,oldName){
   const newName=document.getElementById('ren-inp').value.trim(),t=tySel();
@@ -2710,9 +2730,9 @@ function showToast(msg,ms){
   t.textContent=msg;t.classList.add('show');
   clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),ms||2500);
 }
-function confirmDelExFromSettings(m,c,e){askDelete(`確定刪除「<strong>${e}</strong>」？`,'會從動作資料庫移除',()=>delExS(m,c,e),()=>manageDB());}
+function confirmDelExFromSettings(m,c,e){haptic();askBox({title:'確認刪除',msg:`確定刪除「<strong>${e}</strong>」？`,sub:'會從動作資料庫移除',ok:'確認刪除',danger:true,stack:true,yes:()=>delExS(m,c,e)});}
 function delExS(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderSettings();manageDB();}
-function confirmDelMuscle(m){askDelete(`確定刪除「<strong>${m}</strong>」？`,'這個肌群底下的動作會一起刪除',()=>delMuscleS(m),()=>manageDB());}
+function confirmDelMuscle(m){haptic();askBox({title:'確認刪除',msg:`確定刪除「<strong>${m}</strong>」？`,sub:'這個肌群底下的動作會一起刪除',ok:'確認刪除',danger:true,stack:true,yes:()=>delMuscleS(m)});}
 function delMuscleS(m){const db=loadDB();delete db[m];saveDB(db);renderSettings();manageDB();}
 function renderSettings(){
   const emailEl=document.getElementById('settings-email');
@@ -2875,16 +2895,52 @@ function showModal(title,body){
 if(window.visualViewport){
   const vv=window.visualViewport;
   const fitModal=()=>{
-    const m=document.getElementById('modal');if(!m)return;
-    m.style.top=vv.offsetTop+'px';m.style.height=vv.height+'px';m.style.bottom='auto';
-    m.style.setProperty('--vvh',vv.height+'px');
+    ['modal','modal2'].forEach(id=>{const m=document.getElementById(id);if(!m)return;
+      m.style.top=vv.offsetTop+'px';m.style.height=vv.height+'px';m.style.bottom='auto';
+      m.style.setProperty('--vvh',vv.height+'px');});
   };
   vv.addEventListener('resize',fitModal);vv.addEventListener('scroll',fitModal);
+}
+// 疊層小視窗：底下有開著的視窗就疊在上面（後面那個縮小留著，關掉後原封不動、捲動位置也還在）；沒有就當一般視窗開
+let _sClose=null;
+function subOpen(){const m=document.getElementById('modal2');return!!m&&m.style.display!=='none'&&!_sClose;}
+function showSub(title,body){
+  const m1=document.getElementById('modal');
+  if(m1.style.display==='none'||_mClose){showModal(title,body);return;}
+  const m=document.getElementById('modal2');
+  if(m.style.display!=='none')hideSub();
+  document.getElementById('modal2-title').textContent=title;
+  const tg=document.getElementById('modal2-title-tags');tg.innerHTML='';tg.style.cssText='';
+  const mb=document.getElementById('modal2-body');mb.innerHTML=body;
+  m.style.display='flex';m1.classList.add('stacked');
+  const af=mb.querySelector('[data-autofocus]');if(af){af.focus();if(af.value)af.select();}
+}
+function closeSub(e){
+  const m=document.getElementById('modal2');
+  if(e&&e.target!==m)return;
+  if(m.style.display==='none'){closeModal();return;} // 沒疊層（當一般視窗開的）就照一般關法
+  if(_sClose)return;
+  if(document.activeElement)document.activeElement.blur();
+  const sh=m.querySelector('.modal'),un=m.querySelector('.modal-under');
+  const dist=Math.ceil(Math.max(sh.offsetHeight,window.innerHeight-sh.getBoundingClientRect().top))+'px';
+  m.style.animation='none';m.style.transition='background .24s ease-out';m.style.background='rgba(44,31,26,0)';
+  [sh,un].forEach(x=>{x.style.transition='translate .26s cubic-bezier(.35,.2,.7,.9)';x.style.translate='0 '+dist;x.style.pointerEvents='none';});
+  document.getElementById('modal').classList.remove('stacked');
+  _sClose=setTimeout(hideSub,300);
+}
+function hideSub(){
+  if(_sClose){clearTimeout(_sClose);_sClose=null;}
+  const m=document.getElementById('modal2');if(!m)return;
+  const sh=m.querySelector('.modal'),un=m.querySelector('.modal-under');
+  m.style.display='none';m.style.background=m.style.transition=m.style.animation='';
+  [sh,un].forEach(x=>{x.style.transition=x.style.translate=x.style.pointerEvents='';});
+  document.getElementById('modal').classList.remove('stacked');
 }
 // 關閉：視窗往下滑出、背景淡掉；接著馬上開另一個視窗則直接換內容，跳到別頁則立刻收掉（見 go）
 let _mClose=null; // 收起動畫進行中：{timer,t}
 function hideModal(){
   if(_mClose){clearTimeout(_mClose.timer);_mClose=null;}
+  hideSub();
   const m=document.getElementById('modal'),sh=m.querySelector('.modal'),un=m.querySelector('.modal-under');
   m.style.display='none';m.style.background=m.style.transition=m.style.animation='';
   [sh,un].forEach(x=>{x.style.transition=x.style.translate=x.style.pointerEvents='';});
@@ -2905,8 +2961,8 @@ function closeModal(e){
 }
 // 往下拉關閉：按住拉桿／標題一定可拉；其他地方要等裡面的清單已捲到最上面才算拉視窗（否則是正常捲動）
 // 用 CSS translate（和開啟動畫用的 transform 互不干擾）
-(function(){
-  const bg=document.getElementById('modal'),sh=bg&&bg.querySelector('.modal');if(!sh)return;
+function sheetDrag(id,hide,onGo){
+  const bg=document.getElementById(id),sh=bg&&bg.querySelector('.modal');if(!sh)return;
   let y0=0,t0=0,dy=0,mode=null,lastY=0,lastT=0,vel=0;
   const atTop=el=>{for(let n=el;n&&n!==bg;n=n.parentElement){if(n.scrollHeight>n.clientHeight+1&&n.scrollTop>0)return false;}return true;};
   sh.addEventListener('touchstart',e=>{
@@ -2932,8 +2988,8 @@ function closeModal(e){
     mode=null;
     if(dy>sh.offsetHeight*0.25||vel>0.6){
       sh.style.transition='translate .22s ease-in';sh.style.translate='0 100%';
-      bg.style.transition='background .22s';bg.style.background='rgba(44,31,26,0)';
-      setTimeout(()=>{if(document.activeElement)document.activeElement.blur();hideModal();},220);
+      bg.style.transition='background .22s';bg.style.background='rgba(44,31,26,0)';if(onGo)onGo();
+      setTimeout(()=>{if(document.activeElement)document.activeElement.blur();hide();},220);
     }else{
       sh.style.transition='translate .25s cubic-bezier(.3,1.2,.5,1)';sh.style.translate='0 0';
       bg.style.transition='background .25s';bg.style.background='';
@@ -2941,7 +2997,9 @@ function closeModal(e){
     }
   };
   sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
-})();
+}
+sheetDrag('modal',()=>hideModal());
+sheetDrag('modal2',()=>hideSub(),()=>document.getElementById('modal').classList.remove('stacked'));
 
 // ══ 分享圖：取景器 + 框 ══
 // 人形肌群圖（只畫右半邊 x>=100，左半邊鏡像；正面、背面各一個 200×420 的座標系）
