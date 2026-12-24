@@ -318,9 +318,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cx-row,.ty-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:8px 6px 8px 14px;border-radius:12px;background:var(--card);border:.5px solid var(--border)}
 .cx-row span,.ty-row>span{font-size:13px;color:var(--muted);flex-shrink:0}
 .cx-row select{flex:1;min-width:0;border:none;background:none;font-size:15px;color:var(--text);font-family:inherit;text-align:right;text-align-last:right;outline:none;padding:4px 8px 4px 0}
-.ty-seg{flex:1;display:flex;gap:2px;padding:2px;border-radius:9px;background:rgba(92,64,51,.06)}
-.ty-seg button{flex:1;border:none;background:none;border-radius:7px;padding:6px 0;font-size:12.5px;color:var(--muted);font-family:inherit;white-space:nowrap;-webkit-tap-highlight-color:transparent}
-.ty-seg button.on{background:#fff;color:var(--coral);font-weight:600;box-shadow:0 1px 3px rgba(92,64,51,.12)}
+.ty-seg.vol-toggle{flex:1;margin:0;padding:2px;border-radius:10px}
+.ty-seg .vol-toggle-btn{padding:6px 0;border-radius:8px;white-space:nowrap}
+.ty-seg .vt-pill{top:2px;bottom:2px;border-radius:8px}
 .cg-val{display:flex;align-items:baseline;gap:4px}
 .cg-val .nval{width:80px;text-align:center;font-size:22px;font-weight:600}
 .cg-val span{font-size:13px;color:var(--muted)}
@@ -1285,7 +1285,7 @@ function exType(n){return exTypes()[n]||'kg';}
 function exUnits(){const u={};Object.entries(exTypes()).forEach(([k,t])=>{if(t==='次'||t==='秒')u[k]=t;});return u;} // 只有次數／秒數型：{動作:'次'|'秒'}
 function saveDC(patch){const c=loadDataCards()||{};localStorage.setItem('wt_data_cards',JSON.stringify({...c,...patch}));if(typeof syncSettings==='function')syncSettings();}
 function setExType(n,t){const m={...((loadDataCards()||{}).exTypes||{})};if(t===(DEFAULT_EX_TYPES[n]||'kg'))delete m[n];else m[n]=t;saveDC({exTypes:m});}
-const TYPE_SEG=t=>`<div class="ty-row"><span>記錄方式</span><div class="ty-seg" id="ty-seg">${[['kg','重量×次數'],['次','次數'],['秒','秒數']].map(([k,l])=>`<button type="button" data-t="${k}" class="${k===t?'on':''}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))">${l}</button>`).join('')}</div></div>`;
+const TYPE_SEG=t=>`<div class="ty-row"><span>記錄方式</span><div class="vol-toggle ty-seg" id="ty-seg">${[['kg','重量×次數'],['次','次數'],['秒','秒數']].map(([k,l])=>`<button type="button" data-t="${k}" class="vol-toggle-btn${k===t?' on':''}" onclick="this.parentNode.querySelectorAll('.vol-toggle-btn').forEach(b=>b.classList.toggle('on',b===this));placeToggle(this.parentNode,true)">${l}</button>`).join('')}</div></div>`;
 const tySel=()=>document.querySelector('#ty-seg .on')?.dataset.t||'kg';
 // 指標挑戰的專屬符號：金色小獎盃
 const TROPHY_SVG='<svg class="trophy" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11v6.5a5.5 5.5 0 0 1-11 0z" fill="currentColor"/><path d="M6.5 5H4.2a2.8 2.8 0 0 0 3 4.4M17.5 5h2.3a2.8 2.8 0 0 1-3 4.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M10.8 14.6h2.4v3.6h-2.4z" fill="currentColor"/><rect x="7.5" y="18" width="9" height="3" rx="1.2" fill="currentColor"/></svg>';
@@ -2887,6 +2887,7 @@ function showModal(title,body){
   }
   document.getElementById('modal-title').textContent=title;document.getElementById('modal-title-tags').innerHTML='';document.getElementById('modal-title-tags').style.cssText='';
   const mb=document.getElementById('modal-body');mb.innerHTML=body;document.getElementById('modal').style.display='flex';
+  mb.querySelectorAll('.vol-toggle').forEach(t=>placeToggle(t));
   // 要打字的視窗：在點擊當下立刻聚焦，iPhone 才會跳出鍵盤（延遲聚焦只會選取文字、不出鍵盤）
   const af=mb.querySelector('[data-autofocus]');
   if(af){af.focus();if(af.value)af.select();}
@@ -2913,6 +2914,7 @@ function showSub(title,body){
   const tg=document.getElementById('modal2-title-tags');tg.innerHTML='';tg.style.cssText='';
   const mb=document.getElementById('modal2-body');mb.innerHTML=body;
   m.style.display='flex';m1.classList.add('stacked');
+  mb.querySelectorAll('.vol-toggle').forEach(t=>placeToggle(t));
   const af=mb.querySelector('[data-autofocus]');if(af){af.focus();if(af.value)af.select();}
 }
 function closeSub(e){
