@@ -310,8 +310,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .bg-date input{flex:1;min-width:0;border:none;background:none;font-size:15px;color:var(--text);font-family:inherit;text-align:right;outline:none;-webkit-appearance:none;appearance:none;min-height:24px}
 .bg-clr{border:none;background:none;font-size:12px;color:var(--coral);padding:4px 0 4px 6px;font-family:inherit;flex-shrink:0}
 .bc-sub .late{color:var(--coral)}
+.bc-mid small{letter-spacing:-.2px;white-space:nowrap}
 .bc-add .bc-ring{display:flex;align-items:center;justify-content:center}
-.bc-plus{width:76px;height:76px;border-radius:50%;border:1.5px dashed rgba(224,90,58,.35);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--coral);background:rgba(224,90,58,.03)}
+.bc-plus{width:54px;height:54px;border-radius:50%;border:1.5px dashed rgba(224,90,58,.35);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--coral);background:rgba(224,90,58,.03)}
 .bc-add .bc-name{color:var(--coral)}
 .prname .trophy{margin:0 0 0 4px;width:12px;height:12px}
 .dt-name b+.trophy{margin:0 0 0 4px;width:11px;height:11px}
@@ -326,25 +327,26 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cg-val span{font-size:13px;color:var(--muted)}
 .m-del{color:var(--coral)!important}
 .bench-card{padding:0;overflow:hidden;border:none;box-shadow:0 2px 4px rgba(224,90,58,.06),0 10px 26px rgba(224,90,58,.13)}
-.bc-head{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:15px 16px 16px;color:#fff;background:linear-gradient(120deg,#F2B84B 0%,#EE8A47 58%,#E05A3A 100%)}
-.bc-head::after{content:'';position:absolute;right:92px;top:-10px;width:70px;height:70px;opacity:.14;transform:rotate(14deg);background:var(--trophy-w) center/contain no-repeat;pointer-events:none}
+.bc-head{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 13px;color:#fff;background:linear-gradient(120deg,#F2B84B 0%,#EE8A47 58%,#E05A3A 100%)}
+.bc-head::after{content:'';position:absolute;right:92px;top:-8px;width:56px;height:56px;opacity:.14;transform:rotate(14deg);background:var(--trophy-w) center/contain no-repeat;pointer-events:none}
 .bc-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:5px;position:relative}
 .bc-title .trophy{color:#fff;width:15px;height:15px;margin:0}
 .bc-sum{font-size:11.5px;color:rgba(255,255,255,.9);position:relative;font-variant-numeric:tabular-nums}
 .bc-sum b{font-size:13px;font-weight:600;color:#fff}
-#data-bench{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 4px;padding:18px 8px 16px}
+#data-bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 2px;padding:14px 6px 12px}
 .bc-item{display:flex;flex-direction:column;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bc-ring{position:relative;width:88px;height:88px}
+.bc-ring{position:relative;width:62px;height:62px}
 .bc-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .bc-ring .arc{transition:stroke-dashoffset 1.1s cubic-bezier(.25,.8,.25,1)}
 .bc-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.bc-mid b{font-family:ui-rounded,'SF Pro Rounded',-apple-system,sans-serif;font-size:24px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
-.bc-mid small{margin-top:4px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bc-mid b{font-family:ui-rounded,'SF Pro Rounded',-apple-system,sans-serif;font-size:17px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.bc-mid small{margin-top:2px;font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums}
 .bc-item.none .bc-mid b{color:#C9BDB5}
-.bc-name{margin-top:9px;font-size:13px;font-weight:500;color:var(--text);display:flex;align-items:center;max-width:100%}
+.bc-name{margin-top:7px;font-size:11.5px;font-weight:500;color:var(--text);display:flex;align-items:center;max-width:100%}
 .bc-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bc-name .bn-go{margin:-8px -6px -8px 0;padding:0 0 0 4px}
-.bc-sub{margin-top:3px;font-size:11px;color:var(--muted);text-align:center}
+.bc-sub{margin-top:2px;font-size:10px;line-height:1.35;color:var(--muted);text-align:center;padding:0 2px}
+.bc-dl{display:inline-block;white-space:nowrap}
 .bc-item.ok .bc-sub{color:#C98A12;font-weight:500}
 .bc-item.ok .bc-sub .trophy{width:11px;height:11px}
 .bn-row{padding:11px 0;border-bottom:.5px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -3639,7 +3641,7 @@ function challenges(){
 }
 function chalGoals(){const o={};challenges().forEach(x=>{o[x.n]=x.g;});return o;}
 function byLeft(d){if(!d)return null;const p=d.split('-');return Math.round((new Date(+p[0],p[1]-1,+p[2])-today0())/864e5);}
-const byText=n=>n==null?'':n>0?`剩 ${n} 天`:n===0?'今天截止':`已過 ${-n} 天`;
+const byText=n=>n==null?'':n>0?`${n} 天`:n===0?'今天截止':`過 ${-n} 天`; // 卡片一排 4 格，說明要短
 const r1=v=>Math.round(v*10)/10;
 // 每個動作的最佳：次數／秒數型取最多的 r；重量型取有做到 ≥1 下的最大重量
 function chalBest(n){
@@ -3655,11 +3657,11 @@ function renderBench(){
   box.style.display='';
   box.innerHTML=rows.map((x,i)=>{
     const{n,u,b,g}=x,ok=b!=null&&b>=g,pct=b?Math.min(1,b/g):0,left=byLeft(x.by);
-    const mid=b!=null?`<b>${b}</b><small>/ ${g} ${u}</small>`:`<b>—</b><small>目標 ${g} ${u}</small>`;
-    const dl=left==null?'':` · <span${left<0?' class="late"':''}>${byText(left)}</span>`;
-    const sub=ok?TROPHY_SVG+'已達標':b==null?'還沒有紀錄'+dl:`還差 ${r1(g-b)} ${u}`+dl;
+    const mid=`<b>${b!=null?b:'—'}</b><small>/ ${g}${u==='kg'?'kg':' '+u}</small>`; // 圓環小，kg 不空格
+    const dl=left==null?'':` <span class="bc-dl${left<0?' late':''}">· ${byText(left)}</span>`; // 太長就整段換到下一行
+    const sub=ok?TROPHY_SVG+'已達標':b==null?'尚無紀錄'+dl:`差 ${r1(g-b)} ${u}`+dl;
     return`<div class="bc-item${ok?' ok':''}${b!=null?'':' none'}" onclick="editChallenge(${i})">
-      <div class="bc-ring"><svg width="88" height="88" viewBox="0 0 88 88"><defs><linearGradient id="bcg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2B84B"/><stop offset="1" stop-color="#E05A3A"/></linearGradient></defs>
+      <div class="bc-ring"><svg width="62" height="62" viewBox="0 0 88 88"><defs><linearGradient id="bcg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2B84B"/><stop offset="1" stop-color="#E05A3A"/></linearGradient></defs>
         <circle cx="44" cy="44" r="${R}" fill="none" stroke="rgba(92,64,51,${b!=null?.07:.14})" stroke-width="6"${b!=null?'':' stroke-dasharray="3 5"'}/>
         ${pct>0?`<circle class="arc" cx="44" cy="44" r="${R}" fill="none" stroke="url(#bcg${i})" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-pct)}"/>`:''}</svg>
         <div class="bc-mid">${mid}</div></div>
