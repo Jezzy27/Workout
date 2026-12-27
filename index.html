@@ -1671,6 +1671,18 @@ const moTitle=k=>`${Math.floor(k/12)} 年 ${k%12+1} 月`;
 function chartSum(text,cls){const el=document.getElementById('pr-chart-sum');if(!el)return;
   el.className='chart-sum'+(cls?' '+cls:'');el.textContent=text||'';el.style.display=text?'':'none';}
 // first/last：{k:月份 key, v:數值}；good：進步方向（輔助型越少越好）
+// 整體進步：避免最近偶爾一次輕的就翻盤
+// pts：[{k:月份,v:數值}] 依月份排序；mode 'best'＝最早月份 vs 最近 3 個月裡最好的那個月（最大重量）
+// mode 'avg'＝最早 3 個月平均 vs 最近 3 個月平均（訓練量）；兩段不重疊
+function longSumPts(pts,unit,mode,lowerBetter){
+  if(pts.length<2)return chartSum('');
+  const fK=pts[0].k,lK=pts[pts.length-1].k,recent=pts.filter(p=>p.k>=lK-2&&p.k>fK);
+  if(!recent.length)return chartSum('');
+  const rMin=recent[0].k,early=mode==='avg'?pts.filter(p=>p.k<=fK+2&&p.k<rMin):[pts[0]];
+  const avg=a=>a.reduce((x,p)=>x+p.v,0)/a.length;
+  const rv=mode==='avg'?avg(recent):(lowerBetter?Math.min:Math.max)(...recent.map(p=>p.v));
+  longSum({k:fK,v:avg(early)},{k:lK,v:rv},unit,mode==='avg',lowerBetter);
+}
 function longSum(first,last,unit,pct,lowerBetter){
   if(!first||first.k===last.k)return chartSum('');
   const n=last.k-first.k,d=pct?Math.round((last.v-first.v)/first.v*100):Math.round((last.v-first.v)*10)/10;
@@ -1766,7 +1778,7 @@ function drawVolLong(){
     const v=(e.sets||[]).reduce((a,x)=>a+(parseFloat(x.w)||0)*(parseInt(x.r)||0),0);if(v)tot[k]=(tot[k]||0)+v;});});
   const hist=Object.keys(tot).map(Number).sort((a,b)=>a-b).map(k=>{const days=k===nowK?now.getDate():new Date(Math.floor(k/12),k%12+1,0).getDate();
     return{k,date:`${Math.floor(k/12)}/${k%12+1}/1`,w:Math.round(tot[k]/Math.max(1,days/7))};});
-  if(hist.length)longSum({k:hist[0].k,v:hist[0].w},{k:hist[hist.length-1].k,v:hist[hist.length-1].w},'kg',true,false);else chartSum('');
+  longSumPts(hist.map(h=>({k:h.k,v:h.w})),'kg','avg',false);
   const cv=document.getElementById('prChart');
   if(!hist.length){prChartInst=null;const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);return;}
   const sampled=hist,c='#E05A3A',rgb='224,90,58';
@@ -2451,7 +2463,7 @@ function showPRChart(name,exMap,fromRender){
   let sampled;
   if(long){const mo=new Map();hh.forEach(h=>{const k=moKey(dayOf(h.date)),o=mo.get(k);if(!o||(isAssistChart?h.w<o.w:h.w>o.w))mo.set(k,{...h,mo:k});});sampled=[...mo.keys()].sort((a,b)=>a-b).map(k=>mo.get(k));}
   else{const f=w8From();sampled=hh.filter(h=>dayOf(h.date)>=f);}
-  if(long&&sampled.length)longSum({k:sampled[0].mo,v:sampled[0].w},{k:sampled[sampled.length-1].mo,v:sampled[sampled.length-1].w},cu||'kg',false,isAssistChart);else chartSum('');
+  if(long)longSumPts(sampled.map(h=>({k:h.mo,v:h.w})),cu||'kg','best',isAssistChart);else chartSum('');
   chartEmpty(sampled.length?'':'近 8 週沒有紀錄');
   if(!sampled.length){prChartInst=null;if(!fromRender)renderPR();return;}
   const xh=crosshair(sampled.map(h=>h.date),cu||'kg'),lastI=sampled.length-1;
