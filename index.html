@@ -208,6 +208,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .chart-card{margin:8px 20px;background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 4px rgba(92,64,51,.05),0 12px 30px rgba(92,64,51,.12)}
 #s-pr .pr-sticky{padding-bottom:16px}
 .chart-card-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:10px}
+.chart-card-title.has-seg{display:flex;justify-content:space-between;align-items:center}
 .pr-cards{padding:0 20px;display:flex;flex-direction:column;gap:10px}
 .prcard{background:#F1EDE9;border-radius:14px;padding:10px 15px;border:.5px solid transparent;position:relative;transition:background .2s,box-shadow .2s;cursor:pointer;display:flex;justify-content:space-between;align-items:center;-webkit-tap-highlight-color:transparent}
 .prcard.selected{background:#fff;border-color:transparent;box-shadow:0 2px 4px rgba(92,64,51,.05),0 10px 24px rgba(92,64,51,.1)}
@@ -1613,6 +1614,9 @@ function saveDraftAndLeave(){autoSaveDraft();go('s-home');}
 let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
 let workoutDate='',curMuscle='',session={};
 let selectedEx=null,prChartInst=null,prFilter='',_openSwipe=null,prMode='pr',volWeekIdx=7,_volWeeks=[],_volData={};
+// 訓練量卡片右上：近 8 週（長條）／長期（折線，跟最大重量折線同做法：只取有練的週，最多 10 點）
+let volRange=localStorage.getItem('wt_vol_range')==='long'?'long':'w8';
+function setVolRange(r){if(r===volRange)return;volRange=r;localStorage.setItem('wt_vol_range',r);document.querySelectorAll('#seg-vol .vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.r===r));placeToggle(document.getElementById('seg-vol'),true);renderVolume();}
 function setMode(m){
   prMode=m;volWeekIdx=7;
   document.querySelectorAll('.vol-toggle-btn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));syncToggles(true);
@@ -1620,7 +1624,7 @@ function setMode(m){
 }
 function changeVolWeek(delta){
   volWeekIdx=Math.max(0,Math.min(7,volWeekIdx+delta));
-  if(prChartInst){
+  if(prChartInst&&volRange==='w8'){
     prChartInst.data.datasets[0].backgroundColor=_volWeeks.map((_,i)=>i===volWeekIdx?'#E05A3A':'rgba(224,90,58,0.25)');
     prChartInst.update('none');
   }
@@ -1670,9 +1674,17 @@ function renderVolume(){
   const labels=weeks.map((w,i)=>i===weeks.length-1?'本週':`${w.getMonth()+1}/${w.getDate()}`);
   const chartData=weeks.map(w=>Math.round(volumeData[w.getTime()]?.[prFilter]?.total||0));
   document.getElementById('pr-chart-card').style.display='block';
-  document.getElementById('pr-chart-title').textContent=`${prFilter} 週訓練量`;
+  // 標題：肌群名稱＋右上「近 8 週｜長期」（已經有切換鈕就只換名稱，膠囊才滑得動）
+  const tt=document.getElementById('pr-chart-title');
+  if(!tt.querySelector('#seg-vol')){
+    tt.className='chart-card-title has-seg';
+    tt.innerHTML=`<span id="vol-t"></span><div class="vol-toggle sm" id="seg-vol">${[['w8','近 8 週'],['long','長期']].map(([k,l])=>`<button class="vol-toggle-btn${k===volRange?' on':''}" data-r="${k}" onclick="setVolRange('${k}')">${l}</button>`).join('')}</div>`;
+    requestAnimationFrame(()=>placeToggle(document.getElementById('seg-vol')));
+  }
+  document.getElementById('vol-t').textContent=prFilter;
   const ctx=document.getElementById('prChart').getContext('2d');
   if(prChartInst)prChartInst.destroy();
+  if(volRange==='long'){drawVolLong(volumeData);renderVolCards();return;}
   // 與折線圖同風格：未選的週為淡漸層、選中的週實心橘＋光暈、淡虛線格線、灰咖啡色刻度
   const barBg=c=>{const{ctx:g,chartArea:a}=c.chart;const sel=c.dataIndex===volWeekIdx;if(!a)return sel?'#E05A3A':'rgba(224,90,58,0.2)';
     const gr=g.createLinearGradient(0,a.top,0,a.bottom);
@@ -1687,6 +1699,28 @@ function renderVolume(){
     plugins:[xh.plugin,{id:'barGlow',beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor='rgba(224,90,58,0.28)';g.shadowBlur=10;g.shadowOffsetY=4;},afterDatasetDraw(ch){ch.ctx.restore();}}],
     options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:8}},plugins:{legend:{display:false},tooltip:xh.tooltip},scales:{y:{beginAtZero:true,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10},callback:v=>v>=1000?`${(v/1000).toFixed(1)}k`:v}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0}}}}});
   renderVolCards();
+}
+function drawVolLong(volumeData){
+  const hist=Object.keys(volumeData).map(Number).sort((a,b)=>a-b)
+    .map(k=>({k,w:Math.round(volumeData[k]?.[prFilter]?.total||0)})).filter(h=>h.w>0)
+    .map(h=>{const d=new Date(h.k);return{d,date:`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`,w:h.w};});
+  const cv=document.getElementById('prChart');
+  if(!hist.length){prChartInst=null;const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);return;}
+  // 跟最大重量一樣最多 10 點、頭尾保留；但中間每段取「平均」而不是最大（訓練量取最大會整條被墊高）
+  const sampled=hist.length<=10?hist:(()=>{const mid=hist.slice(1,-1),n=8,sz=mid.length/n,out=[hist[0]];
+    for(let i=0;i<n;i++){const b=mid.slice(Math.floor(i*sz),Math.floor((i+1)*sz));if(!b.length)continue;const m=b[Math.floor(b.length/2)];out.push({...m,w:Math.round(b.reduce((a,x)=>a+x.w,0)/b.length),n:b.length,d0:b[0].d,d1:b[b.length-1].d});}
+    out.push(hist[hist.length-1]);return out;})(),c='#E05A3A',rgb='224,90,58';
+  const chartBg=x=>{const{ctx:g,chartArea:a}=x.chart;if(!a)return`rgba(${rgb},0.1)`;const gr=g.createLinearGradient(0,a.top,0,a.bottom);gr.addColorStop(0,`rgba(${rgb},0.26)`);gr.addColorStop(1,`rgba(${rgb},0)`);return gr;};
+  const xh=crosshair(sampled.map(h=>h.date),'kg');
+  const weekRange=w=>{const e=new Date(w);e.setDate(e.getDate()+6);return`${w.getMonth()+1}/${w.getDate()} – ${e.getMonth()+1}/${e.getDate()}`;};
+  const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
+  xh.tooltip.callbacks={title:it=>{const h=sampled[it[0].dataIndex];if(h.n>1){const e=new Date(h.d1);e.setDate(e.getDate()+6);return`${md(h.d0)} – ${md(e)}`;}return`${h.d.getFullYear()} · ${weekRange(h.d)}`;},
+    label:it=>{const h=sampled[it.dataIndex];return`${h.n>1?'平均每週 ':''}${it.parsed.y.toLocaleString()} kg`;}};
+  const last=sampled.length-1;
+  prChartInst=new Chart(cv.getContext('2d'),{type:'line',data:{labels:sampled.map(h=>fmtChartDate(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:c,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:x=>x.dataIndex===last?c:'#fff',pointBorderColor:c,pointBorderWidth:2,pointRadius:x=>x.dataIndex===last?5.5:3,pointHoverRadius:x=>x.dataIndex===last?5.5:3,pointHoverBackgroundColor:x=>x.dataIndex===last?c:'#fff',pointHoverBorderColor:c,pointHoverBorderWidth:2,fill:true}]},plugins:[xh.plugin,{id:'glow',
+    beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor=`rgba(${rgb},0.35)`;g.shadowBlur=10;g.shadowOffsetY=4;},
+    afterDatasetDraw(ch){const g=ch.ctx;g.restore();const pt=ch.getDatasetMeta(0).data[last];if(!pt)return;g.save();g.beginPath();g.arc(pt.x,pt.y,10,0,Math.PI*2);g.strokeStyle=`rgba(${rgb},0.22)`;g.lineWidth=4;g.stroke();g.restore();}
+  }],options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'},tooltip:xh.tooltip},scales:{y:{beginAtZero:false,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10},callback:v=>v>=1000?`${(v/1000).toFixed(1)}k`:v}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
 }
 function renderVolCards(){
   const weeks=_volWeeks,volumeData=_volData;
@@ -2344,7 +2378,7 @@ function showPRChart(name,exMap,fromRender){
   const card=document.getElementById('pr-chart-card');
   card.style.display='block';
   const isAssistChart0=loadAssist().includes(name),cu=exUnits()[name],goal=(cu||!isAssistChart0)&&chalGoals()[name],isAssistChart=!cu&&loadAssist().includes(name);
-  document.getElementById('pr-chart-title').textContent=name;
+  {const tt=document.getElementById('pr-chart-title');tt.className='chart-card-title';tt.textContent=name;}
   const ctx=document.getElementById('prChart').getContext('2d');
   if(prChartInst)prChartInst.destroy();
   const chartColor=isAssistChart?'#2D7D4F':'#E05A3A';
