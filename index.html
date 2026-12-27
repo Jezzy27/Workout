@@ -211,7 +211,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .chart-card-title.has-seg{display:flex;justify-content:space-between;align-items:center}
 .ct-l{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1;margin-right:8px}
 #vol-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.chart-sum{font-size:11px;font-weight:500;color:#A89A92;white-space:nowrap;flex-shrink:0}.chart-sum.up{color:var(--green)}.chart-sum.down{color:var(--coral)}
+
 .pr-cards{padding:0 20px;display:flex;flex-direction:column;gap:10px}
 .prcard{background:#F1EDE9;border-radius:14px;padding:10px 15px;border:.5px solid transparent;position:relative;transition:background .2s,box-shadow .2s;cursor:pointer;display:flex;justify-content:space-between;align-items:center;-webkit-tap-highlight-color:transparent}
 .prcard.selected{background:#fff;border-color:transparent;box-shadow:0 2px 4px rgba(92,64,51,.05),0 10px 24px rgba(92,64,51,.1)}
@@ -1655,7 +1655,7 @@ function chartTitle(text){
   const tt=document.getElementById('pr-chart-title');
   if(!tt.querySelector('#seg-vol')){
     tt.className='chart-card-title has-seg';
-    tt.innerHTML=`<span class="ct-l"><span id="vol-t"></span><span id="pr-chart-sum" class="chart-sum" style="display:none"></span></span><div class="vol-toggle sm" id="seg-vol">${[['w8','近 8 週'],['long','長期']].map(([k,l])=>`<button class="vol-toggle-btn${k===volRange?' on':''}" data-r="${k}" onclick="setVolRange('${k}')">${l}</button>`).join('')}</div>`;
+    tt.innerHTML=`<span class="ct-l"><span id="vol-t"></span></span><div class="vol-toggle sm" id="seg-vol">${[['w8','近 8 週'],['long','長期']].map(([k,l])=>`<button class="vol-toggle-btn${k===volRange?' on':''}" data-r="${k}" onclick="setVolRange('${k}')">${l}</button>`).join('')}</div>`;
     requestAnimationFrame(()=>placeToggle(document.getElementById('seg-vol')));
   }
   document.getElementById('vol-t').textContent=text;
@@ -1664,32 +1664,9 @@ function chartTitle(text){
 const mondayOf=d=>{const m=new Date(d);m.setDate(m.getDate()-((m.getDay()+6)%7));m.setHours(0,0,0,0);return m;};
 function w8From(){const m=mondayOf(new Date());m.setDate(m.getDate()-49);return m;}
 const wkRange=w=>{const e=new Date(w);e.setDate(e.getDate()+6);return`${w.getFullYear()} · ${w.getMonth()+1}/${w.getDate()} – ${e.getMonth()+1}/${e.getDate()}`;};
-// 長期：每月一個點；左上小字比較第一個月和最近一個月
-const moKey=d=>d.getFullYear()*12+d.getMonth(),moDate=k=>new Date(Math.floor(k/12),k%12,1);
+// 長期：每月一個點
+const moKey=d=>d.getFullYear()*12+d.getMonth();
 const moTitle=k=>`${Math.floor(k/12)} 年 ${k%12+1} 月`;
-// 進步小字放在標題名稱右邊（不另佔一行，切換時卡片高度不變）
-function chartSum(text,cls){const el=document.getElementById('pr-chart-sum');if(!el)return;
-  el.className='chart-sum'+(cls?' '+cls:'');el.textContent=text||'';el.style.display=text?'':'none';}
-// first/last：{k:月份 key, v:數值}；good：進步方向（輔助型越少越好）
-// 整體進步：避免最近偶爾一次輕的就翻盤
-// pts：[{k:月份,v:數值}] 依月份排序；mode 'best'＝最早月份 vs 最近 3 個月裡最好的那個月（最大重量）
-// mode 'avg'＝最早 3 個月平均 vs 最近 3 個月平均（訓練量）；兩段不重疊
-function longSumPts(pts,unit,mode,lowerBetter){
-  if(pts.length<2)return chartSum('');
-  const fK=pts[0].k,lK=pts[pts.length-1].k,recent=pts.filter(p=>p.k>=lK-2&&p.k>fK);
-  if(!recent.length)return chartSum('');
-  const rMin=recent[0].k,early=mode==='avg'?pts.filter(p=>p.k<=fK+2&&p.k<rMin):[pts[0]];
-  const avg=a=>a.reduce((x,p)=>x+p.v,0)/a.length;
-  const rv=mode==='avg'?avg(recent):(lowerBetter?Math.min:Math.max)(...recent.map(p=>p.v));
-  longSum({k:fK,v:avg(early)},{k:lK,v:rv},unit,mode==='avg',lowerBetter);
-}
-function longSum(first,last,unit,pct,lowerBetter){
-  if(!first||first.k===last.k)return chartSum('');
-  const n=last.k-first.k,d=pct?Math.round((last.v-first.v)/first.v*100):Math.round((last.v-first.v)*10)/10;
-  if(!d)return chartSum(`跟 ${n} 個月前持平`,'flat');
-  const good=lowerBetter?d<0:d>0,sg=d>0?'+':'';
-  chartSum(`比 ${n} 個月前 ${d>0?'↑':'↓'} ${sg}${d}${pct?'%':' '+unit}`,good?'up':'down');
-}
 function chartEmpty(msg){const cv=document.getElementById('prChart');let el=document.getElementById('pr-chart-empty');
   if(!el){el=document.createElement('div');el.id='pr-chart-empty';el.className='empty-hint';el.style.cssText='padding:46px 0';cv.after(el);}
   el.textContent=msg||'';el.style.display=msg?'':'none';cv.style.display=msg?'none':'';}
@@ -1757,7 +1734,6 @@ function renderVolume(){
   const ctx=document.getElementById('prChart').getContext('2d');
   if(prChartInst)prChartInst.destroy();
   if(volRange==='long'){drawVolLong();renderVolCards();return;}
-  chartSum('');
   // 與折線圖同風格：未選的週為淡漸層、選中的週實心橘＋光暈、淡虛線格線、灰咖啡色刻度
   const barBg=c=>{const{ctx:g,chartArea:a}=c.chart;const sel=c.dataIndex===volWeekIdx;if(!a)return sel?'#E05A3A':'rgba(224,90,58,0.2)';
     const gr=g.createLinearGradient(0,a.top,0,a.bottom);
@@ -1780,7 +1756,6 @@ function drawVolLong(){
     const v=(e.sets||[]).reduce((a,x)=>a+(parseFloat(x.w)||0)*(parseInt(x.r)||0),0);if(v)tot[k]=(tot[k]||0)+v;});});
   const hist=Object.keys(tot).map(Number).sort((a,b)=>a-b).map(k=>{const days=k===nowK?now.getDate():new Date(Math.floor(k/12),k%12+1,0).getDate();
     return{k,date:`${Math.floor(k/12)}/${k%12+1}/1`,w:Math.round(tot[k]/Math.max(1,days/7))};});
-  longSumPts(hist.map(h=>({k:h.k,v:h.w})),'kg','avg',false);
   const cv=document.getElementById('prChart');
   if(!hist.length){prChartInst=null;const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);return;}
   const sampled=hist,c='#E05A3A',rgb='224,90,58';
@@ -2465,7 +2440,6 @@ function showPRChart(name,exMap,fromRender){
   let sampled;
   if(long){const mo=new Map();hh.forEach(h=>{const k=moKey(dayOf(h.date)),o=mo.get(k);if(!o||(isAssistChart?h.w<o.w:h.w>o.w))mo.set(k,{...h,mo:k});});sampled=[...mo.keys()].sort((a,b)=>a-b).map(k=>mo.get(k));}
   else{const f=w8From();sampled=hh.filter(h=>dayOf(h.date)>=f);}
-  if(long)longSumPts(sampled.map(h=>({k:h.mo,v:h.w})),cu||'kg','best',isAssistChart);else chartSum('');
   chartEmpty(sampled.length?'':'近 8 週沒有紀錄');
   if(!sampled.length){prChartInst=null;if(!fromRender)renderPR();return;}
   const xh=crosshair(sampled.map(h=>h.date),cu||'kg'),lastI=sampled.length-1;
