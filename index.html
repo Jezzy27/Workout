@@ -209,6 +209,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 #s-pr .pr-sticky{padding-bottom:16px}
 .chart-card-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:10px}
 .chart-card-title.has-seg{display:flex;justify-content:space-between;align-items:center}
+.chart-sum{font-size:11.5px;font-weight:500;margin:-4px 0 2px;color:#A89A92}.chart-sum.up{color:var(--green)}.chart-sum.down{color:var(--coral)}
 .pr-cards{padding:0 20px;display:flex;flex-direction:column;gap:10px}
 .prcard{background:#F1EDE9;border-radius:14px;padding:10px 15px;border:.5px solid transparent;position:relative;transition:background .2s,box-shadow .2s;cursor:pointer;display:flex;justify-content:space-between;align-items:center;-webkit-tap-highlight-color:transparent}
 .prcard.selected{background:#fff;border-color:transparent;box-shadow:0 2px 4px rgba(92,64,51,.05),0 10px 24px rgba(92,64,51,.1)}
@@ -1661,6 +1662,20 @@ function chartTitle(text){
 const mondayOf=d=>{const m=new Date(d);m.setDate(m.getDate()-((m.getDay()+6)%7));m.setHours(0,0,0,0);return m;};
 function w8From(){const m=mondayOf(new Date());m.setDate(m.getDate()-49);return m;}
 const wkRange=w=>{const e=new Date(w);e.setDate(e.getDate()+6);return`${w.getFullYear()} · ${w.getMonth()+1}/${w.getDate()} – ${e.getMonth()+1}/${e.getDate()}`;};
+// 長期：每月一個點；左上小字比較第一個月和最近一個月
+const moKey=d=>d.getFullYear()*12+d.getMonth(),moDate=k=>new Date(Math.floor(k/12),k%12,1);
+const moTitle=k=>`${Math.floor(k/12)} 年 ${k%12+1} 月`;
+function chartSum(text,cls){const cv=document.getElementById('prChart');let el=document.getElementById('pr-chart-sum');
+  if(!el){el=document.createElement('div');el.id='pr-chart-sum';cv.before(el);}
+  el.className='chart-sum'+(cls?' '+cls:'');el.textContent=text||'';el.style.display=text?'':'none';}
+// first/last：{k:月份 key, v:數值}；good：進步方向（輔助型越少越好）
+function longSum(first,last,unit,pct,lowerBetter){
+  if(!first||first.k===last.k)return chartSum('');
+  const n=last.k-first.k,d=pct?Math.round((last.v-first.v)/first.v*100):Math.round((last.v-first.v)*10)/10;
+  if(!d)return chartSum(`跟 ${n} 個月前持平`,'flat');
+  const good=lowerBetter?d<0:d>0,sg=d>0?'+':'';
+  chartSum(`比 ${n} 個月前 ${d>0?'↑':'↓'} ${sg}${d}${pct?'%':' '+unit}`,good?'up':'down');
+}
 function chartEmpty(msg){const cv=document.getElementById('prChart');let el=document.getElementById('pr-chart-empty');
   if(!el){el=document.createElement('div');el.id='pr-chart-empty';el.className='empty-hint';el.style.cssText='padding:46px 0';cv.after(el);}
   el.textContent=msg||'';el.style.display=msg?'':'none';cv.style.display=msg?'none':'';}
@@ -1725,7 +1740,8 @@ function renderVolume(){
   chartTitle(prFilter);chartEmpty('');
   const ctx=document.getElementById('prChart').getContext('2d');
   if(prChartInst)prChartInst.destroy();
-  if(volRange==='long'){drawVolLong(volumeData);renderVolCards();return;}
+  if(volRange==='long'){drawVolLong();renderVolCards();return;}
+  chartSum('');
   // 與折線圖同風格：未選的週為淡漸層、選中的週實心橘＋光暈、淡虛線格線、灰咖啡色刻度
   const barBg=c=>{const{ctx:g,chartArea:a}=c.chart;const sel=c.dataIndex===volWeekIdx;if(!a)return sel?'#E05A3A':'rgba(224,90,58,0.2)';
     const gr=g.createLinearGradient(0,a.top,0,a.bottom);
@@ -1741,16 +1757,20 @@ function renderVolume(){
     options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:8}},plugins:{legend:{display:false},tooltip:xh.tooltip},scales:{y:{beginAtZero:true,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10},callback:v=>v>=1000?`${(v/1000).toFixed(1)}k`:v}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0}}}}});
   renderVolCards();
 }
-function drawVolLong(volumeData){
-  const hist=Object.keys(volumeData).map(Number).sort((a,b)=>a-b)
-    .map(k=>({k,w:Math.round(volumeData[k]?.[prFilter]?.total||0)})).filter(h=>h.w>0)
-    .map(h=>{const d=new Date(h.k);return{d,date:`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`,w:h.w};});
+function drawVolLong(){
+  // 每月一個點：當月總訓練量 ÷ 當月週數（本月只算到今天），＝平均每週訓練量
+  const map=exMuscleMap(),assist=loadAssist(),tot={},now=new Date(),nowK=moKey(now);
+  loadLogs().forEach(l=>{const d=dayOf(l.date),k=moKey(d);(l.exercises||[]).forEach(e=>{if(assist.includes(e.name)||(map[e.name]||'其他')!==prFilter)return;
+    const v=(e.sets||[]).reduce((a,x)=>a+(parseFloat(x.w)||0)*(parseInt(x.r)||0),0);if(v)tot[k]=(tot[k]||0)+v;});});
+  const hist=Object.keys(tot).map(Number).sort((a,b)=>a-b).map(k=>{const days=k===nowK?now.getDate():new Date(Math.floor(k/12),k%12+1,0).getDate();
+    return{k,date:`${Math.floor(k/12)}/${k%12+1}/1`,w:Math.round(tot[k]/Math.max(1,days/7))};});
+  if(hist.length)longSum({k:hist[0].k,v:hist[0].w},{k:hist[hist.length-1].k,v:hist[hist.length-1].w},'kg',true,false);else chartSum('');
   const cv=document.getElementById('prChart');
   if(!hist.length){prChartInst=null;const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);return;}
   const sampled=hist,c='#E05A3A',rgb='224,90,58';
   const chartBg=x=>{const{ctx:g,chartArea:a}=x.chart;if(!a)return`rgba(${rgb},0.1)`;const gr=g.createLinearGradient(0,a.top,0,a.bottom);gr.addColorStop(0,`rgba(${rgb},0.26)`);gr.addColorStop(1,`rgba(${rgb},0)`);return gr;};
   const xh=crosshair(sampled.map(h=>h.date),'kg');
-  xh.tooltip.callbacks={title:it=>wkRange(sampled[it[0].dataIndex].d),label:it=>`${it.parsed.y.toLocaleString()} kg`};
+  xh.tooltip.callbacks={title:it=>moTitle(sampled[it[0].dataIndex].k),label:it=>`AVG ${it.parsed.y.toLocaleString()} kg`};
   const last=sampled.length-1;
   prChartInst=new Chart(cv.getContext('2d'),{type:'line',data:{labels:sampled.map(h=>fmtChartDate(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:c,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:x=>x.dataIndex===last?c:'#fff',pointBorderColor:c,pointBorderWidth:2,pointRadius:x=>x.dataIndex===last?5.5:0,pointHoverRadius:x=>x.dataIndex===last?5.5:4,pointHoverBackgroundColor:x=>x.dataIndex===last?c:'#fff',pointHoverBorderColor:c,pointHoverBorderWidth:2,fill:true}]},plugins:[xh.plugin,{id:'glow',
     beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor=`rgba(${rgb},0.35)`;g.shadowBlur=10;g.shadowOffsetY=4;},
@@ -2427,14 +2447,15 @@ function showPRChart(name,exMap,fromRender){
   // 近 8 週：每一次訓練一個點；長期：每週取一個點（那週最好的），只畫線、保留最後一點。次數／秒數型畫次數
   const hh=cu?data.history.map(h=>({...h,w:h.r})):data.history,long=volRange==='long';
   let sampled;
-  if(long){const wk=new Map();hh.forEach(h=>{const k=+mondayOf(dayOf(h.date)),o=wk.get(k);if(!o||(isAssistChart?h.w<o.w:h.w>o.w))wk.set(k,{...h,wk:new Date(k)});});sampled=[...wk.keys()].sort((a,b)=>a-b).map(k=>wk.get(k));}
+  if(long){const mo=new Map();hh.forEach(h=>{const k=moKey(dayOf(h.date)),o=mo.get(k);if(!o||(isAssistChart?h.w<o.w:h.w>o.w))mo.set(k,{...h,mo:k});});sampled=[...mo.keys()].sort((a,b)=>a-b).map(k=>mo.get(k));}
   else{const f=w8From();sampled=hh.filter(h=>dayOf(h.date)>=f);}
+  if(long&&sampled.length)longSum({k:sampled[0].mo,v:sampled[0].w},{k:sampled[sampled.length-1].mo,v:sampled[sampled.length-1].w},cu||'kg',false,isAssistChart);else chartSum('');
   chartEmpty(sampled.length?'':'近 8 週沒有紀錄');
   if(!sampled.length){prChartInst=null;if(!fromRender)renderPR();return;}
   const xh=crosshair(sampled.map(h=>h.date),cu||'kg'),lastI=sampled.length-1;
-  if(long)xh.tooltip.callbacks.title=it=>wkRange(sampled[it[0].dataIndex].wk);
+  if(long)xh.tooltip.callbacks.title=it=>moTitle(sampled[it[0].dataIndex].mo);
   const md=d=>{const p=d.split('/');return`${+p[1]}/${+p[2]}`;};
-  prChartInst=new Chart(ctx,{type:'line',data:{labels:sampled.map(h=>long?fmtChartDate(h.date):md(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:chartColor,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointBorderColor:chartColor,pointBorderWidth:2,pointRadius:c=>c.dataIndex===lastI?5.5:long?0:3,pointHoverRadius:c=>c.dataIndex===lastI?5.5:long?4:3,pointHoverBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointHoverBorderColor:chartColor,pointHoverBorderWidth:2,fill:true}]},plugins:[xh.plugin,{id:'glow',
+  prChartInst=new Chart(ctx,{type:'line',data:{labels:sampled.map(h=>long?fmtChartDate(`${Math.floor(h.mo/12)}/${h.mo%12+1}/1`):md(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:chartColor,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointBorderColor:chartColor,pointBorderWidth:2,pointRadius:c=>c.dataIndex===lastI?5.5:long?0:3,pointHoverRadius:c=>c.dataIndex===lastI?5.5:long?4:3,pointHoverBackgroundColor:c=>c.dataIndex===sampled.length-1?chartColor:'#fff',pointHoverBorderColor:chartColor,pointHoverBorderWidth:2,fill:true}]},plugins:[xh.plugin,{id:'glow',
     // 指標的目標：虛線＋右上小字
     beforeDatasetsDraw(ch){if(!goal)return;const g=ch.ctx,a=ch.chartArea,y=ch.scales.y.getPixelForValue(goal);if(y<a.top-1||y>a.bottom+1)return;
       g.save();g.setLineDash([4,4]);g.strokeStyle='rgba(92,64,51,0.3)';g.lineWidth=1;g.beginPath();g.moveTo(a.left,y);g.lineTo(a.right,y);g.stroke();
