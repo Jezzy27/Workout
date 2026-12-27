@@ -1715,7 +1715,7 @@ function drawVolLong(volumeData){
   const weekRange=w=>{const e=new Date(w);e.setDate(e.getDate()+6);return`${w.getMonth()+1}/${w.getDate()} – ${e.getMonth()+1}/${e.getDate()}`;};
   const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
   xh.tooltip.callbacks={title:it=>{const h=sampled[it[0].dataIndex];if(h.n>1){const e=new Date(h.d1);e.setDate(e.getDate()+6);return`${md(h.d0)} – ${md(e)}`;}return`${h.d.getFullYear()} · ${weekRange(h.d)}`;},
-    label:it=>{const h=sampled[it.dataIndex];return`${h.n>1?'平均每週 ':''}${it.parsed.y.toLocaleString()} kg`;}};
+    label:it=>{const h=sampled[it.dataIndex];return`${h.n>1?'AVG ':''}${it.parsed.y.toLocaleString()} kg`;}};
   const last=sampled.length-1;
   prChartInst=new Chart(cv.getContext('2d'),{type:'line',data:{labels:sampled.map(h=>fmtChartDate(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:c,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:x=>x.dataIndex===last?c:'#fff',pointBorderColor:c,pointBorderWidth:2,pointRadius:x=>x.dataIndex===last?5.5:3,pointHoverRadius:x=>x.dataIndex===last?5.5:3,pointHoverBackgroundColor:x=>x.dataIndex===last?c:'#fff',pointHoverBorderColor:c,pointHoverBorderWidth:2,fill:true}]},plugins:[xh.plugin,{id:'glow',
     beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor=`rgba(${rgb},0.35)`;g.shadowBlur=10;g.shadowOffsetY=4;},
