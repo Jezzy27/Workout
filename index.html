@@ -599,6 +599,7 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .day-row>.dt{padding:12px 8px;font-size:11.5px}
 .day-row>.dt.lt-up,.day-row>.dt.lt-down{font-weight:500}
 .lt-up{color:var(--green)}.lt-down{color:var(--coral)}.lt-flat{color:#A89A92}
+.lt-avgup{color:var(--green);opacity:.75}.lt-avgdown{color:var(--coral);opacity:.75}
 .day-row>.dc{padding-right:8px;font-size:11.5px;color:#A89A92}
 .day-row>.dw{justify-content:flex-end;font-family:ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:14.5px;font-weight:600;color:var(--text)}
 .day-row>.dw i{font-style:normal;position:relative;top:1px;font-size:10px;font-weight:500;color:#A89A92;margin:0 3px 0 1.5px}
@@ -2195,17 +2196,21 @@ function delExercise(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e)
 
 // 單次訓練的最佳一組：一般動作取最重，輔助型取最輕（輔助越少越強）；同重量取次數最多
 function dayBest(sets,isAssist){
-  const w=(isAssist?Math.min:Math.max)(...sets.map(s=>s.w));
-  return{w,r:Math.max(...sets.filter(s=>s.w===w).map(s=>s.r))};
+  const w=(isAssist?Math.min:Math.max)(...sets.map(s=>s.w)),at=sets.filter(s=>s.w===w).map(s=>+s.r||0);
+  return{w,r:Math.max(...at),avg:at.reduce((a,b)=>a+b,0)/at.length}; // avg：工作重量（當天最重）所有組的平均次數
 }
-// 和上一次比：重量不同比重量，重量一樣比次數（趨勢頁、當日訓練共用；cls：up 綠、down 橘、flat 淺灰）
+// 和上一次比：重量不同比重量，重量一樣比最好一組的次數；都一樣再比同重量各組的平均次數 AVG
+// （趨勢頁、當日訓練共用；cls：up 綠、down 橘、avgup／avgdown 淡綠／淡橘、flat 淺灰）
+// 破 PR 只認 up，AVG 進步不算 PR
 function liftTrend(cur,prev,isAssist,unit){
   if(!prev)return{trend:'',cls:''};
   const dw=Math.round((cur.w-prev.w)*10)/10,dr=cur.r-prev.r,sg=n=>(n>0?'+':'')+n;
-  if(unit)return dr?{cls:dr>0?'up':'down',trend:`${dr>0?'↑':'↓'} ${sg(dr)} ${unit}`}:{cls:'flat',trend:'持平'};
+  const avg=()=>{const da=cur.avg!=null&&prev.avg!=null?Math.round((cur.avg-prev.avg)*10)/10:0;
+    return da?{cls:da>0?'avgup':'avgdown',trend:`AVG ${sg(da)} ${unit||'下'}`}:{cls:'flat',trend:'持平'};};
+  if(unit)return dr?{cls:dr>0?'up':'down',trend:`${dr>0?'↑':'↓'} ${sg(dr)} ${unit}`}:avg();
   if(dw){const good=isAssist?dw<0:dw>0;return{cls:good?'up':'down',trend:isAssist?`輔助 ${sg(dw)}kg`:`${good?'↑':'↓'} ${sg(dw)}kg`};}
   if(dr)return{cls:dr>0?'up':'down',trend:`${dr>0?'↑':'↓'} ${sg(dr)} 下`};
-  return{cls:'flat',trend:'持平'};
+  return avg();
 }
 function renderPR(){
   if(prMode==='volume'){renderVolume();return;}
