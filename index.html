@@ -205,11 +205,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .vol-toggle-btn.on{color:var(--coral);font-weight:500}
 .pr-sticky{position:sticky;top:0;z-index:5;background:var(--cream);padding-bottom:4px;overflow:hidden}
 .home-deco.short{height:200px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 72px,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 72px,#000 55%,transparent 100%)}
-.chart-card{position:relative;margin:8px 20px;background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 4px rgba(92,64,51,.05),0 12px 30px rgba(92,64,51,.12)}
+.chart-card{margin:8px 20px;background:var(--card);border-radius:16px;padding:14px;box-shadow:0 2px 4px rgba(92,64,51,.05),0 12px 30px rgba(92,64,51,.12)}
 #s-pr .pr-sticky{padding-bottom:16px}
 .chart-card-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:10px}
 .chart-card-title.has-seg{display:flex;justify-content:space-between;align-items:center}
-.chart-sum{position:absolute;font-size:11.5px;font-weight:500;line-height:16px;color:#A89A92;pointer-events:none}.chart-sum.up{color:var(--green)}.chart-sum.down{color:var(--coral)}
+.ct-l{display:flex;align-items:baseline;gap:8px;min-width:0;flex:1;margin-right:8px}
+#vol-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.chart-sum{font-size:11px;font-weight:500;color:#A89A92;white-space:nowrap;flex-shrink:0}.chart-sum.up{color:var(--green)}.chart-sum.down{color:var(--coral)}
 .pr-cards{padding:0 20px;display:flex;flex-direction:column;gap:10px}
 .prcard{background:#F1EDE9;border-radius:14px;padding:10px 15px;border:.5px solid transparent;position:relative;transition:background .2s,box-shadow .2s;cursor:pointer;display:flex;justify-content:space-between;align-items:center;-webkit-tap-highlight-color:transparent}
 .prcard.selected{background:#fff;border-color:transparent;box-shadow:0 2px 4px rgba(92,64,51,.05),0 10px 24px rgba(92,64,51,.1)}
@@ -1653,7 +1655,7 @@ function chartTitle(text){
   const tt=document.getElementById('pr-chart-title');
   if(!tt.querySelector('#seg-vol')){
     tt.className='chart-card-title has-seg';
-    tt.innerHTML=`<span id="vol-t"></span><div class="vol-toggle sm" id="seg-vol">${[['w8','近 8 週'],['long','長期']].map(([k,l])=>`<button class="vol-toggle-btn${k===volRange?' on':''}" data-r="${k}" onclick="setVolRange('${k}')">${l}</button>`).join('')}</div>`;
+    tt.innerHTML=`<span class="ct-l"><span id="vol-t"></span><span id="pr-chart-sum" class="chart-sum" style="display:none"></span></span><div class="vol-toggle sm" id="seg-vol">${[['w8','近 8 週'],['long','長期']].map(([k,l])=>`<button class="vol-toggle-btn${k===volRange?' on':''}" data-r="${k}" onclick="setVolRange('${k}')">${l}</button>`).join('')}</div>`;
     requestAnimationFrame(()=>placeToggle(document.getElementById('seg-vol')));
   }
   document.getElementById('vol-t').textContent=text;
@@ -1665,10 +1667,9 @@ const wkRange=w=>{const e=new Date(w);e.setDate(e.getDate()+6);return`${w.getFul
 // 長期：每月一個點；左上小字比較第一個月和最近一個月
 const moKey=d=>d.getFullYear()*12+d.getMonth(),moDate=k=>new Date(Math.floor(k/12),k%12,1);
 const moTitle=k=>`${Math.floor(k/12)} 年 ${k%12+1} 月`;
-function chartSum(text,cls){const cv=document.getElementById('prChart');let el=document.getElementById('pr-chart-sum');
-  if(!el){el=document.createElement('div');el.id='pr-chart-sum';cv.before(el);}
-  el.className='chart-sum'+(cls?' '+cls:'');el.textContent=text||'';el.style.display=text?'':'none';
-  el.style.top=cv.offsetTop+'px';el.style.left=cv.offsetLeft+'px';} // 浮在圖表頂端留白（長期的圖表往下讓 10px），卡片高度不變
+// 進步小字放在標題名稱右邊（不另佔一行，切換時卡片高度不變）
+function chartSum(text,cls){const el=document.getElementById('pr-chart-sum');if(!el)return;
+  el.className='chart-sum'+(cls?' '+cls:'');el.textContent=text||'';el.style.display=text?'':'none';}
 // first/last：{k:月份 key, v:數值}；good：進步方向（輔助型越少越好）
 function longSum(first,last,unit,pct,lowerBetter){
   if(!first||first.k===last.k)return chartSum('');
@@ -1776,7 +1777,7 @@ function drawVolLong(){
   prChartInst=new Chart(cv.getContext('2d'),{type:'line',data:{labels:sampled.map(h=>fmtChartDate(h.date)),datasets:[{data:sampled.map(h=>h.w),borderColor:c,backgroundColor:chartBg,tension:0.4,cubicInterpolationMode:'monotone',borderWidth:2.5,pointBackgroundColor:x=>x.dataIndex===last?c:'#fff',pointBorderColor:c,pointBorderWidth:2,pointRadius:x=>x.dataIndex===last?5.5:0,pointHoverRadius:x=>x.dataIndex===last?5.5:4,pointHoverBackgroundColor:x=>x.dataIndex===last?c:'#fff',pointHoverBorderColor:c,pointHoverBorderWidth:2,fill:true}]},plugins:[xh.plugin,{id:'glow',
     beforeDatasetDraw(ch){const g=ch.ctx;g.save();g.shadowColor=`rgba(${rgb},0.35)`;g.shadowBlur=10;g.shadowOffsetY=4;},
     afterDatasetDraw(ch){const g=ch.ctx;g.restore();const pt=ch.getDatasetMeta(0).data[last];if(!pt)return;g.save();g.beginPath();g.arc(pt.x,pt.y,10,0,Math.PI*2);g.strokeStyle=`rgba(${rgb},0.22)`;g.lineWidth=4;g.stroke();g.restore();}
-  }],options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:24,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'},tooltip:xh.tooltip},scales:{y:{beginAtZero:false,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10},callback:v=>v>=1000?`${(v/1000).toFixed(1)}k`:v}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
+  }],options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'},tooltip:xh.tooltip},scales:{y:{beginAtZero:false,grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10},callback:v=>v>=1000?`${(v/1000).toFixed(1)}k`:v}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
 }
 function renderVolCards(){
   const weeks=_volWeeks,volumeData=_volData;
@@ -2467,7 +2468,7 @@ function showPRChart(name,exMap,fromRender){
       // 最新一筆外圍一圈淡光暈
       const pt=ch.getDatasetMeta(0).data[sampled.length-1];if(!pt)return;
       g.save();g.beginPath();g.arc(pt.x,pt.y,10,0,Math.PI*2);g.strokeStyle=`rgba(${rgb},0.22)`;g.lineWidth=4;g.stroke();g.restore();}
-  }],options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:long?24:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'},tooltip:xh.tooltip},scales:{y:{beginAtZero:false,reverse:isAssistChart,...(goal?{suggestedMax:goal}:{}),grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10}}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
+  }],options:{responsive:true,events:xh.events,interaction:xh.interaction,layout:{padding:{top:14,right:12}},plugins:{legend:{display:false},filler:{drawTime:'beforeDatasetsDraw'},tooltip:xh.tooltip},scales:{y:{beginAtZero:false,reverse:isAssistChart,...(goal?{suggestedMax:goal}:{}),grid:{color:'rgba(92,64,51,0.07)'},border:{display:false,dash:[4,4]},ticks:{maxTicksLimit:5,color:'#9E8E85',font:{size:10}}},x:{grid:{display:false},border:{color:'rgba(92,64,51,0.12)'},ticks:{font:{size:10},color:'#9E8E85',maxRotation:0,autoSkip:true,maxTicksLimit:6}}}}});
   if(!fromRender)renderPR(); // 圖表已固定在上方，不需再捲動
 }
 
