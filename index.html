@@ -1693,10 +1693,12 @@ function longSum(first,last,unit,pct,lowerBetter){
 function chartEmpty(msg){const cv=document.getElementById('prChart');let el=document.getElementById('pr-chart-empty');
   if(!el){el=document.createElement('div');el.id='pr-chart-empty';el.className='empty-hint';el.style.cssText='padding:46px 0';cv.after(el);}
   el.textContent=msg||'';el.style.display=msg?'':'none';cv.style.display=msg?'none':'';}
+// 切換最大重量／訓練量：記住最大重量選的動作、訓練量選的週（換肌群時 renderPR 會自己退回第一個）
 function setMode(m){
-  prMode=m;volWeekIdx=7;
+  if(m===prMode)return;
+  prMode=m;
   document.querySelectorAll('.vol-toggle-btn[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));syncToggles(true);
-  selectedEx=null;_openSwipe=null;renderPR();
+  _openSwipe=null;renderPR();
 }
 function changeVolWeek(delta){
   volWeekIdx=Math.max(0,Math.min(7,volWeekIdx+delta));
