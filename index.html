@@ -288,6 +288,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .dt-name .muscle-tag{font-size:10px;padding:2px 7px}
 .dt-sets{font-size:13px;font-weight:600;color:var(--coral)}
 .dt-row .dm-bar{grid-column:2/4;height:5px}
+/* 最常練：長條墊在整行後面，第 1 名最深、往下越來越淡 */
+#data-top .dt-row{position:relative;border-bottom:none;padding:10px 12px 10px 4px;margin:3px 0}
+#data-top .dt-row>*:not(.dm-bar){position:relative;z-index:1}
+#data-top .dm-bar.top-bg{grid-area:auto;position:absolute;inset:0;height:auto;background:none;border-radius:11px;z-index:0}
+#data-top .dm-bar.top-bg span{border-radius:11px;background:linear-gradient(90deg,rgba(240,153,122,.30),rgba(224,90,58,.20))}
+#data-top .dt-row:first-child .dm-bar.top-bg span{background:linear-gradient(90deg,rgba(240,153,122,.42),rgba(224,90,58,.30))}
 .dt-more{display:none}
 .data-card .expanded .dt-more{display:grid;animation:dtIn .25s ease both}
 @keyframes dtIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -301,6 +307,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .pr-ev .ev-val i+i{margin-left:0}
 .pr-ev .ev-up{line-height:16px;text-align:right;font-size:11.5px;font-weight:500;color:var(--green)}
 .pr-ev .ev-note{line-height:16px;text-align:right;font-size:11px;color:var(--muted)}
+.pr-ev .ev-spark{display:flex;justify-content:flex-end;align-items:center;height:16px}
+.ev-spark svg{overflow:visible}
 .stk-at{font-weight:500;color:#6B5A50}
 .trophy{display:inline-block;width:12px;height:12px;color:#E0A526;vertical-align:-1.5px;margin-right:3px;flex-shrink:0}
 .mchip .trophy{margin-right:-2px}
@@ -365,6 +373,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .bn-sub{margin-top:6px;font-size:11px;color:var(--muted)}
 .bn-row.ok .bn-sub{color:var(--green)}
 .ls-row{grid-template-columns:minmax(0,1fr) auto 64px;column-gap:8px;padding:10px 0}
+.rc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:2px}
+.rc-chip{display:flex;align-items:baseline;justify-content:space-between;gap:4px;padding:9px 10px;border-radius:12px;border:none;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0;transition:transform .15s}
+.rc-chip:active{transform:scale(.96)}
+.rc-m{font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc-d{font-size:11.5px;font-weight:600;white-space:nowrap;font-family:ui-rounded,'SF Pro Rounded',-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.rc-chip.rest{background:#F3EEEA}.rc-chip.rest .rc-d{color:#A89A92}
+.rc-chip.ready{background:rgba(45,125,79,.09)}.rc-chip.ready .rc-d{color:var(--green)}
+.rc-chip.stale{background:rgba(224,90,58,.10)}.rc-chip.stale .rc-d{color:var(--coral)}
+.rc-chip.never{background:none;box-shadow:inset 0 0 0 1px rgba(92,64,51,.14)}.rc-chip.never .rc-m,.rc-chip.never .rc-d{color:#B5A79F;font-weight:400}
+.rc-legend{display:flex;justify-content:flex-end;gap:12px;margin-top:12px;font-size:10.5px;color:var(--muted)}
+.rc-legend span::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
+.rc-legend .rest::before{background:#D9CFC8}.rc-legend .ready::before{background:var(--green)}.rc-legend .stale::before{background:var(--coral)}
 .ls-row .ls-date{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ls-row .ls-days{text-align:right;font-size:13px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ls-row .ls-days.stale{color:var(--coral);font-weight:600}
@@ -3568,7 +3588,7 @@ function renderTop(animIn){
   const topMax=top.length?top[0][1]:1;
   document.getElementById('data-top').innerHTML=top.length?top.map(([n,c],i)=>{
     const m=exToMuscle[n]||'';
-    return`<div class="dt-row${i>=5?' dt-more':''}" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${mName(htmlEsc(m))}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar"><span style="width:${animIn?0:c/topMax*100}%" data-w="${c/topMax*100}"></span></div></div>`;
+    return`<div class="dt-row${i>=5?' dt-more':''}" data-ex="${htmlEsc(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-rank">${i+1}</span><span class="dt-name"><b>${htmlEsc(n)}</b>${m?`<span class="muscle-tag">${mName(htmlEsc(m))}</span>`:''}</span><span class="dt-sets">${c} 組</span><div class="dm-bar top-bg"><span style="width:${animIn?0:c/topMax*100}%;opacity:${(1-i*0.075).toFixed(2)}" data-w="${c/topMax*100}"></span></div></div>`;
   }).join('')+(top.length>5?moreBtn('data-top'):''):'<div class="empty-hint">還沒有紀錄</div>';
   // 進入分析頁時，長條從 0 依序長到該有的長度
   if(animIn&&top.length)setTimeout(()=>{
@@ -3616,15 +3636,19 @@ const dayOf=ds=>{const p=ds.split('/');return new Date(+p[0],p[1]-1,+p[2]);};
 const today0=()=>{const n=new Date();n.setHours(0,0,0,0);return n;};
 const daysAgo=d=>Math.round((today0()-d)/864e5);
 // 好久沒練：每個肌群距離上次練幾天，最久的在最上面；7 天以上標橘色。沒練過的不列
+// 好久沒練 → 肌群恢復狀態：每個肌群一顆標籤，顏色看距離上次練幾天（0–2 恢復中、3–6 可以練、7+ 好久沒練）
 function renderLastTrained(){
   const map=exMuscleMap(),last={};
   loadLogs().forEach(l=>{const d=dayOf(l.date);if(daysAgo(d)<0)return;
     (l.exercises||[]).forEach(e=>{const m=map[e.name];if(m&&(e.sets||[]).length&&(!last[m]||d>last[m]))last[m]=d;});});
-  const rows=Object.entries(last).map(([m,d])=>({m,d,n:daysAgo(d)})).sort((a,b)=>b.n-a.n);
-  document.getElementById('data-last').innerHTML=rows.length?rows.map(({m,d,n},i)=>
-    `<div class="dt-row ls-row${i>=5?' dt-more':''}" data-m="${htmlEsc(m)}" onclick="openTrendFor('',this.dataset.m)"><span class="dt-name"><b>${mName(htmlEsc(m))}</b></span><span class="ls-date">${d.getFullYear()===new Date().getFullYear()?'':d.getFullYear()+'/'}${d.getMonth()+1}/${d.getDate()}</span><span class="ls-days${n>=7?' stale':''}">${n===0?'今天':n===1?'昨天':n+' 天前'}</span></div>`
-  ).join('')+(rows.length>5?moreBtn('data-last'):''):'<div class="empty-hint">還沒有紀錄</div>';
-  moreSync('data-last');
+  const all=prVisibleMuscles(loadDB());
+  if(!Object.keys(last).length){document.getElementById('data-last').innerHTML='<div class="empty-hint">還沒有紀錄</div>';return;}
+  const rows=all.map(m=>({m,n:last[m]?daysAgo(last[m]):null})).sort((a,b)=>(b.n??1e9)-(a.n??1e9));
+  const st=n=>n==null?'never':n<=2?'rest':n<=6?'ready':'stale';
+  const txt=n=>n==null?'沒練過':n===0?'今天':n===1?'昨天':n+' 天';
+  document.getElementById('data-last').innerHTML=`<div class="rc-grid">${rows.map(({m,n})=>
+    `<button class="rc-chip ${st(n)}" data-m="${htmlEsc(m)}" onclick="openTrendFor('',this.dataset.m)"><span class="rc-m">${htmlEsc(m)}</span><span class="rc-d">${txt(n)}</span></button>`).join('')}</div>
+    <div class="rc-legend"><span class="rest">恢復中</span><span class="ready">可以練</span><span class="stale">好久沒練</span></div>`;
 }
 // 卡關：最近 4 週還有練、但超過 4 週沒破 PR，而且之後至少又練了 3 次；從沒破過的從第一次練算起
 function stuckList(logs){
@@ -3634,14 +3658,22 @@ function stuckList(logs){
   return Object.entries(ex).map(([name,xs])=>{
     xs.sort((a,b)=>a.d-b.d);const ds=xs.map(x=>x.d);
     const p=pr[name],from=p?dayOf(p.date):ds[0],best=p||dayBest(xs[0].sets,assist.includes(name)); // 卡在哪：最近一次 PR，沒破過就是第一次練的最佳組
-    return{name,from,w:best.w,r:best.r,u:exUnits()[name],days:daysAgo(from),times:ds.filter(d=>d>from).length,idle:daysAgo(ds[ds.length-1])};
+    const u=exUnits()[name],as=assist.includes(name),pts=xs.slice(-8).map(x=>{const b=dayBest(x.sets,as);return u?b.r:b.w;}); // 最近 8 次的最佳（走勢線）
+    return{name,from,w:best.w,r:best.r,u,as,pts,prv:u?best.r:best.w,days:daysAgo(from),times:ds.filter(d=>d>from).length,idle:daysAgo(ds[ds.length-1])};
   }).filter(x=>x.days>28&&x.idle<=28&&x.times>=3).sort((a,b)=>b.days-a.days);
+}
+// 卡關小走勢線：最近 8 次的最佳重量（次數／秒數型畫次數），虛線是卡住的 PR 水準
+function sparkSVG(pts,pr,rev){
+  const W=64,H=20,p=3,vals=[...pts,pr],lo=Math.min(...vals),hi=Math.max(...vals),rg=hi-lo||1;
+  const y=v=>hi===lo?H/2:(rev?p+(v-lo)/rg*(H-2*p):H-p-(v-lo)/rg*(H-2*p)),x=i=>pts.length<2?W/2:p+i*(W-2*p)/(pts.length-1);
+  const line=pts.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' '),li=pts.length-1;
+  return`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="0" x2="${W}" y1="${y(pr).toFixed(1)}" y2="${y(pr).toFixed(1)}" stroke="rgba(224,90,58,.35)" stroke-width="1" stroke-dasharray="2 2"/><polyline points="${line}" fill="none" stroke="#B8A89F" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(li).toFixed(1)}" cy="${y(pts[li]).toFixed(1)}" r="2.3" fill="var(--coral)"/></svg>`;
 }
 function renderStuck(){
   const map=exMuscleMap(),rows=stuckList(loadLogs()).slice(0,10);
   document.getElementById('data-stuck').innerHTML=rows.length?rows.map((x,i)=>{
     const m=map[x.name]||'';
-    return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(x.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(x.name)}</b>${m?`<span class="muscle-tag">${mName(htmlEsc(m))}</span>`:''}</span><span class="ev-val">${Math.floor(x.days/7)}<i style="margin-right:0;margin-left:3px;font-size:11px">週</i></span><span class="ev-date">卡在 <b class="stk-at">${x.u?`${x.r} ${x.u}`:`${x.w} kg × ${x.r}`}</b> · ${fmtDate(x.from)}</span><span class="ev-note">之後練了 ${x.times} 次</span></div>`;
+    return`<div class="dt-row pr-ev${i>=5?' dt-more':''}" data-ex="${htmlEsc(x.name)}" data-m="${htmlEsc(m)}" onclick="openTrendFor(this.dataset.ex,this.dataset.m)"><span class="dt-name"><b>${htmlEsc(x.name)}</b>${m?`<span class="muscle-tag">${mName(htmlEsc(m))}</span>`:''}</span><span class="ev-val">${Math.floor(x.days/7)}<i style="margin-right:0;margin-left:3px;font-size:11px">週</i></span><span class="ev-date">卡在 <b class="stk-at">${x.u?`${x.r} ${x.u}`:`${x.w} kg × ${x.r}`}</b> · ${fmtDate(x.from)}</span><span class="ev-spark">${sparkSVG(x.pts,x.prv,x.as)}</span></div>`;
   }).join('')+(rows.length>5?moreBtn('data-stuck'):''):'<div class="empty-hint">目前沒有卡關的動作</div>';
   moreSync('data-stuck');
 }
