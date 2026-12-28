@@ -613,7 +613,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .db-dragging-src{opacity:.25}
 body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important}
 .db-btn-xs,.db-btn-del{display:flex;align-items:center;justify-content:center}
-.db-btn-xs{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 6px;border-radius:6px}
+.db-btn-xs{font-size:12px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 6px;border-radius:6px}.db-btn-xs.db-locked{opacity:.3}
 .db-btn-del{font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 6px}
 .db-drop-hint{font-size:12px;color:var(--muted);text-align:center;padding:6px 0;font-style:italic}
 .pin-row .db-handle{margin:-6px 0;padding:8px 12px 8px 4px}
@@ -2515,7 +2515,7 @@ function manageDB(restoreScroll){
           <span>${m}</span>
         </span>
         <div style="display:flex;gap:4px">
-          <button class="db-btn-xs" onclick="confirmDelMuscle('${dbEsc(m)}')" aria-label="刪除">${TRASH_SVG}</button>
+          <button class="db-btn-xs${Object.values(cats).some(a=>a.length)?' db-locked':''}" onclick="confirmDelMuscle('${dbEsc(m)}')" aria-label="刪除">${TRASH_SVG}</button>
         </div>
       </div>
       ${Object.entries(cats).map(([cat,exs])=>`
@@ -2574,6 +2574,8 @@ function dbSaveFromDOM(){
   const count=d=>Object.values(d).reduce((a,cats)=>a+Object.values(cats).reduce((b,x)=>b+x.length,0),0);
   if(count(db)!==count(old)||Object.keys(db).length!==Object.keys(old).length)return;
   if(JSON.stringify(db)!==JSON.stringify(old))saveDB(db);
+  // 垃圾桶：肌群裡有動作就變淡
+  sc.querySelectorAll('.db-section').forEach(sec=>{const bt=sec.querySelector('.db-muscle-hd .db-btn-xs');if(bt)bt.classList.toggle('db-locked',!!sec.querySelector('.db-ex-row'));});
   // 更新空類別的提示
   sc.querySelectorAll('.db-ex-list').forEach(list=>{
     const has=list.querySelector('.db-ex-row'),hint=list.querySelector('.db-drop-hint');
@@ -2867,8 +2869,10 @@ function showToast(msg,ms){
 }
 function confirmDelExFromSettings(m,c,e){haptic();askBox({title:'確認刪除',msg:`確定刪除「<strong>${e}</strong>」？`,sub:'會從動作資料庫移除',ok:'確認刪除',danger:true,stack:true,yes:()=>delExS(m,c,e)});}
 function delExS(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderSettings();manageDB();}
-function confirmDelMuscle(m){haptic();askBox({title:'確認刪除',msg:`確定刪除「<strong>${m}</strong>」？`,sub:'這個肌群底下的動作會一起刪除',ok:'確認刪除',danger:true,stack:true,yes:()=>delMuscleS(m)});}
-function delMuscleS(m){const db=loadDB();delete db[m];saveDB(db);renderSettings();manageDB();}
+// 肌群裡還有動作就不能刪：動作一起消失的話，舊紀錄會找不到肌群（熱力圖、趨勢篩選都看不到）
+function muscleExCount(m){const c=loadDB()[m]||{};return Object.values(c).reduce((s,a)=>s+a.length,0);}
+function confirmDelMuscle(m){haptic();const n=muscleExCount(m);if(n){showToast(`「${m}」還有 ${n} 個動作，先移到其他肌群或刪除`,3000);return;}askBox({title:'確認刪除',msg:`確定刪除「<strong>${m}</strong>」？`,sub:'肌群裡已經沒有動作，可以放心刪除',ok:'確認刪除',danger:true,stack:true,yes:()=>delMuscleS(m)});}
+function delMuscleS(m){if(muscleExCount(m))return;const db=loadDB();delete db[m];saveDB(db);renderSettings();manageDB();}
 function renderSettings(){
   const emailEl=document.getElementById('settings-email');
   if(emailEl&&_user)emailEl.textContent=_user.email;
