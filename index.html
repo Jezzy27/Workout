@@ -1625,7 +1625,8 @@ const ASK_ICON={
   del:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>',
   cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
   out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
-  inp:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="8 11 12 15 16 11"/><line x1="12" y1="3" x2="12" y2="15"/>'
+  inp:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="8 11 12 15 16 11"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  mrg:'<path d="M6 3v4a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="12" y1="13" x2="12" y2="21"/><polyline points="9 18 12 21 15 18"/>'
 };
 function askBox({title,icon,msg,sub,ok,cancel,danger,yes,no,stack}){
   _ask={yes,no,stack};
@@ -2266,7 +2267,7 @@ function confirmAddCat(m){const v=document.getElementById('c-inp').value.trim();
 function addExercise(m,c){showModal(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱" data-autofocus>${TYPE_SEG('kg')}<div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddEx('${m}','${c}')">新增</button></div>`)}
 function confirmAddEx(m,c){const v=document.getElementById('e-inp').value.trim();if(!v)return;setExType(v,tySel());const db=loadDB();if(!db[m][c].includes(v))db[m][c].push(v);saveDB(db);closeModal();renderExLists()}
 function confirmDelExercise(m,c,e){askDelete(`確定刪除「<strong>${e}</strong>」？`,'會從動作資料庫移除',()=>delExercise(m,c,e));}
-function delExercise(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderExLists()}
+function delExercise(m,c,e){if(exRecordCount(e))return;const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderExLists()}
 
 // 單次訓練的最佳一組：一般動作取最重，輔助型取最輕（輔助越少越強）；同重量取次數最多
 function dayBest(sets,isAssist){
@@ -2828,14 +2829,12 @@ function confirmRenameEx(m,c,oldName){
   const newName=document.getElementById('ren-inp').value.trim(),t=tySel();
   if(!newName)return;
   if(newName===oldName){if(t!==exType(oldName)){setExType(oldName,t);showToast(`「${oldName}」改為${{kg:'重量×次數',次:'次數',秒:'秒數'}[t]}`);}renderSettings();manageDB();return;}
+  // 新名字已經是另一個動作：改成問要不要合併
+  if(exLocate(newName)){askMerge(oldName,newName);return;}
   const db=loadDB();
   db[m][c]=db[m][c].map(x=>x===oldName?newName:x);
   saveDB(db);
-  const logs=loadLogs();
-  const affected=[];
-  logs.forEach(w=>{(w.exercises||[]).forEach(e=>{if(e.name===oldName){e.name=newName;if(!affected.includes(w))affected.push(w);}});});
-  saveLogs(logs);
-  affected.forEach(w=>syncLog(w));
+  renameInLogs(oldName,newName);
   // 置頂、輔助型：換成新名字，位置不變
   const swap=list=>[...new Set(list.map(x=>x===oldName?newName:x))];
   const pins=loadPins(),assist=loadAssist();
@@ -2844,7 +2843,24 @@ function confirmRenameEx(m,c,oldName){
   // 記錄方式、指標挑戰跟著新名字
   {const c=loadDataCards()||{},ty={...(c.exTypes||{})};delete ty[oldName];if(t!==(DEFAULT_EX_TYPES[newName]||'kg'))ty[newName]=t;else delete ty[newName];
    saveDC({exTypes:ty,challenges:challenges().map(x=>x.n===oldName?{...x,n:newName}:x)});}
-  // 沒存檔的草稿：動作順序不變；新名字本來就在同一份草稿裡時，兩邊的組數接在一起
+  renameInDrafts(oldName,newName);
+  if(selectedEx===oldName)selectedEx=newName;
+  renderSettings();manageDB();showToast(`「${oldName}」已改名為「${newName}」`);
+}
+// 紀錄裡的動作改名；同一天新舊名字都有時，組數接在一起變成一筆
+function renameInLogs(oldName,newName){
+  const logs=loadLogs(),affected=[];
+  logs.forEach(w=>{
+    const ex=w.exercises||[];if(!ex.some(e=>e.name===oldName))return;
+    const out=[];
+    ex.forEach(e=>{const n=e.name===oldName?newName:e.name,hit=out.find(x=>x.name===n);
+      if(hit)hit.sets=(hit.sets||[]).concat(e.sets||[]);else out.push({...e,name:n});});
+    w.exercises=out;affected.push(w);
+  });
+  saveLogs(logs);affected.forEach(w=>syncLog(w));
+}
+// 沒存檔的草稿：動作順序不變；新名字本來就在同一份草稿裡時，兩邊的組數接在一起
+function renameInDrafts(oldName,newName){
   Object.keys(localStorage).filter(k=>k.startsWith('wt_draft_')).forEach(k=>{
     const ds=k.replace('wt_draft_',''),d=loadDraft(ds);
     if(!d||!d.session||!d.session[oldName])return;
@@ -2852,8 +2868,48 @@ function confirmRenameEx(m,c,oldName){
     Object.entries(d.session).forEach(([n,sets])=>{const t=n===oldName?newName:n;ses[t]=(ses[t]||[]).concat(sets||[]);});
     saveDraft(ds,{...d,session:ses});
   });
-  if(selectedEx===oldName)selectedEx=newName;
-  renderSettings();manageDB();showToast(`「${oldName}」已改名為「${newName}」`);
+}
+// ── 合併動作：src 的紀錄全部併進 dst，之後無法分開 ──
+const TY_NAME={kg:'重量×次數',次:'次數',秒:'秒數'};
+function exRecordCount(n){return loadLogs().filter(l=>(l.exercises||[]).some(e=>e.name===n&&(e.sets||[]).length)).length;}
+function exLocate(n){const db=loadDB();for(const m in db)for(const c in db[m])if(db[m][c].includes(n))return{m,c};return null;}
+// 不能合併的原因（記錄方式不同、輔助型不同）；可以合併回傳空字串
+function mergeBlock(src,dst){
+  if(exType(src)!==exType(dst))return`記錄方式不同（${TY_NAME[exType(src)]}／${TY_NAME[exType(dst)]}），不能合併`;
+  const a=loadAssist();if(a.includes(src)!==a.includes(dst))return'一個是輔助型、一個不是，不能合併';
+  return'';
+}
+function askMerge(src,dst){
+  const why=mergeBlock(src,dst);if(why){haptic();showToast(why,3000);return;}
+  const n=exRecordCount(src);
+  askBox({title:'合併動作',icon:'mrg',msg:`把「<strong>${src}</strong>」合併到「<strong>${dst}</strong>」？`,
+    sub:n?`${n} 天的紀錄會併進「${dst}」，之後無法分開`:`「${src}」沒有紀錄，合併後只留下「${dst}」`,
+    ok:'確認合併',stack:true,yes:()=>mergeEx(src,dst)});
+}
+function mergeEx(src,dst){
+  if(mergeBlock(src,dst))return;
+  const db=loadDB();for(const m in db)for(const c in db[m])db[m][c]=db[m][c].filter(x=>x!==src);saveDB(db);
+  renameInLogs(src,dst);
+  // 置頂、輔助型：換成目標動作，重複的只留一個
+  const swap=list=>[...new Set(list.map(x=>x===src?dst:x))];
+  const pins=loadPins(),assist=loadAssist();
+  if(pins.includes(src))savePins(swap(pins));
+  if(assist.includes(src))saveAssist(swap(assist));
+  // 記錄方式用目標動作的；指標挑戰兩個都有時留目標動作的
+  {const c=loadDataCards()||{},ty={...(c.exTypes||{})};delete ty[src];
+   const ch=challenges(),has=ch.some(x=>x.n===dst);
+   saveDC({exTypes:ty,challenges:ch.filter(x=>!(has&&x.n===src)).map(x=>x.n===src?{...x,n:dst}:x)});}
+  renameInDrafts(src,dst);
+  if(selectedEx===src)selectedEx=dst;
+  renderSettings();manageDB();showToast(`「${src}」已合併到「${dst}」`);
+}
+// 刪除有紀錄的動作：不能直接刪，改選要合併到哪個動作（同肌群排最前面，不能合併的不列）
+function mergePicker(src,n){
+  const db=loadDB(),home=(exLocate(src)||{}).m;
+  const ms=Object.keys(db).sort((a,b)=>(b===home)-(a===home));
+  const groups=ms.map(m=>{const ex=Object.values(db[m]).flat().filter(x=>x!==src&&!mergeBlock(src,x));
+    return ex.length?`<div class="mp-group"><div class="mp-g">${m}</div><div class="mp-chips">${ex.map(x=>`<button class="mp-chip" onclick="askMerge('${dbEsc(src)}','${dbEsc(x)}')">${x}</button>`).join('')}</div></div>`:'';}).join('');
+  showSub(`刪除「${src}」`,`<div class="mp-tip">「${src}」有 ${n} 天的紀錄，不能直接刪除，不然舊紀錄會找不到所屬肌群。<br>可以合併到另一個動作，紀錄會一起接過去：</div>${groups||'<div class="mp-tip">沒有可以合併的動作（記錄方式要相同）</div>'}<div class="modal-btns"><button class="m-cancel" onclick="closeSub()">取消</button></div>`);
 }
 function moveEx(fromM,fromC,e,toM,toC){
   const db=loadDB();
@@ -2867,8 +2923,8 @@ function showToast(msg,ms){
   t.textContent=msg;t.classList.add('show');
   clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),ms||2500);
 }
-function confirmDelExFromSettings(m,c,e){haptic();askBox({title:'確認刪除',msg:`確定刪除「<strong>${e}</strong>」？`,sub:'會從動作資料庫移除',ok:'確認刪除',danger:true,stack:true,yes:()=>delExS(m,c,e)});}
-function delExS(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderSettings();manageDB();}
+function confirmDelExFromSettings(m,c,e){haptic();const n=exRecordCount(e);if(n){mergePicker(e,n);return;}askBox({title:'確認刪除',msg:`確定刪除「<strong>${e}</strong>」？`,sub:'會從動作資料庫移除',ok:'確認刪除',danger:true,stack:true,yes:()=>delExS(m,c,e)});}
+function delExS(m,c,e){if(exRecordCount(e))return;const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderSettings();manageDB();}
 // 肌群裡還有動作就不能刪：動作一起消失的話，舊紀錄會找不到肌群（熱力圖、趨勢篩選都看不到）
 function muscleExCount(m){const c=loadDB()[m]||{};return Object.values(c).reduce((s,a)=>s+a.length,0);}
 function confirmDelMuscle(m){haptic();const n=muscleExCount(m);if(n){showToast(`「${m}」還有 ${n} 個動作，先移到其他肌群或刪除`,3000);return;}askBox({title:'確認刪除',msg:`確定刪除「<strong>${m}</strong>」？`,sub:'肌群裡已經沒有動作，可以放心刪除',ok:'確認刪除',danger:true,stack:true,yes:()=>delMuscleS(m)});}
