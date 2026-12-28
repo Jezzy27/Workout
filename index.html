@@ -332,6 +332,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 #app{--trophy-w:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M6.5 3h11v6.5a5.5 5.5 0 0 1-11 0z'/%3E%3Cpath d='M6.5 5H4.2a2.8 2.8 0 0 0 3 4.4M17.5 5h2.3a2.8 2.8 0 0 1-3 4.4' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round'/%3E%3Cpath d='M10.8 14.6h2.4v3.6h-2.4z'/%3E%3Crect x='7.5' y='18' width='9' height='3' rx='1.2'/%3E%3C/svg%3E")}
 .bg-date{display:flex;align-items:center;gap:10px;margin:-4px 0 18px;padding:10px 14px;border-radius:12px;background:var(--card);border:.5px solid var(--border)}
 .bg-date span{font-size:13px;color:var(--muted);flex-shrink:0}
+/* InBody 新增：日期一行，五項一字排開 */
+.ib-date{margin:0 0 14px}
+.ib-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.ib-cell{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.ib-l{font-size:11.5px;line-height:16px;height:16px;color:var(--muted);white-space:nowrap}
+.ib-cell input{width:100%;min-width:0;box-sizing:border-box;height:46px;padding:0 2px;border-radius:12px;border:.5px solid var(--border);background:var(--card);text-align:center;font-size:17px;font-weight:600;color:var(--text);font-family:ui-rounded,'SF Pro Rounded',-apple-system,sans-serif;font-variant-numeric:tabular-nums;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
+.ib-cell input:focus{border-color:var(--coral);box-shadow:0 0 0 3px rgba(224,90,58,.12)}
+.ib-cell input::placeholder{color:#CFC4BD;font-weight:400}
+.ib-u{font-size:10.5px;color:#B5A79F;line-height:12px;height:12px}
+.ib-tip{margin:12px 0 18px;text-align:center;font-size:11.5px;color:var(--muted)}
 .bg-date input{flex:1;min-width:0;border:none;background:none;font-size:15px;color:var(--text);font-family:inherit;text-align:right;outline:none;-webkit-appearance:none;appearance:none;min-height:24px}
 .bg-clr{border:none;background:none;font-size:12px;color:var(--coral);padding:4px 0 4px 6px;font-family:inherit;flex-shrink:0}
 .bc-sub .late{color:var(--coral)}
@@ -1566,19 +1576,18 @@ function addInBodyRecord(){
   const _d=new Date();
   const today=`${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,'0')}-${String(_d.getDate()).padStart(2,'0')}`;
   showModal('新增 InBody 紀錄',`
-    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px">
-      <div style="font-size:13px;color:var(--muted)">日期</div>
-      <input class="modal-input" id="ib-date" type="date" value="${today}">
-      ${IB_METRICS.map(m=>`
-        <div style="font-size:13px;color:var(--muted)">${m.label}${m.unit?'（'+m.unit+'）':''}</div>
-        <input class="modal-input" id="ib-${m.key}" type="number" inputmode="decimal" placeholder="留空則不記錄" step="0.1" ${m.key==='weight'?'oninput="autoCalcBMI()"':''}>
-      `).join('')}
-    </div>
+    <div class="bg-date ib-date"><span>日期</span><input id="ib-date" type="date" value="${today}"></div>
+    <div class="ib-grid">${IB_METRICS.map((m,i)=>`<label class="ib-cell"><span class="ib-l">${m.label}</span>
+      <input id="ib-${m.key}" type="text" inputmode="decimal" autocomplete="off" placeholder="—" onkeydown="ibNext(event,${i})"${m.key==='weight'?' oninput="autoCalcBMI()"':''}>
+      <span class="ib-u">${m.unit||'&nbsp;'}</span></label>`).join('')}</div>
+    <div class="ib-tip">沒量的項目留空就好</div>
     <div class="modal-btns">
       <button class="m-cancel" onclick="closeModal()">取消</button>
       <button class="m-ok" onclick="confirmAddInBody()">儲存</button>
     </div>`);
 }
+// 按 Enter 跳下一格（電腦鍵盤；iPhone 數字鍵盤沒有 Enter，用鍵盤上方的 ⌃ ⌄ 換格），最後一格按 Enter 直接儲存
+function ibNext(e,i){if(e.key!=='Enter')return;e.preventDefault();const n=IB_METRICS[i+1];if(n)document.getElementById('ib-'+n.key).focus();else confirmAddInBody();}
 function autoCalcBMI(){
   const p=loadProfile();
   if(!p.height)return;
@@ -1595,7 +1604,7 @@ function confirmAddInBody(){
   const record={date};
   IB_METRICS.forEach(m=>{
     const v=document.getElementById('ib-'+m.key).value.trim();
-    if(v!=='')record[m.key]=parseFloat(v);
+    const n=parseFloat(v.replace(',','.'));if(v!==''&&!isNaN(n))record[m.key]=n;
   });
   const records=loadInBody();
   const idx=records.findIndex(r=>r.date===date);
