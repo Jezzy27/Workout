@@ -629,6 +629,16 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .swipe-wrap.sw-on{overflow:hidden}
 .swipe-card-inner{position:relative;z-index:1;will-change:transform}
 .swipe-card-inner .prcard{margin:0;border-radius:14px}
+/* 滑開：右邊數字換成前三名，左邊名稱淡出 */
+.prcard-right{position:relative}
+.pr-main,.prcard-left{transition:opacity .2s}
+.pr-top3{position:absolute;right:0;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;font-size:11.5px;line-height:17px;color:var(--text);font-family:ui-rounded,'SF Pro Rounded',-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.pr-top3 div{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.pr-top3 .m{font-size:11px}
+.pr-top3 b{font-weight:600}
+.pr-top3 i{font-style:normal;color:var(--muted);min-width:50px;text-align:left}
+.sw-open .pr-top3{opacity:1}
+.sw-open .pr-main,.sw-open .prcard-left{opacity:0}
 .swipe-actions{position:absolute;right:2px;top:2px;bottom:2px;width:134px;display:flex;gap:6px;opacity:0;transition:opacity .15s}
 .swipe-wrap.sw-on .swipe-actions{opacity:1}
 .swipe-act-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
@@ -2278,6 +2288,16 @@ function liftTrend(cur,prev,isAssist,unit){
   if(dr)return{cls:dr>0?'up':'down',trend:`${dr>0?'↑':'↓'} ${sg(dr)} 下`};
   return avg();
 }
+// 滑開卡片時顯示的前三名：每個重量只列一次（取那個重量 AVG 最高的那天，再比最好一組次數），重的排前面（輔助型輕的在前）
+// 次數／秒數型依最多次數排（每個次數只列一次）。AVG＝那天最重那個重量各組的平均次數
+function top3(hist,u,isAssist){
+  const by=new Map();
+  hist.forEach(h=>{const k=u?h.r:h.w,o=by.get(k);if(!o||(h.avg??h.r)>(o.avg??o.r)||((h.avg??h.r)===(o.avg??o.r)&&h.r>o.r))by.set(k,h);});
+  const list=[...by.values()].sort((a,b)=>u?b.r-a.r||(b.avg??0)-(a.avg??0):isAssist?a.w-b.w:b.w-a.w).slice(0,3);
+  if(!list.length)return'';
+  const f=n=>String(Math.round(n*10)/10);
+  return`<div class="pr-top3">${list.map((h,i)=>`<div><span class="m">${['🥇','🥈','🥉'][i]}</span><b>${u?`${h.r} ${u}`:`${f(h.w)} × ${h.r}`}</b><i>AVG ${f(h.avg??h.r)}</i></div>`).join('')}</div>`;
+}
 function renderPR(){
   if(prMode==='volume'){renderVolume();return;}
   const logs=loadLogs(),db=loadDB(),exMap={},pins=loadPins(),assist=loadAssist();
@@ -2326,7 +2346,7 @@ function renderPR(){
             <div class="prdate">最近 ${last.date}${trend?`<span class="prtrend lt-${cls}">${trend}</span>`:''}</div>
           </div>
           <div class="prcard-right" style="text-align:right">
-            ${right}
+            <div class="pr-main">${right}</div>${top3(v.history,u,isAssist)}
           </div>
         </div>
       </div>
@@ -2343,8 +2363,8 @@ function initSwipeCards(){
     const inner=wrap.querySelector('.swipe-card-inner');
     let sx=0,sy=0,dragging=false,open=false;
     // 卡片半透明：左滑按鈕平常隱藏，滑動／打開時才顯示
-    function snapClose(){open=false;inner.style.transition='transform .2s';inner.style.transform='translateX(0)';if(_openSwipe===wrap)_openSwipe=null;setTimeout(()=>{if(!open)wrap.classList.remove('sw-on');},200);}
-    function snapOpen(){open=true;wrap.classList.add('sw-on');inner.style.transition='transform .2s';inner.style.transform=`translateX(-${W}px)`;if(_openSwipe&&_openSwipe!==wrap)_openSwipe._close();_openSwipe=wrap;}
+    function snapClose(){open=false;wrap.classList.remove('sw-open');inner.style.transition='transform .2s';inner.style.transform='translateX(0)';if(_openSwipe===wrap)_openSwipe=null;setTimeout(()=>{if(!open)wrap.classList.remove('sw-on');},200);}
+    function snapOpen(){open=true;wrap.classList.add('sw-on','sw-open');inner.style.transition='transform .2s';inner.style.transform=`translateX(-${W}px)`;if(_openSwipe&&_openSwipe!==wrap)_openSwipe._close();_openSwipe=wrap;}
     wrap._close=snapClose;
     inner.addEventListener('touchstart',e=>{
       sx=e.touches[0].clientX;sy=e.touches[0].clientY;dragging=false;
