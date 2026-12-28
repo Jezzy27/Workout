@@ -186,7 +186,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .mp-or{flex-basis:100%;border:1px solid var(--border);border-radius:16px;padding:8px;background:rgba(255,255,255,.5)}
 .mp-or-row{display:flex;align-items:center;gap:8px}.mp-or-row>.mp-chips:last-child{flex:1}
 .mp-or-w{font-size:11px;color:var(--muted);flex:none}
-.mp-or-note{font-size:11px;color:var(--muted);margin:6px 2px 0;line-height:1.4}
+.mp-or-note{font-size:11px;color:var(--muted);margin:6px 2px 0;line-height:1.4;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mp-or-sw{font-size:11px;font-weight:600;color:var(--coral);background:none;border:none;padding:0;font-family:inherit;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
 .mp-tip{font-size:11.5px;line-height:1.6;color:var(--muted);background:var(--coral-l);border-radius:10px;padding:8px 10px;margin:4px 0 12px}
 .scroll.kb-pad{padding-bottom:50vh}
 .tbtn{width:32px;height:32px;background:var(--coral-l);border:none;border-radius:7px;color:var(--coral);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
@@ -2806,13 +2807,29 @@ function addMuscleFromSettings(){
   const item=x=>{
     if(!x.or)return chip(x);
     const used=x.or.map(side=>side.filter(y=>db[y]));
-    const note=used[0].length?`已使用「${used[0].join('、')}」，不用再細分`:used[1].length?`已細分成「${used[1].join('、')}」`:'二選一：想粗略記錄選左邊，想細分選右邊';
+    const sw=(to,label)=>`<button class="mp-or-sw" onclick="switchMuscleSide('${x.or[to].join('|')}','${used[1-to].join('|')}',${to})">${label} →</button>`;
+    const note=used[0].length&&used[1].length?'<span>轉換中：把舊肌群的動作移過去，清空後刪掉它就完成了</span>'
+      :used[0].length?`<span>已使用「${used[0].join('、')}」</span>${sw(1,'改成細分')}`
+      :used[1].length?`<span>已細分成「${used[1].join('、')}」</span>${sw(0,'改成粗略')}`
+      :'<span>二選一：想粗略記錄選左邊，想細分選右邊</span>';
     return`<div class="mp-or"><div class="mp-or-row"><div class="mp-chips">${x.or[0].map(chip).join('')}</div><span class="mp-or-w">或</span><div class="mp-chips">${x.or[1].map(chip).join('')}</div></div><div class="mp-or-note">${note}</div></div>`;
   };
   const groups=MUSCLE_PRESETS.map(([g,ms])=>`<div class="mp-group"><div class="mp-g">${g}</div><div class="mp-chips">${ms.map(item).join('')}</div></div>`).join('');
   showSub('新增肌群',`${groups}<div class="modal-btns"><button class="m-cancel" onclick="closeSub()">返回</button></div>`);
   const tg=document.getElementById(subOpen()?'modal2-title-tags':'modal-title-tags');
   tg.innerHTML='<div class="mp-note">肌群已對應熱力圖部位，記錄後就會在分析頁亮起</div>';tg.style.cssText='flex:1;align-self:center';
+}
+// 粗略↔細分：先把另一邊的肌群加進來（排在舊肌群後面），動作搬完、舊肌群清空後再刪掉
+function switchMuscleSide(addStr,oldStr,toFine){
+  const add=addStr.split('|'),old=oldStr.split('|');
+  askBox({title:toFine?'改成細分':'改成粗略',icon:'inp',msg:`新增「<strong>${add.join('、')}</strong>」？`,
+    sub:`接著把「${old.join('、')}」的動作拖到新肌群，清空後刪掉「${old.join('、')}」就完成了。舊紀錄會跟著動作走，不會不見。`,
+    ok:'新增',stack:true,yes:()=>{
+      const db=loadDB(),out={},after=old[old.length-1];
+      Object.keys(db).forEach(m=>{out[m]=db[m];if(m===after)add.forEach(a=>{if(!db[a])out[a]={'器械':[],'自由重量':[]};});});
+      add.forEach(a=>{if(!out[a])out[a]={'器械':[],'自由重量':[]};});
+      saveDB(out);renderSettings();manageDB();showToast(`已新增「${add.join('、')}」，把動作拖過去吧`,3000);
+    }});
 }
 function confirmAddMuscleS(v){
   if(!v)return;
