@@ -182,6 +182,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .mp-chips{display:flex;flex-wrap:wrap;gap:6px}
 .mp-chip{font-size:13px;padding:6px 11px;border-radius:20px;border:1px solid var(--coral);background:#fff;color:var(--coral);cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
 .mp-chip.has{border-color:var(--border);background:var(--cream);color:var(--muted);cursor:default}
+.mp-chip.off{border:1px dashed var(--border);background:transparent;color:var(--muted);opacity:.55;cursor:default}
+.mp-or{flex-basis:100%;border:1px solid var(--border);border-radius:16px;padding:8px;background:rgba(255,255,255,.5)}
+.mp-or-row{display:flex;align-items:center;gap:8px}.mp-or-row>.mp-chips:last-child{flex:1}
+.mp-or-w{font-size:11px;color:var(--muted);flex:none}
+.mp-or-note{font-size:11px;color:var(--muted);margin:6px 2px 0;line-height:1.4}
 .mp-tip{font-size:11.5px;line-height:1.6;color:var(--muted);background:var(--coral-l);border-radius:10px;padding:8px 10px;margin:4px 0 12px}
 .scroll.kb-pad{padding-bottom:50vh}
 .tbtn{width:32px;height:32px;background:var(--coral-l);border:none;border-radius:7px;color:var(--coral);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
@@ -2775,25 +2780,43 @@ function saveMusclePinsFromModal(){
   closeModal();
   renderStats();refreshSettingsIfOpen();
 }
+// 陣列裡的 {or:[粗略,細分]} 是二選一：一邊已經有了，另一邊就不能加
 const MUSCLE_PRESETS=[
-  ['上半身',['胸部','背部','下背','斜方肌']],
+  ['上半身',['胸部',{or:[['背部'],['下背','斜方肌']]}]],
   ['肩',['肩前束','肩中束','肩後束']],
   ['手',['肱二頭','肱三頭','前臂']],
   ['軀幹',['核心']],
-  ['下半身',['臀腿','臀部','股四頭','腿後側','小腿']]
+  ['下半身',[{or:[['臀腿'],['臀部','股四頭','腿後側']]},'小腿']]
 ];
+// 跟 m 二選一、而且已經加了的肌群（沒有就回傳空陣列）
+function muscleRivals(m,db){
+  for(const[,ms]of MUSCLE_PRESETS)for(const x of ms)if(x.or){
+    const i=x.or.findIndex(side=>side.includes(m));
+    if(i>=0)return x.or[1-i].filter(y=>db[y]);
+  }
+  return[];
+}
 function addMuscleFromSettings(){
   const db=loadDB();
-  const groups=MUSCLE_PRESETS.map(([g,ms])=>`<div class="mp-group"><div class="mp-g">${g}</div><div class="mp-chips">${ms.map(m=>db[m]
-    ?`<span class="mp-chip has">${m} ✓</span>`
-    :`<button class="mp-chip" onclick="confirmAddMuscleS('${m}')">＋ ${m}</button>`).join('')}</div></div>`).join('');
-  showSub('新增肌群',`${groups}<div class="mp-tip">「臀腿」＝ 臀部＋股四頭＋腿後側，二選一使用：想粗略記錄選「臀腿」，想細分選後三個。「背部」已包含下背與斜方肌，同理。</div><div class="modal-btns"><button class="m-cancel" onclick="closeSub()">返回</button></div>`);
+  const chip=m=>{
+    if(db[m])return`<span class="mp-chip has">${m} ✓</span>`;
+    if(muscleRivals(m,db).length)return`<span class="mp-chip off">${m}</span>`;
+    return`<button class="mp-chip" onclick="confirmAddMuscleS('${m}')">＋ ${m}</button>`;
+  };
+  const item=x=>{
+    if(!x.or)return chip(x);
+    const used=x.or.map(side=>side.filter(y=>db[y]));
+    const note=used[0].length?`已使用「${used[0].join('、')}」，不用再細分`:used[1].length?`已細分成「${used[1].join('、')}」`:'二選一：想粗略記錄選左邊，想細分選右邊';
+    return`<div class="mp-or"><div class="mp-or-row"><div class="mp-chips">${x.or[0].map(chip).join('')}</div><span class="mp-or-w">或</span><div class="mp-chips">${x.or[1].map(chip).join('')}</div></div><div class="mp-or-note">${note}</div></div>`;
+  };
+  const groups=MUSCLE_PRESETS.map(([g,ms])=>`<div class="mp-group"><div class="mp-g">${g}</div><div class="mp-chips">${ms.map(item).join('')}</div></div>`).join('');
+  showSub('新增肌群',`${groups}<div class="modal-btns"><button class="m-cancel" onclick="closeSub()">返回</button></div>`);
   const tg=document.getElementById(subOpen()?'modal2-title-tags':'modal-title-tags');
   tg.innerHTML='<div class="mp-note">肌群已對應熱力圖部位，記錄後就會在分析頁亮起</div>';tg.style.cssText='flex:1;align-self:center';
 }
 function confirmAddMuscleS(v){
   if(!v)return;
-  const db=loadDB();if(!db[v])db[v]={'器械':[],'自由重量':[]};saveDB(db);renderSettings();manageDB();
+  const db=loadDB();if(muscleRivals(v,db).length)return;if(!db[v])db[v]={'器械':[],'自由重量':[]};saveDB(db);renderSettings();manageDB();
 }
 function addExFromSettings(m,c){
   showSub(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱" data-autofocus>${TYPE_SEG('kg')}<div class="modal-btns"><button class="m-cancel" onclick="closeSub()">取消</button><button class="m-ok" onclick="confirmAddExS('${m}','${c}')">新增</button></div>`);
