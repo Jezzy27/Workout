@@ -1668,8 +1668,10 @@ const wkRange=w=>{const e=new Date(w);e.setDate(e.getDate()+6);return`${w.getFul
 const moKey=d=>d.getFullYear()*12+d.getMonth();
 const moTitle=k=>`${Math.floor(k/12)} 年 ${k%12+1} 月`;
 function chartEmpty(msg){const cv=document.getElementById('prChart');let el=document.getElementById('pr-chart-empty');
-  if(!el){el=document.createElement('div');el.id='pr-chart-empty';el.className='empty-hint';el.style.cssText='padding:46px 0';cv.after(el);}
-  el.textContent=msg||'';el.style.display=msg?'':'none';cv.style.display=msg?'none':'';}
+  if(!el){el=document.createElement('div');el.id='pr-chart-empty';el.className='empty-hint';el.style.cssText='padding:0;align-items:center;justify-content:center';cv.after(el);}
+  el.textContent=msg||'';el.style.display=msg?'flex':'none';cv.style.display=msg?'none':'';
+  // 高度跟圖表一樣（圖表寬高比 2:1），沒資料時卡片不會變矮
+  if(msg){const c=document.getElementById('pr-chart-card'),w=c.clientWidth-parseFloat(getComputedStyle(c).paddingLeft)-parseFloat(getComputedStyle(c).paddingRight);el.style.height=Math.floor(w/2)+'px';}}
 // 切換最大重量／訓練量：記住最大重量選的動作、訓練量選的週（換肌群時 renderPR 會自己退回第一個）
 function setMode(m){
   if(m===prMode)return;
