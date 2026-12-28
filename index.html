@@ -217,7 +217,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .prcard.selected{background:#fff;border-color:transparent;box-shadow:0 2px 4px rgba(92,64,51,.05),0 10px 24px rgba(92,64,51,.1)}
 .prcard.selected::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--coral)}
 .prcard-left{min-width:0;flex:1;margin-right:10px}.prcard-left .prname{font-size:14px;font-weight:500;color:var(--text);display:flex;align-items:center;gap:8px;min-width:0}.prname-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prcard-left .prdate{font-size:12px;color:var(--muted);margin-top:2px}
-.prcard-left .prtrend{font-size:12px;font-weight:400;white-space:nowrap;flex-shrink:0}
+.prcard-left .prtrend{font-size:12px;font-weight:400;white-space:nowrap;flex-shrink:0;margin-left:8px}
 .prcard-right .prval{font-size:22px;line-height:1.1;font-weight:500;color:var(--coral)}.prcard-right .prlabel{font-size:11px;color:var(--muted);text-align:right}
 .inbody-header{padding: max(16px, calc(env(safe-area-inset-top) + 16px)) 24px 10px 24px;display:flex;align-items:flex-end;justify-content:center}
 
@@ -2301,8 +2301,8 @@ function renderPR(){
         <div class="prcard ${selectedEx===name?'selected':''}" onclick="showPRChart('${name}')">
           ${pinned?'<svg class="pin-dot" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 1h10a2 2 0 0 1 0 4v4.5c2.2 1 3.5 2.8 3.5 5a1.5 1.5 0 0 1-1.5 1.5h-5.5v5.5a1.5 1.5 0 0 1-3 0V16H5a1.5 1.5 0 0 1-1.5-1.5c0-2.2 1.300-4 3.500-5V5a2 2 0 0 1 0-4z"/></svg>':''}
           <div class="prcard-left">
-            <div class="prname"><span class="prname-t">${name}</span>${goals[name]&&!isAssist?TROPHY_SVG:''}${isAssist?'<span class="assist-tag">輔助</span>':''}${trend?`<span class="prtrend lt-${cls}">${trend}</span>`:''}</div>
-            <div class="prdate">最近 ${last.date}</div>
+            <div class="prname"><span class="prname-t">${name}</span>${goals[name]&&!isAssist?TROPHY_SVG:''}${isAssist?'<span class="assist-tag">輔助</span>':''}</div>
+            <div class="prdate">最近 ${last.date}${trend?`<span class="prtrend lt-${cls}">${trend}</span>`:''}</div>
           </div>
           <div class="prcard-right" style="text-align:right">
             ${right}
