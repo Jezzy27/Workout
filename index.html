@@ -584,7 +584,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .ask svg{display:block;margin:0 auto 12px}
 .ask-msg{font-size:15px;line-height:1.5;color:var(--text)}
 .ask-sub{margin-top:6px;font-size:13px;line-height:1.5}
-.m-ok{flex:2;padding:14px;background:var(--coral);border:none;border-radius:12px;font-size:14px;font-weight:500;color:#fff;cursor:pointer}
+.m-ok{flex:2;padding:14px;background:var(--coral);border:none;border-radius:12px;font-size:14px;font-weight:500;color:#fff;cursor:pointer}.m-ok:disabled{opacity:.35;cursor:default}
+.mp-chip.mg-pick{border-color:rgba(92,64,51,.2);color:var(--text);background:#fff;transition:background .2s,color .2s,border-color .2s}
+.mp-chip.mg-pick.sel{border-color:var(--coral);background:var(--coral);color:#fff}
+.mg-more{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);background:none;border:none;padding:4px 0 10px;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mg-more::before{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;rotate:-45deg;transition:rotate .25s}
+.mg-more.open::before{rotate:45deg}.mg-others{display:none}.mg-more.open+.mg-others{display:block}
+.mg-foot{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 2px;line-height:1.5}.mg-foot.on{color:var(--text)}
 .modal-list{max-height:200px;overflow-y:auto;margin-bottom:10px}
 .modal-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:.5px solid var(--border)}
 .modal-item-name{font-size:14px;color:var(--text)}.modal-item-del{font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 8px}
@@ -2943,14 +2949,41 @@ function mergeEx(src,dst){
   if(selectedEx===src)selectedEx=dst;
   renderSettings();manageDB();showToast(`「${src}」已合併到「${dst}」`);
 }
-// 刪除有紀錄的動作：不能直接刪，改選要合併到哪個動作（同肌群排最前面，不能合併的不列）
+// 刪除有紀錄的動作：先擋住說明（主要按鈕是「保留不刪」），真的要合併才進選單
+function askDelWithRecords(src,n){
+  askBox({title:`刪除「${src}」`,icon:'del',msg:`這個動作有 <strong>${n} 天</strong>的紀錄，不能直接刪除`,
+    sub:'如果它跟另一個動作其實是同一個，可以合併',ok:'保留不刪',cancel:'合併…',stack:true,
+    no:()=>mergePicker(src,n)});
+}
+// 名字像不像：扣掉器材類的常見字，共同的字越多越像
+const MG_STOP=new Set('機器械啞鈴槓式姿坐站滑輪繩索上下斜平板'.split(''));
+function nameSim(a,b){const A=new Set([...a].filter(c=>!MG_STOP.has(c)));return[...new Set(b)].filter(c=>A.has(c)).length;}
+// 合併選單：灰色外框，點了只是選取；選好後下方顯示後果，按「合併」才執行
+let _mg=null;
 function mergePicker(src,n){
   const db=loadDB(),home=(exLocate(src)||{}).m;
-  const ms=Object.keys(db).sort((a,b)=>(b===home)-(a===home));
-  const groups=ms.map(m=>{const ex=Object.values(db[m]).flat().filter(x=>x!==src&&!mergeBlock(src,x));
-    return ex.length?`<div class="mp-group"><div class="mp-g">${m}</div><div class="mp-chips">${ex.map(x=>`<button class="mp-chip" onclick="askMerge('${dbEsc(src)}','${dbEsc(x)}')">${x}</button>`).join('')}</div></div>`:'';}).join('');
-  showSub(`刪除「${src}」`,`<div class="mp-tip">「${src}」有 ${n} 天的紀錄，不能直接刪除，不然舊紀錄會找不到所屬肌群。<br>可以合併到另一個動作，紀錄會一起接過去：</div>${groups||'<div class="mp-tip">沒有可以合併的動作（記錄方式要相同）</div>'}<div class="modal-btns"><button class="m-cancel" onclick="closeSub()">取消</button></div>`);
+  const ok=x=>x!==src&&!mergeBlock(src,x);
+  const chip=x=>`<button class="mp-chip mg-pick" data-n="${x.replace(/"/g,'&quot;')}" onclick="mgPick(this)">${x}</button>`;
+  const all=Object.keys(db).flatMap(m=>Object.values(db[m]).flat().filter(ok));
+  const sim=all.map(x=>[x,nameSim(src,x)]).filter(([,k])=>k>=2).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([x])=>x);
+  const own=home?Object.values(db[home]).flat().filter(x=>ok(x)&&!sim.includes(x)):[];
+  const others=Object.keys(db).filter(m=>m!==home).map(m=>{const ex=Object.values(db[m]).flat().filter(x=>ok(x)&&!sim.includes(x));
+    return ex.length?`<div class="mp-group"><div class="mp-g">${m}</div><div class="mp-chips">${ex.map(chip).join('')}</div></div>`:'';}).join('');
+  const grp=(t,ex)=>ex.length?`<div class="mp-group"><div class="mp-g">${t}</div><div class="mp-chips">${ex.map(chip).join('')}</div></div>`:'';
+  _mg={src,n,dst:null};
+  showSub(`合併「${src}」到…`,`${grp('可能是同一個',sim)}${grp(home||'',own)}${others?`<button class="mg-more" onclick="this.classList.toggle('open')">其他肌群</button><div class="mg-others">${others}</div>`:''}${!all.length?'<div class="mp-tip">沒有可以合併的動作（記錄方式要相同）</div>':''}
+    <div class="mg-foot" id="mg-foot">選一個要合併過去的動作</div>
+    <div class="modal-btns"><button class="m-cancel" onclick="closeSub()">取消</button><button class="m-ok" id="mg-go" disabled onclick="mgGo()">合併</button></div>`);
 }
+function mgPick(b){
+  if(!_mg)return;haptic();
+  document.querySelectorAll('.mg-pick.sel').forEach(x=>x.classList.remove('sel'));
+  b.classList.add('sel');_mg.dst=b.dataset.n;
+  const f=document.getElementById('mg-foot');f.innerHTML=`${_mg.n} 天的紀錄會併進「<strong>${_mg.dst}</strong>」，之後無法分開`;f.classList.add('on');
+  document.getElementById('mg-go').disabled=false;
+}
+function mgGo(){const m=_mg;if(!m||!m.dst)return;_mg=null;mergeEx(m.src,m.dst);}
+
 function moveEx(fromM,fromC,e,toM,toC){
   const db=loadDB();
   db[fromM][fromC]=db[fromM][fromC].filter(x=>x!==e);
@@ -2963,7 +2996,7 @@ function showToast(msg,ms){
   t.textContent=msg;t.classList.add('show');
   clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),ms||2500);
 }
-function confirmDelExFromSettings(m,c,e){haptic();const n=exRecordCount(e);if(n){mergePicker(e,n);return;}askBox({title:'確認刪除',msg:`確定刪除「<strong>${e}</strong>」？`,sub:'會從動作資料庫移除',ok:'確認刪除',danger:true,stack:true,yes:()=>delExS(m,c,e)});}
+function confirmDelExFromSettings(m,c,e){haptic();const n=exRecordCount(e);if(n){askDelWithRecords(e,n);return;}askBox({title:'確認刪除',msg:`確定刪除「<strong>${e}</strong>」？`,sub:'會從動作資料庫移除',ok:'確認刪除',danger:true,stack:true,yes:()=>delExS(m,c,e)});}
 function delExS(m,c,e){if(exRecordCount(e))return;const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderSettings();manageDB();}
 // 肌群裡還有動作就不能刪：動作一起消失的話，舊紀錄會找不到肌群（熱力圖、趨勢篩選都看不到）
 function muscleExCount(m){const c=loadDB()[m]||{};return Object.values(c).reduce((s,a)=>s+a.length,0);}
