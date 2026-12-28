@@ -632,11 +632,8 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 /* 滑開：右邊數字換成前三名，左邊名稱淡出 */
 .prcard-right{position:relative}
 .pr-main,.prcard-left{transition:opacity .2s}
-.pr-top3{position:absolute;right:0;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;font-size:11.5px;line-height:17px;color:var(--text);font-family:ui-rounded,'SF Pro Rounded',-apple-system,sans-serif;font-variant-numeric:tabular-nums}
-.pr-top3 div{display:flex;align-items:center;justify-content:flex-end;gap:6px}
-.pr-top3 .m{font-size:11px}
+.pr-top3{position:absolute;right:0;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;display:grid;grid-template-columns:auto auto auto;column-gap:7px;align-items:baseline;text-align:left;font-size:11.5px;line-height:17px;color:rgba(224,90,58,.62);font-family:ui-rounded,'SF Pro Rounded',-apple-system,sans-serif;font-variant-numeric:tabular-nums}
 .pr-top3 b{font-weight:600}
-.pr-top3 i{font-style:normal;color:var(--muted);min-width:50px;text-align:left}
 .sw-open .pr-top3{opacity:1}
 .sw-open .pr-main,.sw-open .prcard-left{opacity:0}
 .swipe-actions{position:absolute;right:2px;top:2px;bottom:2px;width:134px;display:flex;gap:6px;opacity:0;transition:opacity .15s}
@@ -2273,7 +2270,7 @@ function delExercise(m,c,e){const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e)
 // 單次訓練的最佳一組：一般動作取最重，輔助型取最輕（輔助越少越強）；同重量取次數最多
 function dayBest(sets,isAssist){
   const w=(isAssist?Math.min:Math.max)(...sets.map(s=>s.w)),at=sets.filter(s=>s.w===w).map(s=>+s.r||0);
-  return{w,r:Math.max(...at),avg:at.reduce((a,b)=>a+b,0)/at.length}; // avg：工作重量（當天最重）所有組的平均次數
+  return{w,r:Math.max(...at),avg:at.reduce((a,b)=>a+b,0)/at.length,n:at.length}; // avg：工作重量（當天最重）所有組的平均次數
 }
 // 和上一次比：重量不同比重量，重量一樣比最好一組的次數；都一樣再比同重量各組的平均次數 AVG
 // （趨勢頁、當日訓練共用；cls：up 綠、down 橘、avgup／avgdown 淡綠／淡橘、flat 淺灰）
@@ -2288,15 +2285,17 @@ function liftTrend(cur,prev,isAssist,unit){
   if(dr)return{cls:dr>0?'up':'down',trend:`${dr>0?'↑':'↓'} ${sg(dr)} 下`};
   return avg();
 }
-// 滑開卡片時顯示的前三名：每個重量只列一次（取那個重量 AVG 最高的那天，再比最好一組次數），重的排前面（輔助型輕的在前）
-// 次數／秒數型依最多次數排（每個次數只列一次）。AVG＝那天最重那個重量各組的平均次數
+// 滑開卡片時顯示的前三名：「60 × 3 AVG 7.3」＝60 kg 做 3 組、平均每組 7.3 下
+// 每個重量只列一次：取那個重量總次數（組數×AVG）最多的那天，一樣再比 AVG；重的排前面（輔助型輕的在前）
+// 次數／秒數型：每天一筆，依總次數排（「3 組 AVG 9.3 次」）
 function top3(hist,u,isAssist){
-  const by=new Map();
-  hist.forEach(h=>{const k=u?h.r:h.w,o=by.get(k);if(!o||(h.avg??h.r)>(o.avg??o.r)||((h.avg??h.r)===(o.avg??o.r)&&h.r>o.r))by.set(k,h);});
-  const list=[...by.values()].sort((a,b)=>u?b.r-a.r||(b.avg??0)-(a.avg??0):isAssist?a.w-b.w:b.w-a.w).slice(0,3);
-  if(!list.length)return'';
-  const f=n=>String(Math.round(n*10)/10);
-  return`<div class="pr-top3">${list.map((h,i)=>`<div><span class="m">${['🥇','🥈','🥉'][i]}</span><b>${u?`${h.r} ${u}`:`${f(h.w)} × ${h.r}`}</b><i>AVG ${f(h.avg??h.r)}</i></div>`).join('')}</div>`;
+  const tot=h=>(h.n||1)*(h.avg??h.r),better=(h,o)=>tot(h)>tot(o)||(tot(h)===tot(o)&&(h.avg??h.r)>(o.avg??o.r));
+  let list;
+  if(u)list=hist.slice().sort((a,b)=>better(a,b)?-1:better(b,a)?1:0);
+  else{const by=new Map();hist.forEach(h=>{const o=by.get(h.w);if(!o||better(h,o))by.set(h.w,h);});list=[...by.values()].sort((a,b)=>isAssist?a.w-b.w:b.w-a.w);}
+  list=list.slice(0,3);if(!list.length)return'';
+  const f=x=>String(Math.round(x*10)/10);
+  return`<div class="pr-top3">${list.map((h,i)=>`<span>${i+1}.</span><b>${u?`${h.n||1} 組`:`${f(h.w)} × ${h.n||1}`}</b><span>AVG ${f(h.avg??h.r)}${u?' '+u:''}</span>`).join('')}</div>`;
 }
 function renderPR(){
   if(prMode==='volume'){renderVolume();return;}
