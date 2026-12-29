@@ -703,8 +703,16 @@ html[data-theme=dark] .nval{background:var(--card2)}
 /* 選中的膠囊要比軌道亮（淺色是白色浮在灰軌上，深色要反過來亮一階才看得出來）*/
 html[data-theme=dark] .vt-pill,html[data-theme=dark] .fchip.on,html[data-theme=dark] .mchip.on{background:#342D2A;box-shadow:inset 0 1px 0 rgba(255,245,240,.06),0 2px 6px rgba(0,0,0,.3)}
 /* 彈出視窗：比頁面亮一階才像浮起來（跟 iOS 一樣）；視窗裡的卡片、輸入框、按鈕再亮一階 */
-html[data-theme=dark] .modal{background:#1C1917;--card:#2A2522;--card-rgb:42,37,34;--chip:#36302D;--page:#262120}
+html[data-theme=dark] .modal{background:#1C1917;--card:#2A2522;--card-rgb:42,37,34;--chip:#36302D;--page:#262120;--cream:#24201D}
 html[data-theme=dark] .ib-cell input::placeholder{color:#5A504B}
+/* 切換主題的那一瞬間關掉所有轉場，顏色一次到位（擴散動畫另外做）*/
+html.th-swap *,html.th-swap *::before,html.th-swap *::after{transition:none!important}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+/* 設定頁「新手教學」提示列：淡橘漸層換成深色版 */
+html[data-theme=dark] #set-tut.hint{background:linear-gradient(120deg,rgba(239,108,73,.18),rgba(239,108,73,.04))}
+/* 儲存成功的毛玻璃卡片、新增肌群的二選一框 */
+html[data-theme=dark] #save-done .sd-card{background:rgba(42,37,34,.88);box-shadow:inset 0 0 0 .5px rgba(255,245,240,.1),0 12px 40px rgba(0,0,0,.5)}
+html[data-theme=dark] .mp-or{background:rgba(255,245,240,.03)}
 /* 開關圓鈕維持白色 */
 html[data-theme=dark] .sw::after{background:#fff}
 /* 提示泡泡：淺色是深底白字，深色改成亮一階的深灰底、淺色字 */
@@ -3078,13 +3086,27 @@ function applyTheme(){
   let m=document.querySelector('meta[name=theme-color]');
   if(dark){if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.content='#000000';}else if(m)m.remove();
 }
-function renderThemeSeg(){
+function renderThemeSeg(animate=true){
   const tg=document.getElementById('th-seg');if(!tg)return;const p=themePref();
-  if(!tg.querySelector('.vol-toggle-btn'))tg.innerHTML=[['light','淺色'],['dark','深色'],['auto','跟隨系統']].map(([k,l])=>`<button type="button" class="vol-toggle-btn" data-th="${k}" onclick="setTheme('${k}')">${l}</button>`).join('');
+  if(!tg.querySelector('.vol-toggle-btn'))tg.innerHTML=[['light','淺色'],['dark','深色'],['auto','跟隨系統']].map(([k,l])=>`<button type="button" class="vol-toggle-btn" data-th="${k}" onclick="setTheme('${k}',this)">${l}</button>`).join('');
   tg.querySelectorAll('.vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.th===p));
-  placeToggle(tg,true);
+  placeToggle(tg,animate);
 }
-function setTheme(p){if(p===themePref())return;haptic();localStorage.setItem('wt_theme',p);applyTheme();renderThemeSeg();}
+// 切換：新顏色從點的按鈕位置用圓形擴散開來（支援 View Transitions 的瀏覽器；不支援就直接換）
+function setTheme(p,btn){
+  if(p===themePref())return;haptic();
+  const wasDark=document.documentElement.dataset.theme==='dark';
+  localStorage.setItem('wt_theme',p);
+  const willDark=p==='dark'||(p==='auto'&&THEME_MQ.matches);
+  const swap=()=>{const r=document.documentElement;r.classList.add('th-swap');applyTheme();renderThemeSeg(false);r.offsetWidth;r.classList.remove('th-swap');};
+  if(wasDark===willDark){applyTheme();renderThemeSeg(true);return;} // 顏色沒變：只滑膠囊
+  if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches){swap();return;}
+  const b=(btn||document.getElementById('th-seg')).getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2;
+  const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  const t=document.startViewTransition(swap);
+  t.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},
+    {duration:560,easing:'cubic-bezier(.45,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+}
 // 跟隨系統時，iPhone 自己切深淺就跟著換；有圖表的頁面重畫
 THEME_MQ.addEventListener('change',()=>{if(themePref()!=='auto')return;applyTheme();
   const a=document.querySelector('.screen.active');const id=a&&a.id;
