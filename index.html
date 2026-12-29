@@ -20,7 +20,7 @@
   --peach:#F0997A;--text2:#6B5A50;--text3:#A89A92;--text4:#7A6A61;--text5:#8A7A70;--text6:#B5A79F;--tab-ink:#75625A;--brown2:#6B4A3C;--page:#F0EDE8;--card2:#F1EDE9;--chip:#EEE7E1;--coral-pale:#F6CEC4;--coral-pale2:#FCF3F1
 }
 html[data-theme=dark]{color-scheme:dark;
-  --cream:#100E0D;--page:#100E0D;--card:#1D1917;--card-rgb:29,25,23;--card2:#171413;--chip:#2A2522;
+  --cream:#000;--page:#000;--card:#1D1917;--card-rgb:29,25,23;--card2:#171413;--chip:#2A2522;
   --coral:#EF6C49;--coral-rgb:239,108,73;--coral-l:rgba(239,108,73,.15);--coral-m:#E8956D;--peach:#F3926F;--peach-rgb:243,146,111;--coral-m-rgb:232,149,109;
   --coral-pale:rgba(239,108,73,.3);--coral-pale2:rgba(239,108,73,.08);
   --muted:#8F837D;--muted-rgb:143,131,125;--border:rgba(255,240,230,.07);--text:#F2ECE8;--green:#5FC08A;
@@ -3065,7 +3065,7 @@ function applyTheme(){
   _cvc={}; // 圖表顏色重新讀
   // 狀態列：深色時加 theme-color；淺色時拿掉，維持原本的樣子
   let m=document.querySelector('meta[name=theme-color]');
-  if(dark){if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.content='#100E0D';}else if(m)m.remove();
+  if(dark){if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.content='#000000';}else if(m)m.remove();
 }
 function renderThemeSeg(){
   const tg=document.getElementById('th-seg');if(!tg)return;const p=themePref();
