@@ -702,6 +702,10 @@ html[data-theme=dark] .nbtn{background:var(--chip)}
 html[data-theme=dark] .nval{background:var(--card2)}
 /* 選中的膠囊要比軌道亮（淺色是白色浮在灰軌上，深色要反過來亮一階才看得出來）*/
 html[data-theme=dark] .vt-pill,html[data-theme=dark] .fchip.on,html[data-theme=dark] .mchip.on{background:#342D2A;box-shadow:inset 0 1px 0 rgba(255,245,240,.06),0 2px 6px rgba(0,0,0,.3)}
+/* 分析頁：恢復狀態小方塊 */
+html[data-theme=dark] .rc-chip.rest{background:rgba(255,240,230,.06)}
+html[data-theme=dark] .rc-chip.ready{background:rgba(95,192,138,.12)}
+html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
 </style>
 </head>
 <body>
@@ -1388,6 +1392,10 @@ function exTypes(){return{...DEFAULT_EX_TYPES,...((loadDataCards()||{}).exTypes|
 function exType(n){return exTypes()[n]||'kg';}
 function exUnits(){const u={};Object.entries(exTypes()).forEach(([k,t])=>{if(t==='次'||t==='秒')u[k]=t;});return u;} // 只有次數／秒數型：{動作:'次'|'秒'}
 // 讀主題顏色（給圖表用；換主題時清掉快取）
+// 人體熱力圖的配色（淺色維持原樣；深色時人體變深灰、線條變淡亮）
+function bodyPal(){return document.documentElement.dataset.theme==='dark'
+  ?{sil:'#2B2522',part:'rgba(255,240,230,0.13)',partOn:'rgba(255,245,240,0.22)',detail:'rgba(255,240,230,0.07)',outline:'rgba(255,240,230,0.26)',hot:a=>`rgba(239,108,73,${a})`}
+  :{sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`};}
 let _cvc={};function themeColor(n){return _cvc[n]??(_cvc[n]=getComputedStyle(document.documentElement).getPropertyValue(n).trim());}
 function saveDC(patch){const c=loadDataCards()||{};localStorage.setItem('wt_data_cards',JSON.stringify({...c,...patch}));if(typeof syncSettings==='function')syncSettings();}
 function setExType(n,t){const m={...((loadDataCards()||{}).exTypes||{})};if(t===(DEFAULT_EX_TYPES[n]||'kg'))delete m[n];else m[n]=t;saveDC({exTypes:m});}
@@ -3830,7 +3838,7 @@ function renderHeat(){
   const w=cv.clientWidth||300,bw=w*0.86,h=Math.round(bw*420/410)+4,dpr=window.devicePixelRatio||1;
   cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';
   const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
-  const pal={sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`};
+  const pal=bodyPal();
   const paint=m=>{ctx.clearRect(0,0,w,h);drawBodyPro(ctx,m,(w-bw)/2,2,bw,pal);};
   const token=++_heatToken;
   if(_heatFlicker&&lv.size){
@@ -4011,7 +4019,7 @@ function renderBench(){
     const sub=ok?TROPHY_SVG+'已達標':b==null?'尚無紀錄'+dl:`差 ${r1(g-b)} ${u}`+dl;
     return`<div class="bc-item${ok?' ok':''}${b!=null?'':' none'}" onclick="editChallenge(${i})">
       <div class="bc-ring"><svg width="62" height="62" viewBox="0 0 88 88"><defs><linearGradient id="bcg${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2B84B"/><stop offset="1" stop-color="#E05A3A"/></linearGradient></defs>
-        <circle cx="44" cy="44" r="${R}" fill="none" stroke="rgba(92,64,51,${b!=null?.07:.14})" stroke-width="6"${b!=null?'':' stroke-dasharray="3 5"'}/>
+        <circle cx="44" cy="44" r="${R}" fill="none" stroke="rgba(${themeColor('--ink-rgb')},${b!=null?.07:.14})" stroke-width="6"${b!=null?'':' stroke-dasharray="3 5"'}/>
         ${pct>0?`<circle class="arc" cx="44" cy="44" r="${R}" fill="none" stroke="url(#bcg${i})" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-pct)}"/>`:''}</svg>
         <div class="bc-mid">${mid}</div></div>
       <div class="bc-name"><span>${htmlEsc(n)}</span>${b!=null?`<button class="bn-go" aria-label="看走勢" data-ex="${htmlEsc(n)}" onclick="event.stopPropagation();openTrendFor(this.dataset.ex,exMuscleMap()[this.dataset.ex])">›</button>`:''}</div>
@@ -4142,7 +4150,7 @@ function tutArt(k){
     ${[[8,58],[90,42],[170,26]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#fff" stroke="#E05A3A" stroke-width="2"/>`).join('')}<circle cx="252" cy="8" r="4.5" fill="#E05A3A"/></svg></div>
     <div class="tm"><div class="tm-title">肌群熱力圖<span class="tm-muted">分析 · 本週</span></div><canvas class="tut-body" style="width:100%;height:104px;display:block"></canvas></div></div>`;
   if(k==='goal'){
-    const ring=(n,t,lab,ok)=>{const R=17,C=2*Math.PI*R,pct=Math.min(1,n/t);return`<div class="tm-gr"><div class="tm-gring"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="${R}" fill="none" stroke="rgba(92,64,51,.1)" stroke-width="2.5"/><circle cx="20" cy="20" r="${R}" fill="none" stroke="${ok?'#2D7D4F':'#E05A3A'}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b style="color:${ok?'#2D7D4F':'var(--text)'}">${n}<small>/${t}</small></b></div><span>${lab}</span></div>`;};
+    const ring=(n,t,lab,ok)=>{const R=17,C=2*Math.PI*R,pct=Math.min(1,n/t);return`<div class="tm-gr"><div class="tm-gring"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="${R}" fill="none" stroke="rgba(${themeColor('--ink-rgb')},.1)" stroke-width="2.5"/><circle cx="20" cy="20" r="${R}" fill="none" stroke="${ok?'#2D7D4F':'#E05A3A'}" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-pct)).toFixed(1)}" transform="rotate(-90 20 20)"/></svg><b style="color:${ok?'#2D7D4F':'var(--text)'}">${n}<small>/${t}</small></b></div><span>${lab}</span></div>`;};
     return`<div class="tm-col"><div class="tm" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:var(--muted)">本週目標</span><b style="font-size:20px;color:#2D7D4F;font-weight:600">3/3</b></div>
     <div class="tm"><div class="tm-title">本週目標組數</div><div class="tm-goal">${ring(12,10,'胸部',1)}${ring(7,10,'背部')}${ring(4,10,'臀腿')}${ring(9,10,'肩')}</div></div></div>`;
   }
@@ -4172,7 +4180,7 @@ function openTutorial(){
     tutFit();
     const hot=new Map([['quads',.95],['glutes',.6],['lats',.6],['chest',.3],['frontDelt',.3]]);
     const c=el.querySelector('.tut-body');
-    if(c){const w=c.clientWidth||260,h=118,d=window.devicePixelRatio||1,bw=Math.min(w*.8,h*410/420);c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBodyPro(x,hot,(w-bw)/2,0,bw,{sil:'#F5F0EB',part:'rgba(92,64,51,0.22)',partOn:'rgba(255,255,255,0.75)',detail:'rgba(92,64,51,0.14)',outline:'rgba(92,64,51,0.5)',hot:a=>`rgba(224,90,58,${a})`});}
+    if(c){const w=c.clientWidth||260,h=118,d=window.devicePixelRatio||1,bw=Math.min(w*.8,h*410/420);c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBodyPro(x,hot,(w-bw)/2,0,bw,bodyPal());}
     const s=el.querySelector('.tut-share-body');
     if(s){const w=62,h=64,d=window.devicePixelRatio||1;s.width=w*d;s.height=h*d;const x=s.getContext('2d');x.setTransform(d,0,0,d,0,0);drawBodyPro(x,regionMap(['quads','glutes','hamstrings']),0,0,w,SHARE_PAL);}
   });
