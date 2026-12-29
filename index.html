@@ -702,6 +702,9 @@ html[data-theme=dark] .nbtn{background:var(--chip)}
 html[data-theme=dark] .nval{background:var(--card2)}
 /* 選中的膠囊要比軌道亮（淺色是白色浮在灰軌上，深色要反過來亮一階才看得出來）*/
 html[data-theme=dark] .vt-pill,html[data-theme=dark] .fchip.on,html[data-theme=dark] .mchip.on{background:#342D2A;box-shadow:inset 0 1px 0 rgba(255,245,240,.06),0 2px 6px rgba(0,0,0,.3)}
+/* 彈出視窗：比頁面亮一階才像浮起來（跟 iOS 一樣）；視窗裡的卡片、輸入框、按鈕再亮一階 */
+html[data-theme=dark] .modal{background:#1C1917;--card:#2A2522;--card-rgb:42,37,34;--chip:#36302D}
+html[data-theme=dark] .ib-cell input::placeholder{color:#5A504B}
 /* 分析頁：恢復狀態小方塊 */
 html[data-theme=dark] .rc-chip.rest{background:rgba(255,240,230,.06)}
 html[data-theme=dark] .rc-chip.ready{background:rgba(95,192,138,.12)}
