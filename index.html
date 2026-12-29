@@ -631,13 +631,13 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .pin-row .db-handle{margin:-6px 0;padding:8px 12px 8px 4px}
 .pin-hint{font-size:11px;color:var(--muted);text-align:center;line-height:16px;transition:opacity .3s}
 /* 長按拖曳置頂卡片：浮起來，其他卡片滑開讓位 */
-.swipe-wrap.pinned{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pr-cards .swipe-wrap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .swipe-wrap.pr-shift{transition:translate .22s cubic-bezier(.25,.8,.3,1)}
 .swipe-wrap.pr-lift{z-index:5;transition:none}
 .swipe-wrap.pr-lift .prcard{background:#fff;transform:scale(1.03);box-shadow:0 4px 10px rgba(92,64,51,.08),0 16px 34px rgba(92,64,51,.2)}
 .swipe-wrap.pr-lift.pr-drop{transition:translate .2s cubic-bezier(.25,.8,.3,1)}
 .swipe-wrap.pr-lift.pr-drop .prcard{transform:none}
-.swipe-wrap.pinned .prcard{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+#pr-cards .swipe-wrap .prcard{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
 .swipe-wrap{position:relative;overflow:visible;border-radius:14px}
 .swipe-wrap.sw-on{overflow:hidden}
 .swipe-card-inner{position:relative;z-index:1;will-change:transform}
@@ -2324,10 +2324,13 @@ function renderPR(){
   if(!muscles.includes(prFilter))prFilter=muscles[0]||'';
   renderPRFilters(muscles);
   const filtered=Object.entries(exMap).filter(([,v])=>v.muscle===prFilter);
-  filtered.sort(([a],[b])=>{const pa=pins.indexOf(a),pb=pins.indexOf(b);return pa>=0&&pb>=0?pa-pb:pa>=0?-1:pb>=0?1:0;}); // 置頂的在前，照自己排的順序
+  // 置頂的在前（照置頂順序）；其他照自己拖過的順序（prOrder），沒拖過的照動作資料庫的順序接在後面
+  const ord=prOrder(),dbIdx={};Object.values(db[prFilter]||{}).flat().forEach((n,i)=>dbIdx[n]=i);
+  const key=n=>{const p=pins.indexOf(n);if(p>=0)return[0,p,0];const o=ord.indexOf(n);return[1,o>=0?o:1e9,dbIdx[n]??1e9];};
+  filtered.sort(([a],[b])=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];});
   if(!filtered.length){document.getElementById('pr-cards').innerHTML='<div class="empty-hint">還沒有紀錄</div>';document.getElementById('pr-chart-card').style.display='none';return}
   if(!selectedEx||!exMap[selectedEx]||exMap[selectedEx].muscle!==prFilter)selectedEx=filtered[0][0];
-  const pinHint=filtered.filter(([n])=>pins.includes(n)).length>1&&!localStorage.getItem('wt_pin_hint')?'<div class="pin-hint" id="pin-hint">長按置頂的卡片可以調整順序</div>':'';
+  const pinHint=filtered.length>1&&!localStorage.getItem('wt_sort_hint')?'<div class="pin-hint" id="pin-hint">長按卡片可以調整順序</div>':'';
   const bu=exUnits(),goals=chalGoals();
   document.getElementById('pr-cards').innerHTML=pinHint+filtered.map(([name,v])=>{
     const u=bu[name],isAssist=!u&&assist.includes(name);
@@ -2404,15 +2407,17 @@ function initSwipeCards(){
   });
 }
 function togglePin(name){const pins=loadPins();const i=pins.indexOf(name);if(i>=0)pins.splice(i,1);else pins.push(name);savePins(pins);_openSwipe=null;selectedEx=name;renderPR();}
-// ── 趨勢頁：長按置頂的卡片上下拖，調整順序（只在同一個肌群的置頂區內移動）──
+// ── 趨勢頁：長按卡片上下拖，調整順序（置頂區、一般區各自排，不會跨區）──
+function prOrder(){return((loadDataCards()||{}).prOrder)||[];}
+function prGroup(w){return[...document.querySelectorAll('#pr-cards .swipe-wrap')].filter(x=>x.classList.contains('pinned')===w.classList.contains('pinned'));}
 let _prd=null,_prHold=null,_prEat=0;
 function prCancelHold(){if(!_prHold)return;clearTimeout(_prHold.timer);_prHold.off();_prHold=null;}
 function prDragInit(){
   const box=document.getElementById('pr-cards');if(!box||box._prd)return;box._prd=true;
   box.addEventListener('pointerdown',e=>{
-    const w=e.target.closest('.swipe-wrap.pinned');
+    const w=e.target.closest('.swipe-wrap');
     if(!w||_prd||e.target.closest('.swipe-actions')||w.classList.contains('sw-on')||(e.pointerType==='mouse'&&e.button!==0))return;
-    if(box.querySelectorAll('.swipe-wrap.pinned').length<2)return;
+    if(prGroup(w).length<2)return;
     prCancelHold();
     const id=e.pointerId,x=e.clientX,y=e.clientY;
     const mv=v=>{if(v.pointerId===id&&Math.hypot(v.clientX-x,v.clientY-y)>8)prCancelHold();},up=v=>{if(v.pointerId===id)prCancelHold();};
@@ -2421,11 +2426,11 @@ function prDragInit(){
       timer:setTimeout(()=>{prCancelHold();if(w.isConnected&&!w.classList.contains('sw-on'))prDragStart(w,y,id);},DB_HOLD_MS)};
   });
   box.addEventListener('touchmove',e=>{if(_prd&&e.cancelable)e.preventDefault();},{passive:false}); // 拖曳中不捲動頁面
-  box.addEventListener('contextmenu',e=>{if(e.target.closest('.swipe-wrap.pinned'))e.preventDefault();});
+  box.addEventListener('contextmenu',e=>{if(e.target.closest('.swipe-wrap'))e.preventDefault();});
   box.addEventListener('click',e=>{if(_prd||Date.now()<_prEat){e.stopPropagation();e.preventDefault();}},true); // 放開時不要當成點卡片
 }
 function prDragStart(w,y,id){
-  const list=[...document.querySelectorAll('#pr-cards .swipe-wrap.pinned')],rc=list.map(x=>x.getBoundingClientRect()),i=list.indexOf(w);
+  const list=prGroup(w),rc=list.map(x=>x.getBoundingClientRect()),i=list.indexOf(w);
   const step=rc[1].top-rc[0].top;
   _prd={w,list,i,to:i,y,id,step,min:rc[0].top-rc[i].top,max:rc[rc.length-1].top-rc[i].top};
   list.forEach(x=>x.classList.add('pr-shift'));w.classList.add('pr-lift');haptic();
@@ -2451,10 +2456,15 @@ function prDragEnd(e){
     if(d.to!==d.i&&d.w.isConnected){
       const after=d.list[d.list.length-1].nextSibling,box=d.w.parentNode;
       ord.forEach(x=>box.insertBefore(x,after));
-      // 只重排這個肌群的置頂，其他肌群的順序不動
-      const names=ord.map(x=>x.dataset.ex),set=new Set(names);let k=0;
-      savePins(loadPins().map(n=>set.has(n)?names[k++]:n));
-      localStorage.setItem('wt_pin_hint','1');
+      const names=ord.map(x=>x.dataset.ex),set=new Set(names);
+      if(d.w.classList.contains('pinned')){
+        // 只重排這個肌群的置頂，其他肌群的順序不動
+        let k=0;savePins(loadPins().map(n=>set.has(n)?names[k++]:n));
+      }else{
+        // 這個肌群的一般卡片整組換成新順序（其他肌群的不動）
+        saveDC({prOrder:prOrder().filter(n=>!set.has(n)).concat(names)});
+      }
+      localStorage.setItem('wt_pin_hint','1');localStorage.setItem('wt_sort_hint','1');
       const h=document.getElementById('pin-hint');if(h){h.style.opacity='0';setTimeout(()=>h.remove(),300);}
     }
     _prd=null;
@@ -2888,7 +2898,7 @@ function confirmRenameEx(m,c,oldName){
   if(assist.includes(oldName))saveAssist(swap(assist));
   // 記錄方式、指標挑戰跟著新名字
   {const c=loadDataCards()||{},ty={...(c.exTypes||{})};delete ty[oldName];if(t!==(DEFAULT_EX_TYPES[newName]||'kg'))ty[newName]=t;else delete ty[newName];
-   saveDC({exTypes:ty,challenges:challenges().map(x=>x.n===oldName?{...x,n:newName}:x)});}
+   saveDC({exTypes:ty,challenges:challenges().map(x=>x.n===oldName?{...x,n:newName}:x),prOrder:prOrder().map(x=>x===oldName?newName:x)});}
   renameInDrafts(oldName,newName);
   if(selectedEx===oldName)selectedEx=newName;
   renderSettings();manageDB();showToast(`「${oldName}」已改名為「${newName}」`);
@@ -2944,7 +2954,7 @@ function mergeEx(src,dst){
   // 記錄方式用目標動作的；指標挑戰兩個都有時留目標動作的
   {const c=loadDataCards()||{},ty={...(c.exTypes||{})};delete ty[src];
    const ch=challenges(),has=ch.some(x=>x.n===dst);
-   saveDC({exTypes:ty,challenges:ch.filter(x=>!(has&&x.n===src)).map(x=>x.n===src?{...x,n:dst}:x)});}
+   saveDC({exTypes:ty,challenges:ch.filter(x=>!(has&&x.n===src)).map(x=>x.n===src?{...x,n:dst}:x),prOrder:prOrder().filter(x=>x!==src)});}
   renameInDrafts(src,dst);
   if(selectedEx===src)selectedEx=dst;
   renderSettings();manageDB();showToast(`「${src}」已合併到「${dst}」`);
