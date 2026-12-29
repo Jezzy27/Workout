@@ -703,8 +703,16 @@ html[data-theme=dark] .nval{background:var(--card2)}
 /* 選中的膠囊要比軌道亮（淺色是白色浮在灰軌上，深色要反過來亮一階才看得出來）*/
 html[data-theme=dark] .vt-pill,html[data-theme=dark] .fchip.on,html[data-theme=dark] .mchip.on{background:#342D2A;box-shadow:inset 0 1px 0 rgba(255,245,240,.06),0 2px 6px rgba(0,0,0,.3)}
 /* 彈出視窗：比頁面亮一階才像浮起來（跟 iOS 一樣）；視窗裡的卡片、輸入框、按鈕再亮一階 */
-html[data-theme=dark] .modal{background:#1C1917;--card:#2A2522;--card-rgb:42,37,34;--chip:#36302D}
+html[data-theme=dark] .modal{background:#1C1917;--card:#2A2522;--card-rgb:42,37,34;--chip:#36302D;--page:#262120}
 html[data-theme=dark] .ib-cell input::placeholder{color:#5A504B}
+/* 開關圓鈕維持白色 */
+html[data-theme=dark] .sw::after{background:#fff}
+/* 提示泡泡：淺色是深底白字，深色改成亮一階的深灰底、淺色字 */
+html[data-theme=dark] .toast{background:#3A3330;color:var(--text);box-shadow:inset 0 0 0 .5px rgba(255,245,240,.08),0 8px 24px rgba(0,0,0,.5)}
+/* 新手教學的橘色首頁：卡片和按鈕維持淺色版（白底深字）*/
+html[data-theme=dark] .tut-slide.hero{--card:#FFF;--card-rgb:255,255,255;--text:#2C1F1A;--text2:#6B5A50;--text3:#A89A92;--text4:#7A6A61;--text5:#8A7A70;--text6:#B5A79F;--muted:#9E8E85;--muted-rgb:158,142,133;--border:rgba(92,64,51,0.1);--ink-rgb:92,64,51;--coral:#E05A3A;--coral-rgb:224,90,58;--coral-l:#FAEAE5;--cream:#FAF8F5;--page:#F0EDE8;--card2:#F1EDE9;--chip:#EEE7E1;--brown2:#6B4A3C}
+html[data-theme=dark] #tut.hero-on .tut-next,html[data-theme=dark] #tut.hero-on .tut-dots i.on{background:#fff}
+html[data-theme=dark] #tut.hero-on .tut-next{color:#E05A3A}
 /* 分析頁：恢復狀態小方塊 */
 html[data-theme=dark] .rc-chip.rest{background:rgba(255,240,230,.06)}
 html[data-theme=dark] .rc-chip.ready{background:rgba(95,192,138,.12)}
