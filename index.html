@@ -687,6 +687,16 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .pin-dot{width:10px;height:10px;fill:var(--coral);transform:rotate(-28deg);position:absolute;top:4.5px;left:5px;pointer-events:none}
 .prname .assist-tag{margin-left:0;flex-shrink:0}
 .assist-tag{font-size:10px;color:#5B8FA8;background:rgba(91,143,168,0.12);border-radius:6px;padding:2px 6px;margin-left:6px;font-weight:500;vertical-align:middle}
+
+/* ── 深色模式：個別元件（顏色變數換不到的地方）── */
+/* 首頁 PRO：淺色是「挖空成底色」的效果，深色也挖成底色 */
+html[data-theme=dark] .home-deco svg{stroke:var(--cream)}
+/* 分頁列：深色毛玻璃 */
+html[data-theme=dark] .tabs{background:rgba(36,31,29,.62);box-shadow:inset 0 0 0 .5px rgba(255,245,240,.1),inset 0 1px 1px rgba(255,245,240,.08),0 2px 4px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.45)}
+html[data-theme=dark] .tabs::before{background:linear-gradient(180deg,rgba(255,245,240,.06) 0%,rgba(255,245,240,0) 55%)}
+/* 日曆換月按鈕 */
+html[data-theme=dark] .cal-arrow{background:var(--chip);box-shadow:none}
+html[data-theme=dark] .cal-arrow:disabled{background:none}
 </style>
 </head>
 <body>
