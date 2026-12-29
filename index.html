@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="訓練紀錄">
-<script>/* 外觀：開頁前先套主題，避免閃一下白 */try{var _tp=localStorage.getItem('wt_theme');if(_tp==='dark'||(_tp==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<script>/* 外觀：開頁前先套主題，避免閃一下白 */try{var _tp=localStorage.getItem('wt_theme');if(_tp==='dark'||(_tp!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="apple-touch-icon" href="1.jpg">
 <title>PROFIT</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -1023,7 +1023,7 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
         <div class="settings-row th-row">
           <div class="settings-row-left">
             <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></div>
-            <div><div class="settings-row-title">深色模式</div><div class="settings-row-sub">施工中</div></div>
+            <div><div class="settings-row-title">深色模式</div></div>
           </div>
           <div class="vol-toggle th-seg" id="th-seg"></div>
         </div>
@@ -3077,7 +3077,7 @@ function confirmDelMuscle(m){haptic();const n=muscleExCount(m);if(n){showToast(`
 function delMuscleS(m){if(muscleExCount(m))return;const db=loadDB();delete db[m];saveDB(db);renderSettings();manageDB();}
 // ── 外觀：淺色／深色／跟隨系統（只存在這支手機，不同步）──
 const THEME_MQ=matchMedia('(prefers-color-scheme: dark)');
-function themePref(){const p=localStorage.getItem('wt_theme');return p==='dark'||p==='auto'?p:'light';}
+function themePref(){const p=localStorage.getItem('wt_theme');return p==='dark'||p==='light'?p:'auto';} // 沒選過＝跟隨系統
 function applyTheme(){
   const p=themePref(),dark=p==='dark'||(p==='auto'&&THEME_MQ.matches),r=document.documentElement;
   if(dark)r.dataset.theme='dark';else delete r.dataset.theme;
