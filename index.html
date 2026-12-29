@@ -700,6 +700,8 @@ html[data-theme=dark] .cal-arrow:disabled{background:none}
 /* 訓練紀錄：− ＋ 按鈕凸起一點、數字欄凹下去一點 */
 html[data-theme=dark] .nbtn{background:var(--chip)}
 html[data-theme=dark] .nval{background:var(--card2)}
+/* 選中的膠囊要比軌道亮（淺色是白色浮在灰軌上，深色要反過來亮一階才看得出來）*/
+html[data-theme=dark] .vt-pill,html[data-theme=dark] .fchip.on,html[data-theme=dark] .mchip.on{background:#342D2A;box-shadow:inset 0 1px 0 rgba(255,245,240,.06),0 2px 6px rgba(0,0,0,.3)}
 </style>
 </head>
 <body>
