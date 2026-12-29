@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="訓練紀錄">
+<script>/* 外觀：開頁前先套主題，避免閃一下白 */try{var _tp=localStorage.getItem('wt_theme');if(_tp==='dark'||(_tp==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link rel="apple-touch-icon" href="1.jpg">
 <title>PROFIT</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -18,6 +19,13 @@
   --card-rgb:255,255,255;--ink-rgb:92,64,51;--sh-rgb:92,64,51;--coral-rgb:224,90,58;--muted-rgb:158,142,133;--peach-rgb:240,153,122;--coral-m-rgb:232,149,109;
   --peach:#F0997A;--text2:#6B5A50;--text3:#A89A92;--text4:#7A6A61;--text5:#8A7A70;--text6:#B5A79F;--tab-ink:#75625A;--brown2:#6B4A3C;--page:#F0EDE8;--card2:#F1EDE9;--chip:#EEE7E1;--coral-pale:#F6CEC4;--coral-pale2:#FCF3F1
 }
+html[data-theme=dark]{color-scheme:dark;
+  --cream:#100E0D;--page:#100E0D;--card:#1D1917;--card-rgb:29,25,23;--card2:#171413;--chip:#2A2522;
+  --coral:#EF6C49;--coral-rgb:239,108,73;--coral-l:rgba(239,108,73,.15);--coral-m:#E8956D;--peach:#F3926F;--peach-rgb:243,146,111;--coral-m-rgb:232,149,109;
+  --coral-pale:rgba(239,108,73,.3);--coral-pale2:rgba(239,108,73,.08);
+  --muted:#8F837D;--muted-rgb:143,131,125;--border:rgba(255,240,230,.07);--text:#F2ECE8;--green:#5FC08A;
+  --ink-rgb:255,240,230;--sh-rgb:0,0,0;
+  --text2:#C9BDB6;--text3:#8F837D;--text4:#B3A69F;--text5:#A0938C;--text6:#6E635E;--tab-ink:#A3968F;--brown2:#C4B2A8}
 html,body{height:100%;background:var(--page)}
 @media (max-width:430px){html,body{background:var(--cream)}}
 body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;display:flex;justify-content:center;align-items:flex-start}
@@ -366,6 +374,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .ty-seg.vol-toggle{flex:1;margin:0;padding:2px;border-radius:10px}
 .ty-seg .vol-toggle-btn{padding:6px 0;border-radius:8px;white-space:nowrap}
 .ty-seg .vt-pill{top:2px;bottom:2px;border-radius:8px}
+.th-row{cursor:default}.th-seg.vol-toggle{margin:0;padding:2px;border-radius:10px;flex:none}
+.th-seg .vol-toggle-btn{padding:6px 10px;border-radius:8px;white-space:nowrap;font-size:12px}.th-seg .vt-pill{top:2px;bottom:2px;border-radius:8px}
 .cg-val{display:flex;align-items:baseline;gap:4px}
 .cg-val .nval{width:80px;text-align:center;font-size:22px;font-weight:600}
 .cg-val span{font-size:13px;color:var(--muted)}
@@ -933,6 +943,18 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
             <div><div class="settings-row-title">新手教學</div><div class="settings-row-sub" id="set-tut-sub">快速了解 App 的基本操作</div></div>
           </div>
           <span class="settings-arrow">›</span><span class="tut-badge">建議先看</span>
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">外觀</div>
+      <div class="settings-card">
+        <div class="settings-row th-row">
+          <div class="settings-row-left">
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></div>
+            <div><div class="settings-row-title">深色模式</div><div class="settings-row-sub">施工中</div></div>
+          </div>
+          <div class="vol-toggle th-seg" id="th-seg"></div>
         </div>
       </div>
     </div>
@@ -3016,7 +3038,30 @@ function delExS(m,c,e){if(exRecordCount(e))return;const db=loadDB();db[m][c]=db[
 function muscleExCount(m){const c=loadDB()[m]||{};return Object.values(c).reduce((s,a)=>s+a.length,0);}
 function confirmDelMuscle(m){haptic();const n=muscleExCount(m);if(n){showToast(`「${m}」還有 ${n} 個動作，先移到其他肌群或刪除`,3000);return;}askBox({title:'確認刪除',msg:`確定刪除「<strong>${m}</strong>」？`,sub:'肌群裡已經沒有動作，可以放心刪除',ok:'確認刪除',danger:true,stack:true,yes:()=>delMuscleS(m)});}
 function delMuscleS(m){if(muscleExCount(m))return;const db=loadDB();delete db[m];saveDB(db);renderSettings();manageDB();}
+// ── 外觀：淺色／深色／跟隨系統（只存在這支手機，不同步）──
+const THEME_MQ=matchMedia('(prefers-color-scheme: dark)');
+function themePref(){const p=localStorage.getItem('wt_theme');return p==='dark'||p==='auto'?p:'light';}
+function applyTheme(){
+  const p=themePref(),dark=p==='dark'||(p==='auto'&&THEME_MQ.matches),r=document.documentElement;
+  if(dark)r.dataset.theme='dark';else delete r.dataset.theme;
+  _cvc={}; // 圖表顏色重新讀
+  // 狀態列：深色時加 theme-color；淺色時拿掉，維持原本的樣子
+  let m=document.querySelector('meta[name=theme-color]');
+  if(dark){if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m);}m.content='#100E0D';}else if(m)m.remove();
+}
+function renderThemeSeg(){
+  const tg=document.getElementById('th-seg');if(!tg)return;const p=themePref();
+  if(!tg.querySelector('.vol-toggle-btn'))tg.innerHTML=[['light','淺色'],['dark','深色'],['auto','跟隨系統']].map(([k,l])=>`<button type="button" class="vol-toggle-btn" data-th="${k}" onclick="setTheme('${k}')">${l}</button>`).join('');
+  tg.querySelectorAll('.vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.th===p));
+  placeToggle(tg,true);
+}
+function setTheme(p){if(p===themePref())return;haptic();localStorage.setItem('wt_theme',p);applyTheme();renderThemeSeg();}
+// 跟隨系統時，iPhone 自己切深淺就跟著換；有圖表的頁面重畫
+THEME_MQ.addEventListener('change',()=>{if(themePref()!=='auto')return;applyTheme();
+  const a=document.querySelector('.screen.active');const id=a&&a.id;
+  if(id==='s-pr')renderPR();else if(id==='s-inbody')renderInBody();else if(id==='s-data')renderData();});
 function renderSettings(){
+  renderThemeSeg();
   const emailEl=document.getElementById('settings-email');
   if(emailEl&&_user)emailEl.textContent=_user.email;
   const logs=loadLogs(),db=loadDB();
