@@ -641,7 +641,6 @@ body.db-dragging,body.db-dragging *{user-select:none!important;-webkit-user-sele
 .db-btn-del{font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 6px}
 .db-drop-hint{font-size:12px;color:var(--muted);text-align:center;padding:6px 0;font-style:italic}
 .pin-row .db-handle{margin:-6px 0;padding:8px 12px 8px 4px}
-.pin-hint{font-size:11px;color:var(--muted);text-align:center;line-height:16px;transition:opacity .3s}
 /* 長按拖曳置頂卡片：浮起來，其他卡片滑開讓位 */
 #pr-cards .swipe-wrap{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .swipe-wrap.pr-shift{transition:translate .22s cubic-bezier(.25,.8,.3,1)}
@@ -2393,9 +2392,8 @@ function renderPR(){
   filtered.sort(([a],[b])=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2];});
   if(!filtered.length){document.getElementById('pr-cards').innerHTML='<div class="empty-hint">還沒有紀錄</div>';document.getElementById('pr-chart-card').style.display='none';return}
   if(!selectedEx||!exMap[selectedEx]||exMap[selectedEx].muscle!==prFilter)selectedEx=filtered[0][0];
-  const pinHint=filtered.length>1&&!localStorage.getItem('wt_sort_hint')?'<div class="pin-hint" id="pin-hint">長按卡片可以調整順序</div>':'';
   const bu=exUnits(),goals=chalGoals();
-  document.getElementById('pr-cards').innerHTML=pinHint+filtered.map(([name,v])=>{
+  document.getElementById('pr-cards').innerHTML=filtered.map(([name,v])=>{
     const u=bu[name],isAssist=!u&&assist.includes(name);
     const best=isAssist?Math.min(...v.history.map(h=>h.w)):Math.max(...v.history.map(h=>h.w));
     const bestReps=Math.max(...v.history.filter(h=>h.w===best).map(h=>h.r));
@@ -2528,7 +2526,6 @@ function prDragEnd(e){
         saveDC({prOrder:prOrder().filter(n=>!set.has(n)).concat(names)});
       }
       localStorage.setItem('wt_pin_hint','1');localStorage.setItem('wt_sort_hint','1');
-      const h=document.getElementById('pin-hint');if(h){h.style.opacity='0';setTimeout(()=>h.remove(),300);}
     }
     _prd=null;
   },200);
