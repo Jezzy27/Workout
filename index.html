@@ -2295,10 +2295,16 @@ function getLastWeight(name){
 function addToSession(n){
   if(!session[n]){haptic();const last=getLastWeight(n),u=exUnits()[n];session[n]=[u?{w:0,r:last?last.r:(u==='秒'?30:5)}:{w:last?last.w:(isLb(n)?fromLb(45):20),r:last?last.r:10}]}
   renderRecCards();autoSaveDraft();
-  // 新增後捲到這個動作的卡片
+  // 新增後捲到這個動作的卡片：卡片已完整在畫面上就不動；要捲時不超過最多能捲到的位置
+  // （iPhone Safari 叫它捲過頭會先留一片空白，等畫面更新才彈回來，看起來像跳一下）
   const card=[...document.querySelectorAll('#rec-cards .excard')].find(c=>c.dataset.ex===n);
   const sc=card&&card.closest('.scroll');
-  if(sc){const d=card.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;sc.scrollBy({top:d,behavior:'smooth'});}
+  if(sc){
+    const cr=card.getBoundingClientRect(),sr=sc.getBoundingClientRect();
+    if(cr.top>=sr.top&&cr.bottom<=sr.bottom)return;
+    const to=Math.min(sc.scrollHeight-sc.clientHeight,Math.max(0,sc.scrollTop+cr.top-sr.top-8));
+    if(Math.abs(to-sc.scrollTop)>1)sc.scrollTo({top:to,behavior:'smooth'});
+  }
 }
 // 點重量／次數欄位：全選、底部加留白，等鍵盤出來後把欄位捲到可見區域上半部
 function nvalFocus(el){
