@@ -180,7 +180,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 #muscle-row{gap:18px;padding-bottom:12px}
 #muscle-row .mchip{background:none;box-shadow:none;padding:6px 0 7px;border-radius:0;font-size:13px;color:var(--text3);position:relative}
 #muscle-row .mchip.on{background:none;box-shadow:none;color:var(--text);font-weight:600}
-#muscle-row .mchip.on::after{content:'';position:absolute;left:50%;bottom:0;width:16px;height:2.5px;border-radius:2px;background:var(--coral);transform:translateX(-50%)}
+/* 橘色底線：一條會滑動的線，長度跟文字一樣 */
+#muscle-row{position:relative}
+#muscle-row .mr-bar{position:absolute;left:0;bottom:12px;height:2.5px;width:0;border-radius:2px;background:var(--coral);pointer-events:none;opacity:0}
+#muscle-row .mr-bar.anim{transition:transform .32s cubic-bezier(.4,0,.2,1),width .32s cubic-bezier(.4,0,.2,1)}
+/* 兩邊淡出：右邊還有東西才淡右邊，滑過才淡左邊，到底就變回乾淨的邊 */
+@property --mfl{syntax:'<number>';inherits:false;initial-value:1}
+@property --mfr{syntax:'<number>';inherits:false;initial-value:1}
+#muscle-row{--mfl:1;--mfr:1;transition:--mfl .25s,--mfr .25s;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,var(--mfl)) 8px,#000 48px,#000 calc(100% - 56px),rgba(0,0,0,var(--mfr)) calc(100% - 8px));mask-image:linear-gradient(90deg,rgba(0,0,0,var(--mfl)) 8px,#000 48px,#000 calc(100% - 56px),rgba(0,0,0,var(--mfr)) calc(100% - 8px))}
+#muscle-row.fl{--mfl:0}#muscle-row.fr{--mfr:0}
 /* 動作膠囊的 ＋ 改灰：橘色只留給主要操作 */
 #ex-lists .echip:not(.eadd):not(.in) .eplus{color:var(--text3)}
 .mchip{padding:5px 12px;border-radius:20px;border:.5px solid transparent;background:rgba(var(--ink-rgb),0.07);font-size:12px;color:var(--text4);transition:background .2s,color .2s;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
@@ -2286,9 +2294,35 @@ function startWorkoutOn(ds){
 function renderMuscleTabs(){
   const db=loadDB();
   document.getElementById('muscle-row').innerHTML=Object.keys(db).map(m=>
-    `<div class="mchip ${m===curMuscle?'on':''}" onclick="selMuscle('${m}')">${mName(m)}</div>`).join('');
+    `<div class="mchip ${m===curMuscle?'on':''}" data-m="${htmlEsc(m)}" onclick="selMuscle(this.dataset.m)">${mName(m)}</div>`).join('')+'<i class="mr-bar"></i>';
+  requestAnimationFrame(()=>{placeMBar(false);mrFade()});
 }
-function selMuscle(m){curMuscle=m;renderMuscleTabs();renderExLists()}
+// 底線移到選中的肌群底下；anim=true 時用滑的過去
+function placeMBar(anim){
+  const r=document.getElementById('muscle-row'),b=r.querySelector('.mr-bar'),on=r.querySelector('.mchip.on');
+  if(!b||!on||!on.offsetWidth)return;
+  b.classList.toggle('anim',anim);
+  b.style.transform=`translateX(${on.offsetLeft}px)`;b.style.width=on.offsetWidth+'px';b.style.opacity=1;
+}
+function mrFade(){
+  const r=document.getElementById('muscle-row');
+  r.classList.toggle('fl',r.scrollLeft>2);
+  r.classList.toggle('fr',r.scrollLeft+r.clientWidth<r.scrollWidth-2);
+}
+document.getElementById('muscle-row').addEventListener('scroll',mrFade,{passive:true});
+function selMuscle(m){
+  curMuscle=m;
+  const r=document.getElementById('muscle-row');
+  r.querySelectorAll('.mchip').forEach(c=>c.classList.toggle('on',c.dataset.m===m));
+  const on=r.querySelector('.mchip.on');
+  if(!on){renderMuscleTabs();renderExLists();return}
+  placeMBar(true);
+  // 選到被切到一半的肌群，就把它輕輕滑進畫面
+  const L=on.offsetLeft-28,Rt=on.offsetLeft+on.offsetWidth+40-r.clientWidth;
+  if(L<r.scrollLeft)r.scrollTo({left:L,behavior:'smooth'});
+  else if(Rt>r.scrollLeft)r.scrollTo({left:Rt,behavior:'smooth'});
+  renderExLists();
+}
 function renderExLists(){
   const db=loadDB(),cats=db[curMuscle]||{};
   document.getElementById('ex-lists').innerHTML=Object.entries(cats).map(([cat,exs])=>`
