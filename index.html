@@ -187,6 +187,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .del-btn{width:26px;height:26px;border:none;background:none;border-radius:8px;color:var(--muted);cursor:pointer;margin-right:-5px;display:flex;align-items:center;justify-content:center}
 .set-cols{display:grid;grid-template-columns:18px 1fr 1fr;gap:4px;margin-bottom:4px}
 .set-col-lbl{font-size:11px;color:var(--muted);text-align:center}
+.wu-tog{border:none;background:none;padding:0;font-family:inherit;line-height:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;-webkit-tap-highlight-color:transparent}
+.wu-tog svg{opacity:.7}
+.wu-tog.lb{color:var(--coral)}
+.nwrap{flex:1;min-width:0;position:relative;display:flex}
+.nwrap .nval{width:100%;padding:2px 2px 11px}
+.lb-kg{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:8.5px;line-height:9px;color:var(--muted);pointer-events:none;font-variant-numeric:tabular-nums}
 .set-row{display:grid;grid-template-columns:18px 1fr 1fr;gap:4px;align-items:center;padding:5px 0;border-top:.5px solid var(--border)}
 .snum{font-size:13px;color:var(--muted)}
 .nctrl{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}
@@ -2259,7 +2265,7 @@ function getLastWeight(name){
   return null;
 }
 function addToSession(n){
-  if(!session[n]){haptic();const last=getLastWeight(n),u=exUnits()[n];session[n]=[u?{w:0,r:last?last.r:(u==='秒'?30:5)}:{w:last?last.w:20,r:last?last.r:10}]}
+  if(!session[n]){haptic();const last=getLastWeight(n),u=exUnits()[n];session[n]=[u?{w:0,r:last?last.r:(u==='秒'?30:5)}:{w:last?last.w:(isLb(n)?fromLb(45):20),r:last?last.r:10}]}
   renderRecCards();autoSaveDraft();
   // 新增後捲到這個動作的卡片
   const card=[...document.querySelectorAll('#rec-cards .excard')].find(c=>c.dataset.ex===n);
@@ -2286,7 +2292,7 @@ function renderRecCards(){
   const keys=Object.keys(session).reverse(),bu=exUnits();
   document.getElementById('ex-empty').style.display=keys.length?'none':'block';
   document.getElementById('rec-cards').innerHTML=keys.map(name=>{
-    const sets=session[name],u=bu[name],st=u==='秒'?5:1;
+    const sets=session[name],u=bu[name],st=u==='秒'?5:1,lb=isLb(name);
     if(u)return`<div class="excard" data-ex="${name}">
       <div class="excard-head"><span class="excard-name">${name}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>
       <div class="set-cols"><span></span><div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div></div>
@@ -2298,10 +2304,10 @@ function renderRecCards(){
     </div>`;
     return`<div class="excard" data-ex="${name}">
       <div class="excard-head"><span class="excard-name">${name}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>
-      <div class="set-cols"><span></span><div class="set-col-lbl">重量(kg)</div><div class="set-col-lbl">次數</div><span></span></div>
+      <div class="set-cols"><span></span><button class="set-col-lbl wu-tog${lb?' lb':''}" onclick="toggleLb('${name}')" aria-label="切換公斤／磅">重量(${lb?'lb':'kg'})<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button><div class="set-col-lbl">次數</div><span></span></div>
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
-        <div class="nctrl"><button class="nbtn" onclick="adjW('${name}',${i},-1)">−</button><input class="nval" type="number" inputmode="decimal" value="${s.w}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adjW('${name}',${i},1)">＋</button></div>
+        <div class="nctrl"><button class="nbtn" onclick="adjW('${name}',${i},-1)">−</button>${lb?`<span class="nwrap"><input class="nval lbv" type="number" inputmode="decimal" value="${toLb(s.w)}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><span class="lb-kg" data-k="${name}-${i}">≈ ${kgTxt(s.w)} kg</span></span>`:`<input class="nval" type="number" inputmode="decimal" value="${s.w}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)">`}<button class="nbtn" onclick="adjW('${name}',${i},1)">＋</button></div>
         <div class="nctrl"><button class="nbtn" onclick="adj('${name}',${i},'r',-1)">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',1)">＋</button></div>
       </div>`).join('')}
       <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button><button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
@@ -2313,12 +2319,21 @@ function delFromSession(n){delete session[n];renderRecCards();autoSaveDraft()}
 function addSet(n){haptic();const s=session[n];s.push({...s[s.length-1]});renderRecCards();autoSaveDraft()}
 function rmSet(n){if(session[n].length>1)session[n].pop();renderRecCards();autoSaveDraft()}
 function adjW(n,i,d){
-  session[n][i].w=Math.max(0,Math.round((session[n][i].w+d)*10)/10);
+  const lb=isLb(n);
+  const L=toLb(session[n][i].w); // 磅一次跳 5，不在 5 的倍數上就先對齊（44.1 → 45 / 40）
+  session[n][i].w=lb?fromLb(Math.max(0,d>0?Math.floor(L/5+1e-6)*5+5:Math.ceil(L/5-1e-6)*5-5)):Math.max(0,Math.round((session[n][i].w+d)*10)/10);
   const inp=document.querySelector(`[data-w="${n}-${i}"]`);
-  if(inp)inp.value=session[n][i].w;
+  if(inp)inp.value=lb?toLb(session[n][i].w):session[n][i].w;
+  if(lb)lbHint(n,i);
   autoSaveDraft();
 }
-function setW(n,i,v){const p=parseFloat(v);if(!isNaN(p)&&p>=0){session[n][i].w=p;autoSaveDraft();}}
+function setW(n,i,v){const p=parseFloat(v);if(!isNaN(p)&&p>=0){session[n][i].w=isLb(n)?fromLb(p):p;if(isLb(n))lbHint(n,i);autoSaveDraft();}}
+// 磅：只是輸入時的顯示方式，資料一律換算成 kg 存（趨勢、PR、訓練量都用 kg）；每個動作各自記住，存在 wt_data_cards.lbEx
+const LB=0.45359237;
+const toLb=kg=>Math.round(kg/LB*10)/10,fromLb=lb=>Math.round(lb*LB*100)/100,kgTxt=kg=>Math.round(kg*10)/10;
+function isLb(n){return((loadDataCards()||{}).lbEx||[]).includes(n);}
+function toggleLb(n){haptic();const l=(loadDataCards()||{}).lbEx||[];saveDC({lbEx:l.includes(n)?l.filter(x=>x!==n):l.concat(n)});renderRecCards();}
+function lbHint(n,i){const h=document.querySelector(`[data-k="${n}-${i}"]`);if(h)h.textContent=`≈ ${kgTxt(session[n][i].w)} kg`;}
 function setR(n,i,v){const p=parseInt(v);if(!isNaN(p)&&p>=1){session[n][i].r=p;autoSaveDraft();}}
 function adj(n,i,k,d){
   session[n][i][k]=Math.max(k==='w'?0:1,Math.round((session[n][i][k]+d)*10)/10);
@@ -2985,7 +3000,7 @@ function confirmRenameEx(m,c,oldName){
   if(assist.includes(oldName))saveAssist(swap(assist));
   // 記錄方式、指標挑戰跟著新名字
   {const c=loadDataCards()||{},ty={...(c.exTypes||{})};delete ty[oldName];if(t!==(DEFAULT_EX_TYPES[newName]||'kg'))ty[newName]=t;else delete ty[newName];
-   saveDC({exTypes:ty,challenges:challenges().map(x=>x.n===oldName?{...x,n:newName}:x),prOrder:prOrder().map(x=>x===oldName?newName:x)});}
+   saveDC({exTypes:ty,challenges:challenges().map(x=>x.n===oldName?{...x,n:newName}:x),prOrder:prOrder().map(x=>x===oldName?newName:x),lbEx:(c.lbEx||[]).map(x=>x===oldName?newName:x)});}
   renameInDrafts(oldName,newName);
   if(selectedEx===oldName)selectedEx=newName;
   renderSettings();manageDB();showToast(`「${oldName}」已改名為「${newName}」`);
@@ -3041,7 +3056,7 @@ function mergeEx(src,dst){
   // 記錄方式用目標動作的；指標挑戰兩個都有時留目標動作的
   {const c=loadDataCards()||{},ty={...(c.exTypes||{})};delete ty[src];
    const ch=challenges(),has=ch.some(x=>x.n===dst);
-   saveDC({exTypes:ty,challenges:ch.filter(x=>!(has&&x.n===src)).map(x=>x.n===src?{...x,n:dst}:x),prOrder:prOrder().filter(x=>x!==src)});}
+   saveDC({exTypes:ty,challenges:ch.filter(x=>!(has&&x.n===src)).map(x=>x.n===src?{...x,n:dst}:x),prOrder:prOrder().filter(x=>x!==src),lbEx:(c.lbEx||[]).filter(x=>x!==src)});}
   renameInDrafts(src,dst);
   if(selectedEx===src)selectedEx=dst;
   renderSettings();manageDB();showToast(`「${src}」已合併到「${dst}」`);
