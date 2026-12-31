@@ -69,7 +69,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-dow{text-align:center;font-size:11px;color:rgba(var(--muted-rgb),.65);padding:4px 0}
 .cal-card .cal-month{font-size:17px;font-weight:600;letter-spacing:-.2px}
 .cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:14px;color:var(--text);cursor:pointer;position:relative;transition:background .15s}
-.cal-day:active{background:var(--coral-l)}.cal-day.other{color:rgba(var(--muted-rgb),0.4);pointer-events:none}.cal-day.other.checked{background:var(--coral-pale);color:rgba(255,255,255,0.75)}.cal-day.other.draft{background:var(--coral-pale2);color:rgba(var(--coral-rgb),0.4)}
+.cal-day:active{background:var(--coral-l)}.cal-day.other{color:rgba(var(--muted-rgb),0.4)}.cal-day.other.checked{background:var(--coral-pale);color:rgba(255,255,255,0.75)}.cal-day.other.draft{background:var(--coral-pale2);color:rgba(var(--coral-rgb),0.4)}
 .cal-day.today{font-weight:500;color:var(--coral)}.cal-day.today::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--coral);position:absolute;bottom:3px}
 .cal-day.checked{background:var(--coral);color:#fff;font-weight:600}
 .cal-day.checked.today{box-shadow:0 4px 12px rgba(var(--coral-rgb),.35)}
@@ -2071,7 +2071,7 @@ function renderCal(){
     const day=prevDays-first+1+i;
     const ds=`${prevYear}/${prevMonth+1}/${day}`;
     const isSaved=checked.has(ds),isDraft=!isSaved&&hasDraft(ds);
-    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${day}</div>`;
+    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}" onclick="openDay('${ds}')">${day}</div>`; // 上／下個月的日期也能直接點
   }
   for(let d=1;d<=days;d++){
     const ds=`${calYear}/${calMonth+1}/${d}`;
@@ -2082,7 +2082,7 @@ function renderCal(){
   for(let i=1;i<=remainder;i++){
     const ds=`${nextYear}/${nextMonth+1}/${i}`;
     const isSaved=checked.has(ds),isDraft=!isSaved&&hasDraft(ds);
-    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}">${i}</div>`;
+    html+=`<div class="cal-day other ${isSaved?'checked':''} ${isDraft?'draft':''}" onclick="openDay('${ds}')">${i}</div>`;
   }
   // 訓練計劃期間：每週一段，用格線定位（絕對定位，不影響日期排列）
   const pr=planRange(),weeks=(totalCells+remainder)/7;
