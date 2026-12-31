@@ -198,7 +198,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .set-row{display:grid;grid-template-columns:18px 1fr 1fr;gap:4px;align-items:center;padding:5px 0;border-top:.5px solid var(--border)}
 .snum{font-size:13px;color:var(--muted)}
 .nctrl{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden}
-.nbtn{width:32px;height:32px;border:.5px solid var(--border);background:var(--cream);border-radius:7px;font-size:16px;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent}
+.nbtn{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;width:32px;height:32px;border:.5px solid var(--border);background:var(--cream);border-radius:7px;font-size:16px;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:transparent}
 .nval{flex:1;text-align:center;font-size:14px;font-weight:500;color:var(--text);background:var(--cream);border:.5px solid var(--border);border-radius:7px;padding:6px 2px;min-width:0;-webkit-appearance:none;outline:none}
 .pin-step{display:flex;align-items:center;gap:6px}.pin-step .nbtn,.pin-step .nval{background:var(--card)}.pin-step .nval{flex:none;width:48px;height:32px}
 .nval::-webkit-inner-spin-button,.nval::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
@@ -626,6 +626,8 @@ html[data-theme=dark] .fq-col.zero i{background:rgba(255,240,230,.12)}
 .modal-item-name{font-size:14px;color:var(--text)}.modal-item-del{font-size:13px;color:var(--muted);background:none;border:none;cursor:pointer;padding:4px 8px}
 .toast{position:fixed;bottom:calc(70px + max(24px,env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);background:var(--text);color:#fff;font-size:13px;padding:10px 20px;border-radius:20px;white-space:nowrap;z-index:200;opacity:0;transition:opacity .2s}
 .toast.show{opacity:1}
+.toast:not(.show){pointer-events:none}
+.toast-act{border:none;background:none;font:inherit;font-weight:600;color:var(--peach);margin:-10px -12px -10px 14px;padding:10px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .login-screen{display:none;flex:1;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:12dvh;height:100dvh;background:var(--cream);padding-left:28px;padding-right:28px;padding-bottom:32px}.login-screen.active{display:flex}
 .login-logo{font-size:36px;font-weight:700;color:var(--coral);letter-spacing:-1px;margin-bottom:6px}
 .login-sub{font-size:14px;color:var(--muted);margin-bottom:40px}
@@ -2289,7 +2291,21 @@ function nvalBlur(el){
   const sc=el.closest('.scroll');if(!sc)return;
   setTimeout(()=>{if(!(document.activeElement&&document.activeElement.classList.contains('nval')))sc.classList.remove('kb-pad');},150);
 }
-// 已加進今天紀錄的動作膠囊：淡橘底＋✓
+// 重量／次數的 ±：長按連續加減（0.45 秒後開始，越按越快）；放開後那一下 click 不再多加
+(function(){
+  let tm=null,rep=false;
+  const stop=()=>{clearTimeout(tm);tm=null;};
+  document.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('#rec-cards .nbtn');if(!b)return;
+    stop();rep=false;let d=200;
+    const step=()=>{rep=true;b.onclick&&b.onclick();d=Math.max(70,d*.9);tm=setTimeout(step,d);};
+    tm=setTimeout(()=>{haptic();step();},450);
+  });
+  ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,stop));
+  document.addEventListener('click',e=>{if(rep&&e.target.closest('#rec-cards .nbtn')){e.stopPropagation();e.preventDefault();rep=false;}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest('#rec-cards .nbtn'))e.preventDefault();});
+})();
+// 已加入今天紀錄的動作膠囊：淡橘底＋✓
 function markChips(){document.querySelectorAll('#ex-lists .echip[data-ex]').forEach(c=>{const on=!!session[c.dataset.ex];c.classList.toggle('in',on);c.querySelector('.eplus').textContent=on?'✓':'+';});}
 function renderRecCards(){
   markChips();
@@ -2319,7 +2335,19 @@ function renderRecCards(){
   }).join('');
 }
 function confirmDelFromSession(n){askDelete(`確定刪除「<strong>${n}</strong>」？`,'這個動作記錄的組數會一起刪除',()=>delFromSession(n));}
-function delFromSession(n){delete session[n];renderRecCards();autoSaveDraft()}
+function delFromSession(n){
+  const ent=Object.entries(session);if(!session[n])return;
+  delete session[n];renderRecCards();autoSaveDraft();
+  // 幾秒內可以復原：照原本的順序放回去
+  showToast(`已刪除「${n}」`,4000,{label:'復原',fn:()=>{
+    if(session[n])return;
+    const now=session;session={};ent.forEach(([k,v])=>{if(k===n||now[k])session[k]=k===n?v:now[k];});
+    Object.keys(now).forEach(k=>{if(!session[k])session[k]=now[k];});
+    renderRecCards();autoSaveDraft();
+    const c=[...document.querySelectorAll('#rec-cards .excard')].find(x=>x.dataset.ex===n);
+    if(c){c.classList.add('ex-new');c.addEventListener('animationend',()=>c.classList.remove('ex-new'),{once:true});}
+  }});
+}
 function addSet(n){haptic();const s=session[n];s.push({...s[s.length-1]});renderRecCards();autoSaveDraft()}
 function rmSet(n){if(session[n].length>1)session[n].pop();renderRecCards();autoSaveDraft()}
 function adjW(n,i,d){
@@ -3106,10 +3134,13 @@ function moveEx(fromM,fromC,e,toM,toC){
   if(!db[toM][toC].includes(e))db[toM][toC].push(e);
   saveDB(db);manageDB();showToast(`「${e}」已移至 ${toM} › ${toC}`);
 }
-function showToast(msg,ms){
+function showToast(msg,ms,act){
   let t=document.getElementById('toast');
   if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.getElementById('app').appendChild(t);}
-  t.textContent=msg;t.classList.add('show');
+  // act：{label,fn} 右邊多一顆按鈕（例：復原）
+  if(act){t.innerHTML=`${htmlEsc(msg)}<button class="toast-act">${act.label}</button>`;t.querySelector('.toast-act').onclick=()=>{clearTimeout(t._tid);t.classList.remove('show');act.fn();};}
+  else t.textContent=msg;
+  t.classList.add('show');
   clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),ms||2500);
 }
 function confirmDelExFromSettings(m,c,e){haptic();const n=exRecordCount(e);if(n){askDelWithRecords(e,n);return;}askBox({title:'確認刪除',msg:`確定刪除「<strong>${e}</strong>」？`,sub:'會從動作資料庫移除',ok:'確認刪除',danger:true,stack:true,yes:()=>delExS(m,c,e)});}
