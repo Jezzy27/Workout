@@ -191,7 +191,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 @keyframes exIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 .excard.ex-new{animation:exIn .45s cubic-bezier(.2,.8,.2,1)}
 .echip .edel{width:17px;height:17px;background:#fee;border-radius:50%;color:var(--coral);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;cursor:pointer}
-.rec-label{padding:14px 20px 8px;font-size:13px;color:var(--muted)}
+.rec-label{height:.5px;background:rgba(var(--ink-rgb),.1);margin:20px 20px 16px} /* 選動作區和紀錄區之間的細分隔線 */
 .excard{background:var(--card);border-radius:16px;padding:13px 15px;margin:0 20px 10px;border:.5px solid var(--border)}
 /* 卡片外左邊的小灰數字：今天第幾個加入的動作 */
 #rec-cards .excard{position:relative}
@@ -862,7 +862,7 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
   <div class="muscle-row" id="muscle-row"></div>
   <div class="scroll">
     <div id="ex-lists"></div>
-    <div class="rec-label">已記錄動作：</div>
+    <div class="rec-label" aria-hidden="true"></div>
     <div id="rec-cards"></div>
     <div id="ex-empty" class="empty-hint">點擊上方動作加入訓練</div>
     <div id="rec-spacer" style="height:20px"></div>
