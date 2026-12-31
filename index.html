@@ -238,6 +238,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .scroll.kb-pad{padding-bottom:50vh}
 .tbtn{width:32px;height:32px;background:var(--coral-l);border:none;border-radius:7px;color:var(--coral);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 .set-actions{display:flex;justify-content:space-between;margin-top:6px}
+.sa-btn:disabled{opacity:.35;cursor:default}
+.set-empty{padding:14px 0 10px;text-align:center;font-size:12px;color:var(--text3);border-top:.5px solid var(--border)}
 .sa-btn{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;padding:6px 0}
 .mv{display:flex;gap:6px;align-items:center}
 .mv-btn{width:30px;height:26px;border:none;border-radius:8px;background:rgba(var(--ink-rgb),.05);color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:opacity .2s;-webkit-tap-highlight-color:transparent}
@@ -2320,7 +2322,7 @@ function getLastWeight(name){
   return null;
 }
 function addToSession(n){
-  if(!session[n]){haptic();const last=getLastWeight(n),u=exUnits()[n];session[n]=[u?{w:0,r:last?last.r:(u==='秒'?30:5)}:{w:last?last.w:(isLb(n)?fromLb(45):20),r:last?last.r:10}]}
+  if(!session[n]){haptic();session[n]=[];} // 加動作時先 0 組，做完一組按「＋ 新增組數」才記
   renderRecCards();autoSaveDraft();
   // 新增後把這張卡片捲到最上面。頁面不夠長時先在底部墊一段「真的」空白（#rec-spacer）再捲，
   // 不然 iPhone Safari 會捲過頭、等畫面一更新（例如按新增組數）才彈回來，看起來像跳一下
@@ -2367,6 +2369,7 @@ function markChips(){document.querySelectorAll('#ex-lists .echip[data-ex]').forE
 function renderRecCards(){
   markChips();
   const order=Object.keys(session),keys=[...order].reverse(),bu=exUnits();
+  const EMPTY_SETS='<div class="set-empty">做完一組後，按「＋ 新增組數」記下來</div>';
   // 中間的 ↑↓：跟上／下一張互換（畫面上越上面＝越晚做）；只有一張卡片時不顯示
   const AR=d=>`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const mv=n=>{if(order.length<2)return'';const i=order.indexOf(n);
@@ -2376,22 +2379,22 @@ function renderRecCards(){
     const sets=session[name],u=bu[name],st=u==='秒'?5:1,lb=isLb(name),lp=lastPanel(name,u);
     if(u)return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
       <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip${_lpOpen.has(name)?' on':''}" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
-      <div class="set-cols"><span></span><div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div></div>
+      ${sets.length?`<div class="set-cols"><span></span><div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div></div>
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
         <div class="nctrl" style="grid-column:2/-1"><button class="nbtn" onclick="adj('${name}',${i},'r',-${st})">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',${st})">＋</button></div>
-      </div>`).join('')}
-      <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
+      </div>`).join('')}`:EMPTY_SETS}
+      <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')"${sets.length?'':' disabled'}>− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
     return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
       <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip${_lpOpen.has(name)?' on':''}" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
-      <div class="set-cols"><span></span><button class="set-col-lbl wu-tog${lb?' lb':''}" onclick="toggleLb('${name}')" aria-label="切換公斤／磅">重量(${lb?'lb':'kg'})<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button><div class="set-col-lbl">次數</div><span></span></div>
+      ${sets.length?`<div class="set-cols"><span></span><button class="set-col-lbl wu-tog${lb?' lb':''}" onclick="toggleLb('${name}')" aria-label="切換公斤／磅">重量(${lb?'lb':'kg'})<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button><div class="set-col-lbl">次數</div><span></span></div>
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
         <div class="nctrl"><button class="nbtn" onclick="adjW('${name}',${i},-1)">−</button>${lb?`<span class="nwrap"><input class="nval lbv" type="number" inputmode="decimal" value="${toLb(s.w)}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><span class="lb-kg" data-k="${name}-${i}">≈ ${kgTxt(s.w)} kg</span></span>`:`<input class="nval" type="number" inputmode="decimal" value="${s.w}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)">`}<button class="nbtn" onclick="adjW('${name}',${i},1)">＋</button></div>
         <div class="nctrl"><button class="nbtn" onclick="adj('${name}',${i},'r',-1)">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',1)">＋</button></div>
-      </div>`).join('')}
-      <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
+      </div>`).join('')}`:EMPTY_SETS}
+      <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')"${sets.length?'':' disabled'}>− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
   }).join('');
 }
@@ -2423,8 +2426,10 @@ function delFromSession(n){
     if(c){c.classList.add('ex-new');c.addEventListener('animationend',()=>c.classList.remove('ex-new'),{once:true});}
   }});
 }
-function addSet(n){haptic();const s=session[n];s.push({...s[s.length-1]});renderRecCards();autoSaveDraft()}
-function rmSet(n){if(session[n].length>1)session[n].pop();renderRecCards();autoSaveDraft()}
+// 第一組預填上次最好的那組（沒做過用預設值），之後每組複製上一組
+function firstSet(n){const last=getLastWeight(n),u=exUnits()[n];return u?{w:0,r:last?last.r:(u==='秒'?30:5)}:{w:last?last.w:(isLb(n)?fromLb(45):20),r:last?last.r:10};}
+function addSet(n){haptic();const s=session[n];s.push(s.length?{...s[s.length-1]}:firstSet(n));renderRecCards();autoSaveDraft()}
+function rmSet(n){if(session[n].length)session[n].pop();renderRecCards();autoSaveDraft()}
 function adjW(n,i,d){
   const lb=isLb(n);
   const L=toLb(session[n][i].w); // 磅一次跳 5，不在 5 的倍數上就先對齊（44.1 → 45 / 40）
@@ -2449,8 +2454,8 @@ function adj(n,i,k,d){
   autoSaveDraft();
 }
 function finishWorkout(){
-  const keys=Object.keys(session);
-  if(!keys.length){showToast('還沒有記錄任何動作');return}
+  const keys=Object.keys(session).filter(k=>session[k].length); // 0 組的動作不存
+  if(!keys.length){showToast('還沒有記錄任何一組');return}
   const logs=loadLogs(),idx=logs.findIndex(l=>l.date===workoutDate);
   const note=(document.getElementById('workout-note')?.value||'').trim();
   const entry={date:workoutDate,exercises:keys.map(n=>({name:n,sets:session[n].map(s=>({...s}))}))};
