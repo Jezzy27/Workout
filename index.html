@@ -230,6 +230,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tbtn{width:32px;height:32px;background:var(--coral-l);border:none;border-radius:7px;color:var(--coral);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 .set-actions{display:flex;justify-content:space-between;margin-top:6px}
 .sa-btn{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;padding:6px 0}
+.mv{display:flex;gap:6px;align-items:center}
+.mv-btn{width:30px;height:26px;border:none;border-radius:8px;background:rgba(var(--ink-rgb),.05);color:var(--muted);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:opacity .2s;-webkit-tap-highlight-color:transparent}
+.mv-btn:active{background:rgba(var(--ink-rgb),.1)}
+.mv-btn:disabled{opacity:.35;cursor:default}
 .empty-hint{text-align:center;color:var(--muted);font-size:13px;padding:20px 0}
 .btm-actions{padding:12px 20px 20px;display:flex;gap:10px}
 .cancel-btn{flex:1;padding:14px;border:.5px solid var(--border);background:var(--card);border-radius:14px;font-size:14px;color:var(--muted);cursor:pointer}
@@ -2344,6 +2348,10 @@ function markChips(){document.querySelectorAll('#ex-lists .echip[data-ex]').forE
 function renderRecCards(){
   markChips();
   const order=Object.keys(session),keys=[...order].reverse(),bu=exUnits();
+  // 中間的 ↑↓：跟上／下一張互換（畫面上越上面＝越晚做）；只有一張卡片時不顯示
+  const AR=d=>`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  const mv=n=>{if(order.length<2)return'';const i=order.indexOf(n);
+    return`<span class="mv"><button class="mv-btn" onclick="moveCard('${n}',1)" aria-label="往上移"${i===order.length-1?' disabled':''}>${AR('M12 19V5M6 11l6-6 6 6')}</button><button class="mv-btn" onclick="moveCard('${n}',-1)" aria-label="往下移"${i===0?' disabled':''}>${AR('M12 5v14M6 13l6 6 6-6')}</button></span>`;};
   document.getElementById('ex-empty').style.display=keys.length?'none':'block';
   document.getElementById('rec-cards').innerHTML=keys.map(name=>{
     const sets=session[name],u=bu[name],st=u==='秒'?5:1,lb=isLb(name),lp=lastPanel(name,u);
@@ -2354,7 +2362,7 @@ function renderRecCards(){
         <span class="snum">${i+1}</span>
         <div class="nctrl" style="grid-column:2/-1"><button class="nbtn" onclick="adj('${name}',${i},'r',-${st})">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',${st})">＋</button></div>
       </div>`).join('')}
-      <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button><button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
+      <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
     return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
       <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
@@ -2364,9 +2372,23 @@ function renderRecCards(){
         <div class="nctrl"><button class="nbtn" onclick="adjW('${name}',${i},-1)">−</button>${lb?`<span class="nwrap"><input class="nval lbv" type="number" inputmode="decimal" value="${toLb(s.w)}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><span class="lb-kg" data-k="${name}-${i}">≈ ${kgTxt(s.w)} kg</span></span>`:`<input class="nval" type="number" inputmode="decimal" value="${s.w}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)">`}<button class="nbtn" onclick="adjW('${name}',${i},1)">＋</button></div>
         <div class="nctrl"><button class="nbtn" onclick="adj('${name}',${i},'r',-1)">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',1)">＋</button></div>
       </div>`).join('')}
-      <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button><button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
+      <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
   }).join('');
+}
+// 卡片上下互換：d=1 往上（順序往後），d=-1 往下；按的那張停在手指下，被換的那張滑過去
+function moveCard(n,d){
+  const order=Object.keys(session),i=order.indexOf(n),j=i+d;if(j<0||j>=order.length)return;
+  haptic();
+  const cards=()=>[...document.querySelectorAll('#rec-cards .excard')];
+  const before={};cards().forEach(c=>before[c.dataset.ex]=c.getBoundingClientRect().top);
+  [order[i],order[j]]=[order[j],order[i]];
+  const s={};order.forEach(k=>s[k]=session[k]);session=s;
+  renderRecCards();autoSaveDraft();
+  const me=cards().find(c=>c.dataset.ex===n),sc=me&&me.closest('.scroll');
+  if(sc)sc.scrollTop+=me.getBoundingClientRect().top-before[n];
+  cards().forEach(c=>{const dy=before[c.dataset.ex]-c.getBoundingClientRect().top;if(!dy)return;
+    c.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});});
 }
 function confirmDelFromSession(n){askDelete(`確定刪除「<strong>${n}</strong>」？`,'這個動作記錄的組數會一起刪除',()=>delFromSession(n));}
 function delFromSession(n){
