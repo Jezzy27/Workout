@@ -159,10 +159,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .week-muscle-empty{font-size:12px;color:var(--muted);text-align:center;padding:12px 0;font-style:italic}
 .cal-hint{text-align:center;font-size:13px;color:var(--muted);padding:0 24px 16px}
 #s-workout>.nav{padding-bottom:18px} /* 日期標題和下面的肌群列拉開 */
-.wk-title{display:flex;flex-direction:column;align-items:center;line-height:1.15}
-.wk-title small{font-size:10.5px;font-weight:600;color:var(--coral);letter-spacing:1px}
+.wk-title{position:relative;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+/* 「今天」疊在日期正下方，不推動日期，返回／日期／時間維持同一條線 */
+.wk-title small{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font-size:10.5px;font-weight:600;color:var(--coral);letter-spacing:1px}
 .wk-date{display:flex;align-items:center;gap:5px}
-.wk-date b{font-size:16px;font-weight:600;color:var(--text);white-space:nowrap}
+.wk-date b{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap}
 .note-tog{position:relative;width:20px;height:20px;border:none;border-radius:50%;padding:0;background:rgba(var(--ink-rgb),.06);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .25s,color .25s;-webkit-tap-highlight-color:transparent}
 .note-tog svg{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .note-tog.on{background:var(--coral-l);color:var(--coral)}.note-tog.on svg{transform:rotate(180deg)}
@@ -2281,7 +2282,7 @@ function startWorkoutOn(ds){
   }
   const wday=['日','一','二','三','四','五','六'];
   const p=ds.split('/'),d=new Date(p[0],p[1]-1,p[2]);
-  document.getElementById('workout-date-tag').textContent=ds===fmtDate(new Date())?'今天':'補記';
+  document.getElementById('workout-date-tag').textContent=ds===fmtDate(new Date())?'今天':'';
   document.getElementById('workout-date-text').textContent=(+p[0]===new Date().getFullYear()?`${+p[1]}月${+p[2]}日`:`${p[0]}/${+p[1]}/${+p[2]}`)+` 週${wday[d.getDay()]}`;
   document.getElementById('note-panel').classList.remove('open');document.getElementById('note-tog').classList.remove('on');
   const noteEl=document.getElementById('workout-note');
