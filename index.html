@@ -110,6 +110,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .week-muscle-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
 .sec-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1.5px}
 .week-muscle-title{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:1.5px}
+.wm-sum{font-size:11px;font-weight:600;color:var(--coral);opacity:.6;letter-spacing:.5px;font-variant-numeric:tabular-nums;transition:color .3s}
+.wm-sum.ok{color:var(--green)}
+.wm-sum small{font-size:inherit;font-weight:500}
 .week-muscle-edit{font-size:inherit;font-weight:inherit;color:inherit;letter-spacing:0;-webkit-tap-highlight-color:transparent}
 
 .plan-header{margin-bottom:14px}
@@ -781,6 +784,7 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
       </div>
       <div class="week-muscle-header">
         <span class="week-muscle-title" style="display:flex;align-items:center;gap:4px;cursor:pointer" role="button" aria-label="編輯追蹤肌群" onclick="editMusclePins()">本週目標組數<span class="week-muscle-edit">›</span></span>
+        <span class="wm-sum" id="wm-sum"></span>
       </div>
       <div class="week-muscle-row" id="week-muscle-row"></div>
       <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -1992,6 +1996,12 @@ function renderStats(){
   const muscleSets={};
   weekLogs.forEach(log=>{(log.exercises||[]).forEach(ex=>{const m=exToMuscle[ex.name]||'其他';muscleSets[m]=(muscleSets[m]||0)+(ex.sets||[]).length;});});
   const pins=loadMusclePins();
+  // 標題右邊的總結：已做/目標組數 · 百分比（每個肌群最多只算到它的目標）
+  const sumEl=document.getElementById('wm-sum');
+  const tot=(pins||[]).reduce((a,{target})=>a+(target>0?target:0),0);
+  const got=(pins||[]).reduce((a,{m,target})=>a+(target>0?Math.min(muscleSets[m]||0,target):0),0);
+  if(tot>0){sumEl.innerHTML=`${got}/${tot}<small> 組 · </small>${Math.round(got/tot*100)}%`;sumEl.classList.toggle('ok',got>=tot);}
+  else sumEl.innerHTML='';
   if(!pins||pins.length===0){
     document.getElementById('week-muscle-row').innerHTML='<div class="week-muscle-empty" style="grid-column:1/-1">點上方「本週目標組數 ›」選擇要追蹤的肌群</div>';
   }else{
