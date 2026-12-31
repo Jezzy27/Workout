@@ -175,6 +175,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .ex-chips{display:flex;flex-wrap:wrap;gap:8px}
 .echip{padding:5px 12px;border-radius:20px;border:.5px solid transparent;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.07),0 3px 10px rgba(var(--sh-rgb),.07);font-size:12px;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}
 .echip .eplus{color:var(--coral);font-size:15px;line-height:1;font-weight:500;margin-right:-2px;flex-shrink:0}
+.echip.in{background:var(--coral-l);box-shadow:none;color:var(--coral)}
+.echip.in .eplus{font-size:12px;font-weight:600}
 .echip.eadd{background:transparent;box-shadow:none;border:1px dashed rgba(var(--ink-rgb),.2);padding:4.5px 11.5px;color:var(--muted)}
 .echip.eadd .eplus{color:inherit;font-weight:400}
 @keyframes exIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
@@ -842,7 +844,6 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
     <div style="height:20px"></div>
   </div>
   <div class="btm-actions">
-    <button class="cancel-btn" onclick="saveDraftAndLeave()">儲存草稿</button>
     <button class="finish-btn" onclick="finishWorkout()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>儲存紀錄</button>
   </div>
 </div>
@@ -2250,7 +2251,7 @@ function renderExLists(){
   document.getElementById('ex-lists').innerHTML=Object.entries(cats).map(([cat,exs])=>`
     <div class="ex-section">
       <div class="ex-sec-title"><span>${cat}</span></div>
-      <div class="ex-chips">${exs.map(e=>`<div class="echip"><span onclick="addToSession('${e}')">${e}</span><span class="eplus" onclick="addToSession('${e}')">+</span></div>`).join('')}<div class="echip eadd" data-c="${htmlEsc(cat)}" onclick="addExercise(curMuscle,this.dataset.c)"><span class="eplus">+</span>新增</div></div>
+      <div class="ex-chips">${exs.map(e=>`<div class="echip${session[e]?' in':''}" data-ex="${htmlEsc(e)}"><span onclick="addToSession('${e}')">${e}</span><span class="eplus" onclick="addToSession('${e}')">${session[e]?'✓':'+'}</span></div>`).join('')}<div class="echip eadd" data-c="${htmlEsc(cat)}" onclick="addExercise(curMuscle,this.dataset.c)"><span class="eplus">+</span>新增</div></div>
     </div>`).join('');
 }
 function getLastWeight(name){
@@ -2288,7 +2289,10 @@ function nvalBlur(el){
   const sc=el.closest('.scroll');if(!sc)return;
   setTimeout(()=>{if(!(document.activeElement&&document.activeElement.classList.contains('nval')))sc.classList.remove('kb-pad');},150);
 }
+// 已加進今天紀錄的動作膠囊：淡橘底＋✓
+function markChips(){document.querySelectorAll('#ex-lists .echip[data-ex]').forEach(c=>{const on=!!session[c.dataset.ex];c.classList.toggle('in',on);c.querySelector('.eplus').textContent=on?'✓':'+';});}
 function renderRecCards(){
+  markChips();
   const keys=Object.keys(session).reverse(),bu=exUnits();
   document.getElementById('ex-empty').style.display=keys.length?'none':'block';
   document.getElementById('rec-cards').innerHTML=keys.map(name=>{
