@@ -263,6 +263,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .empty-hint{text-align:center;color:var(--muted);font-size:13px;padding:20px 0}
 .btm-actions{padding:12px 20px 20px;display:flex;gap:10px}
 .cancel-btn{flex:1;padding:14px;border:.5px solid var(--border);background:var(--card);border-radius:14px;font-size:14px;color:var(--muted);cursor:pointer}
+.fb-sum{font-weight:400;opacity:.75;white-space:pre}
 .finish-btn{flex:2;padding:14px;background:var(--coral);border:none;border-radius:14px;font-size:14px;font-weight:500;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .timer-screen{background:var(--cream);align-items:center;justify-content:center;gap:22px;padding:40px 20px}
 .timer-title{font-size:15px;color:var(--muted)}.timer-big{font-size:72px;font-weight:500;color:var(--text);letter-spacing:-2px}
@@ -885,7 +886,7 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
     <div id="rec-spacer" style="height:20px"></div>
   </div>
   <div class="btm-actions">
-    <button class="finish-btn" onclick="finishWorkout()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>儲存紀錄</button>
+    <button class="finish-btn" onclick="finishWorkout()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>儲存紀錄<span class="fb-sum" id="fb-sum"></span></button>
   </div>
 </div>
 
@@ -2409,6 +2410,9 @@ function nvalBlur(el){
 function markChips(){document.querySelectorAll('#ex-lists .echip[data-ex]').forEach(c=>{const on=!!session[c.dataset.ex];c.classList.toggle('in',on);c.querySelector('.eplus').textContent=on?'✓':'+';});}
 function renderRecCards(){
   markChips();
+  // 儲存按鈕顯示今天的量（只算有記組數的動作）
+  {const ex=Object.values(session).filter(a=>a.length),n=ex.reduce((t,a)=>t+a.length,0);
+   document.getElementById('fb-sum').textContent=n?`  ·  ${ex.length} 個動作 ${n} 組`:'';}
   const order=Object.keys(session),keys=[...order].reverse(),bu=exUnits();
   const EMPTY_SETS='<div class="set-empty">按「＋ 新增組數」新增</div>';
   // 中間的 ↑↓：跟上／下一張互換（畫面上越上面＝越晚做）；只有一張卡片時不顯示
