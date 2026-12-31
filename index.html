@@ -2369,7 +2369,7 @@ function markChips(){document.querySelectorAll('#ex-lists .echip[data-ex]').forE
 function renderRecCards(){
   markChips();
   const order=Object.keys(session),keys=[...order].reverse(),bu=exUnits();
-  const EMPTY_SETS='<div class="set-empty">做完一組後，按「＋ 新增組數」記下來</div>';
+  const EMPTY_SETS='<div class="set-empty">按「＋ 新增組數」新增</div>';
   // 中間的 ↑↓：跟上／下一張互換（畫面上越上面＝越晚做）；只有一張卡片時不顯示
   const AR=d=>`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const mv=n=>{if(order.length<2)return'';const i=order.indexOf(n);
