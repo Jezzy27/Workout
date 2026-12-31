@@ -2232,7 +2232,7 @@ function confirmDeleteDay(ds){askDelete(`確定刪除 <strong>${ds}</strong> 的
 function deleteDay(ds){saveLogs(loadLogs().filter(l=>l.date!==ds));deleteCloudLog(ds);clearDraft(ds);renderCal()}
 
 function startWorkoutOn(ds){
-  workoutDate=ds;
+  workoutDate=ds;_lpOpen.clear();
   const draft=loadDraft(ds);
   let note='';
   if(draft){
@@ -2282,11 +2282,14 @@ function lastPanel(name,u){
   const L=lastSets(name);if(!L)return'';
   const p=L.date.split('/'),y=new Date().getFullYear(),d=+p[0]===y?`${+p[1]}/${+p[2]}`:`${p[0]}/${+p[1]}/${+p[2]}`;
   const f=s=>u?`${s.r}${u==='秒'?' 秒':' 下'}`:`${Math.round(s.w*10)/10}×${s.r}`;
-  return`<div class="lp-box"><div class="lp-in"><div class="lp-cp"><span class="lp-d">${d}</span>${L.sets.map(s=>`<span>${f(s)}</span>`).join('')}</div></div></div>`;
+  return`<div class="lp-box${_lpOpen.has(name)?' open':''}"><div class="lp-in"><div class="lp-cp"><span class="lp-d">${d}</span>${L.sets.map(s=>`<span>${f(s)}</span>`).join('')}</div></div></div>`;
 }
+// 展開狀態記在 _lpOpen：加減組數、調整順序重畫卡片時保持原樣，只有自己點才收起（每次進訓練頁重置）
+const _lpOpen=new Set();
 function toggleLast(b){
-  const box=b.closest('.excard').querySelector('.lp-box');if(!box)return;
+  const card=b.closest('.excard'),box=card.querySelector('.lp-box');if(!box)return;
   const on=box.classList.toggle('open');b.classList.toggle('on',on);
+  if(on)_lpOpen.add(card.dataset.ex);else _lpOpen.delete(card.dataset.ex);
 }
 function getLastWeight(name){
   const logs=loadLogs();
@@ -2356,7 +2359,7 @@ function renderRecCards(){
   document.getElementById('rec-cards').innerHTML=keys.map(name=>{
     const sets=session[name],u=bu[name],st=u==='秒'?5:1,lb=isLb(name),lp=lastPanel(name,u);
     if(u)return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
-      <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
+      <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip${_lpOpen.has(name)?' on':''}" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
       <div class="set-cols"><span></span><div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div></div>
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
@@ -2365,7 +2368,7 @@ function renderRecCards(){
       <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
     return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
-      <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
+      <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip${_lpOpen.has(name)?' on':''}" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
       <div class="set-cols"><span></span><button class="set-col-lbl wu-tog${lb?' lb':''}" onclick="toggleLb('${name}')" aria-label="切換公斤／磅">重量(${lb?'lb':'kg'})<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button><div class="set-col-lbl">次數</div><span></span></div>
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
