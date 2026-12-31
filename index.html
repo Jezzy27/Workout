@@ -2113,6 +2113,8 @@ function calGapTap(e){
 }
 function openDay(ds){
   const logs=loadLogs(),existing=logs.find(l=>l.date===ds);
+  // 那天什麼都沒有（沒紀錄、沒草稿）→ 跳過這頁，直接進訓練頁
+  if(!existing){const dr=loadDraft(ds),has=dr&&(Object.values(dr.session||{}).some(x=>x&&x.length)||(dr.note||'').trim());if(!has){startWorkoutOn(ds);return;}}
   const today=fmtDate(new Date()),label=ds===today?'今天':ds;
   let summary='';
   if(existing&&existing.exercises&&existing.exercises.length){
