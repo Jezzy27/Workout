@@ -859,7 +859,7 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
     <div class="rec-label">已記錄動作：</div>
     <div id="rec-cards"></div>
     <div id="ex-empty" class="empty-hint">點擊上方動作加入訓練</div>
-    <div style="height:20px"></div>
+    <div id="rec-spacer" style="height:20px"></div>
   </div>
   <div class="btm-actions">
     <button class="finish-btn" onclick="finishWorkout()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>儲存紀錄</button>
@@ -2233,6 +2233,7 @@ function deleteDay(ds){saveLogs(loadLogs().filter(l=>l.date!==ds));deleteCloudLo
 
 function startWorkoutOn(ds){
   workoutDate=ds;_lpOpen.clear();
+  {const sp=document.getElementById('rec-spacer');if(sp)sp.style.height='20px';}
   const draft=loadDraft(ds);
   let note='';
   if(draft){
@@ -2306,14 +2307,13 @@ function getLastWeight(name){
 function addToSession(n){
   if(!session[n]){haptic();const last=getLastWeight(n),u=exUnits()[n];session[n]=[u?{w:0,r:last?last.r:(u==='秒'?30:5)}:{w:last?last.w:(isLb(n)?fromLb(45):20),r:last?last.r:10}]}
   renderRecCards();autoSaveDraft();
-  // 新增後捲到這個動作的卡片：卡片已完整在畫面上就不動；要捲時不超過最多能捲到的位置
-  // （iPhone Safari 叫它捲過頭會先留一片空白，等畫面更新才彈回來，看起來像跳一下）
+  // 新增後把這張卡片捲到最上面。頁面不夠長時先在底部墊一段「真的」空白（#rec-spacer）再捲，
+  // 不然 iPhone Safari 會捲過頭、等畫面一更新（例如按新增組數）才彈回來，看起來像跳一下
   const card=[...document.querySelectorAll('#rec-cards .excard')].find(c=>c.dataset.ex===n);
-  const sc=card&&card.closest('.scroll');
-  if(sc){
-    const cr=card.getBoundingClientRect(),sr=sc.getBoundingClientRect();
-    if(cr.top>=sr.top&&cr.bottom<=sr.bottom)return;
-    const to=Math.min(sc.scrollHeight-sc.clientHeight,Math.max(0,sc.scrollTop+cr.top-sr.top-8));
+  const sc=card&&card.closest('.scroll'),sp=document.getElementById('rec-spacer');
+  if(sc&&sp){
+    const to=Math.max(0,sc.scrollTop+card.getBoundingClientRect().top-sc.getBoundingClientRect().top-8);
+    for(let k=0;k<3;k++){const need=to-(sc.scrollHeight-sc.clientHeight);if(need<=0)break;sp.style.height=(parseFloat(sp.style.height)||20)+need+'px';} // 內容比畫面短時要量第二次
     if(Math.abs(to-sc.scrollTop)>1)sc.scrollTo({top:to,behavior:'smooth'});
   }
 }
