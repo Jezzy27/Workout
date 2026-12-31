@@ -1043,6 +1043,13 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
           </div>
           <div class="vol-toggle th-seg" id="th-seg"></div>
         </div>
+        <div class="settings-row th-row">
+          <div class="settings-row-left">
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/><path d="M6.5 8h11l2.5 12H4z"/></svg></div>
+            <div><div class="settings-row-title">重量單位</div><div class="settings-row-sub">個別動作可點卡片上的單位切換</div></div>
+          </div>
+          <div class="vol-toggle th-seg" id="wu-seg"></div>
+        </div>
         <div class="settings-row" onclick="toggleHaptic()">
           <div class="settings-row-left">
             <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M1.5 10v4M22.5 10v4"/></svg></div>
@@ -2331,8 +2338,20 @@ function setW(n,i,v){const p=parseFloat(v);if(!isNaN(p)&&p>=0){session[n][i].w=i
 // 磅：只是輸入時的顯示方式，資料一律換算成 kg 存（趨勢、PR、訓練量都用 kg）；每個動作各自記住，存在 wt_data_cards.lbEx
 const LB=0.45359237;
 const toLb=kg=>Math.round(kg/LB*10)/10,fromLb=lb=>Math.round(lb*LB*100)/100,kgTxt=kg=>Math.round(kg*10)/10;
-function isLb(n){return((loadDataCards()||{}).lbEx||[]).includes(n);}
-function toggleLb(n){haptic();const l=(loadDataCards()||{}).lbEx||[];saveDC({lbEx:l.includes(n)?l.filter(x=>x!==n):l.concat(n)});renderRecCards();}
+// 預設單位 wUnit（'kg'｜'lb'）；個別動作跟預設不同時記在 lbEx（強制磅）或 kgEx（強制 kg），切回跟預設一樣就拿掉
+const wUnit=()=>(loadDataCards()||{}).wUnit==='lb'?'lb':'kg';
+function isLb(n){const c=loadDataCards()||{};if((c.lbEx||[]).includes(n))return true;if((c.kgEx||[]).includes(n))return false;return c.wUnit==='lb';}
+function toggleLb(n){haptic();const c=loadDataCards()||{},to=!isLb(n),def=wUnit()==='lb';
+  const lbEx=(c.lbEx||[]).filter(x=>x!==n),kgEx=(c.kgEx||[]).filter(x=>x!==n);
+  if(to!==def)(to?lbEx:kgEx).push(n);
+  saveDC({lbEx,kgEx});renderRecCards();}
+function renderWUSeg(animate=true){
+  const tg=document.getElementById('wu-seg');if(!tg)return;const u=wUnit();
+  if(!tg.querySelector('.vol-toggle-btn'))tg.innerHTML=[['kg','kg'],['lb','磅（kg）']].map(([k,l])=>`<button type="button" class="vol-toggle-btn" data-u="${k}" onclick="setWUnit('${k}')">${l}</button>`).join('');
+  tg.querySelectorAll('.vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.u===u));
+  placeToggle(tg,animate);
+}
+function setWUnit(u){if(u===wUnit())return;haptic();saveDC({wUnit:u});renderWUSeg();}
 function lbHint(n,i){const h=document.querySelector(`[data-k="${n}-${i}"]`);if(h)h.textContent=`≈ ${kgTxt(session[n][i].w)} kg`;}
 function setR(n,i,v){const p=parseInt(v);if(!isNaN(p)&&p>=1){session[n][i].r=p;autoSaveDraft();}}
 function adj(n,i,k,d){
@@ -3000,7 +3019,7 @@ function confirmRenameEx(m,c,oldName){
   if(assist.includes(oldName))saveAssist(swap(assist));
   // 記錄方式、指標挑戰跟著新名字
   {const c=loadDataCards()||{},ty={...(c.exTypes||{})};delete ty[oldName];if(t!==(DEFAULT_EX_TYPES[newName]||'kg'))ty[newName]=t;else delete ty[newName];
-   saveDC({exTypes:ty,challenges:challenges().map(x=>x.n===oldName?{...x,n:newName}:x),prOrder:prOrder().map(x=>x===oldName?newName:x),lbEx:(c.lbEx||[]).map(x=>x===oldName?newName:x)});}
+   saveDC({exTypes:ty,challenges:challenges().map(x=>x.n===oldName?{...x,n:newName}:x),prOrder:prOrder().map(x=>x===oldName?newName:x),lbEx:(c.lbEx||[]).map(x=>x===oldName?newName:x),kgEx:(c.kgEx||[]).map(x=>x===oldName?newName:x)});}
   renameInDrafts(oldName,newName);
   if(selectedEx===oldName)selectedEx=newName;
   renderSettings();manageDB();showToast(`「${oldName}」已改名為「${newName}」`);
@@ -3056,7 +3075,7 @@ function mergeEx(src,dst){
   // 記錄方式用目標動作的；指標挑戰兩個都有時留目標動作的
   {const c=loadDataCards()||{},ty={...(c.exTypes||{})};delete ty[src];
    const ch=challenges(),has=ch.some(x=>x.n===dst);
-   saveDC({exTypes:ty,challenges:ch.filter(x=>!(has&&x.n===src)).map(x=>x.n===src?{...x,n:dst}:x),prOrder:prOrder().filter(x=>x!==src),lbEx:(c.lbEx||[]).filter(x=>x!==src)});}
+   saveDC({exTypes:ty,challenges:ch.filter(x=>!(has&&x.n===src)).map(x=>x.n===src?{...x,n:dst}:x),prOrder:prOrder().filter(x=>x!==src),lbEx:(c.lbEx||[]).filter(x=>x!==src),kgEx:(c.kgEx||[]).filter(x=>x!==src)});}
   renameInDrafts(src,dst);
   if(selectedEx===src)selectedEx=dst;
   renderSettings();manageDB();showToast(`「${src}」已合併到「${dst}」`);
@@ -3151,7 +3170,7 @@ THEME_MQ.addEventListener('change',()=>{if(themePref()!=='auto')return;applyThem
   const a=document.querySelector('.screen.active');const id=a&&a.id;
   if(id==='s-pr')renderPR();else if(id==='s-inbody')renderInBody();else if(id==='s-data')renderData();});
 function renderSettings(){
-  renderThemeSeg();
+  renderThemeSeg();renderWUSeg();
   const emailEl=document.getElementById('settings-email');
   if(emailEl&&_user)emailEl.textContent=_user.email;
   const logs=loadLogs(),db=loadDB();
