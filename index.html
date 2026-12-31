@@ -175,6 +175,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .ex-chips{display:flex;flex-wrap:wrap;gap:8px}
 .echip{padding:5px 12px;border-radius:20px;border:.5px solid transparent;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.07),0 3px 10px rgba(var(--sh-rgb),.07);font-size:12px;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}
 .echip .eplus{color:var(--coral);font-size:15px;line-height:1;font-weight:500;margin-right:-2px;flex-shrink:0}
+.echip.eadd{background:transparent;box-shadow:none;border:1px dashed rgba(var(--ink-rgb),.2);padding:4.5px 11.5px;color:var(--muted)}
+.echip.eadd .eplus{color:inherit;font-weight:400}
+@keyframes exIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.excard.ex-new{animation:exIn .45s cubic-bezier(.2,.8,.2,1)}
 .echip .edel{width:17px;height:17px;background:#fee;border-radius:50%;color:var(--coral);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;cursor:pointer}
 .rec-label{padding:14px 20px 8px;font-size:13px;color:var(--muted)}
 .excard{background:var(--card);border-radius:16px;padding:13px 15px;margin:0 20px 10px;border:.5px solid var(--border)}
@@ -2240,7 +2244,7 @@ function renderExLists(){
   document.getElementById('ex-lists').innerHTML=Object.entries(cats).map(([cat,exs])=>`
     <div class="ex-section">
       <div class="ex-sec-title"><span>${cat}</span></div>
-      <div class="ex-chips">${exs.map(e=>`<div class="echip"><span onclick="addToSession('${e}')">${e}</span><span class="eplus" onclick="addToSession('${e}')">+</span></div>`).join('')}</div>
+      <div class="ex-chips">${exs.map(e=>`<div class="echip"><span onclick="addToSession('${e}')">${e}</span><span class="eplus" onclick="addToSession('${e}')">+</span></div>`).join('')}<div class="echip eadd" data-c="${htmlEsc(cat)}" onclick="addExercise(curMuscle,this.dataset.c)"><span class="eplus">+</span>新增</div></div>
     </div>`).join('');
 }
 function getLastWeight(name){
@@ -2351,8 +2355,18 @@ function editMuscle(m){
 function delCategory(m,c){const db=loadDB();if(db[m]&&db[m][c]){delete db[m][c];saveDB(db)}closeModal();renderExLists()}
 function addCategory(m){showModal(`新增類別到「${m}」`,`<input class="modal-input" id="c-inp" placeholder="例：複合動作"><div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddCat('${m}')">新增</button></div>`)}
 function confirmAddCat(m){const v=document.getElementById('c-inp').value.trim();if(!v)return;const db=loadDB();if(!db[m][v])db[m][v]=[];saveDB(db);closeModal();renderExLists()}
-function addExercise(m,c){showModal(`新增動作到「${c}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱" data-autofocus>${TYPE_SEG('kg')}<div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" onclick="confirmAddEx('${m}','${c}')">新增</button></div>`)}
-function confirmAddEx(m,c){const v=document.getElementById('e-inp').value.trim();if(!v)return;setExType(v,tySel());const db=loadDB();if(!db[m][c].includes(v))db[m][c].push(v);saveDB(db);closeModal();renderExLists()}
+// 訓練紀錄頁：分類最後的「＋ 新增」→ 新增到這個分類並直接加進今天的紀錄；名字已存在就直接加那個動作
+function addExercise(m,c){showModal(`新增動作到「${htmlEsc(c)}」`,`<input class="modal-input" id="e-inp" placeholder="動作名稱" data-autofocus>${TYPE_SEG('kg')}<div class="modal-btns"><button class="m-cancel" onclick="closeModal()">取消</button><button class="m-ok" data-m="${htmlEsc(m)}" data-c="${htmlEsc(c)}" onclick="confirmAddEx(this.dataset.m,this.dataset.c)">新增</button></div>`)}
+function confirmAddEx(m,c){
+  const v=document.getElementById('e-inp').value.trim();if(!v)return;
+  const had=exLocate(v);
+  if(!had){setExType(v,tySel());const db=loadDB();db[m][c].push(v);saveDB(db);}
+  closeModal();renderExLists();
+  const fresh=!session[v];addToSession(v);
+  if(had)showToast('已經有這個動作囉，直接幫你加進來');
+  const card=fresh&&[...document.querySelectorAll('#rec-cards .excard')].find(x=>x.dataset.ex===v);
+  if(card){card.classList.add('ex-new');card.addEventListener('animationend',()=>card.classList.remove('ex-new'),{once:true});}
+}
 function confirmDelExercise(m,c,e){askDelete(`確定刪除「<strong>${e}</strong>」？`,'會從動作資料庫移除',()=>delExercise(m,c,e));}
 function delExercise(m,c,e){if(exRecordCount(e))return;const db=loadDB();db[m][c]=db[m][c].filter(x=>x!==e);saveDB(db);renderExLists()}
 
