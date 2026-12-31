@@ -184,6 +184,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .echip .edel{width:17px;height:17px;background:#fee;border-radius:50%;color:var(--coral);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;cursor:pointer}
 .rec-label{padding:14px 20px 8px;font-size:13px;color:var(--muted)}
 .excard{background:var(--card);border-radius:16px;padding:13px 15px;margin:0 20px 10px;border:.5px solid var(--border)}
+/* 卡片外左邊的小灰數字：今天第幾個加入的動作 */
+#rec-cards .excard{position:relative}
+#rec-cards .excard::before{content:attr(data-o);position:absolute;left:-17px;top:19px;width:14px;text-align:center;font-size:11px;line-height:14px;font-weight:600;color:rgba(var(--ink-rgb),.25);font-variant-numeric:tabular-nums;pointer-events:none}
 .excard-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .excard-name{font-size:15px;font-weight:500;color:var(--text)}
 .lp-chip{border:none;font-family:inherit;font-size:10.5px;line-height:15px;color:var(--muted);background:rgba(var(--ink-rgb),.05);border-radius:10px;padding:2px 8px;margin-left:8px;font-weight:400;vertical-align:2px;cursor:pointer;transition:color .25s,background .25s;-webkit-tap-highlight-color:transparent}
@@ -2340,11 +2343,11 @@ function nvalBlur(el){
 function markChips(){document.querySelectorAll('#ex-lists .echip[data-ex]').forEach(c=>{const on=!!session[c.dataset.ex];c.classList.toggle('in',on);c.querySelector('.eplus').textContent=on?'✓':'+';});}
 function renderRecCards(){
   markChips();
-  const keys=Object.keys(session).reverse(),bu=exUnits();
+  const order=Object.keys(session),keys=[...order].reverse(),bu=exUnits();
   document.getElementById('ex-empty').style.display=keys.length?'none':'block';
   document.getElementById('rec-cards').innerHTML=keys.map(name=>{
     const sets=session[name],u=bu[name],st=u==='秒'?5:1,lb=isLb(name),lp=lastPanel(name,u);
-    if(u)return`<div class="excard" data-ex="${name}">
+    if(u)return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
       <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
       <div class="set-cols"><span></span><div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div></div>
       ${sets.map((s,i)=>`<div class="set-row">
@@ -2353,7 +2356,7 @@ function renderRecCards(){
       </div>`).join('')}
       <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')">− 減少組數</button><button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
-    return`<div class="excard" data-ex="${name}">
+    return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
       <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
       <div class="set-cols"><span></span><button class="set-col-lbl wu-tog${lb?' lb':''}" onclick="toggleLb('${name}')" aria-label="切換公斤／磅">重量(${lb?'lb':'kg'})<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button><div class="set-col-lbl">次數</div><span></span></div>
       ${sets.map((s,i)=>`<div class="set-row">
