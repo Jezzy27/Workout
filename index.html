@@ -1756,7 +1756,7 @@ function updateNoteCount(){
   if(el.scrollHeight>36)el.style.height=Math.min(240,el.scrollHeight+2)+'px';
   if(sc)sc.scrollTop=y;
 }
-function saveDraftAndLeave(){autoSaveDraft();go('s-home');}
+function saveDraftAndLeave(){autoSaveDraft();go('s-home');if(Object.keys(session).length)showToast('已暫存草稿');}
 
 let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
 let workoutDate='',curMuscle='',session={};
