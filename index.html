@@ -441,9 +441,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .fq-col i{display:block;width:13px;border-radius:4px 4px 0 0;background:rgba(var(--coral-rgb),.26)}
 .fq-col.ok i{background:var(--coral)}
 .fq-col.zero i{height:2px!important;border-radius:1px;background:#E9E2DC}
+html[data-theme=dark] .fq-col.zero i{background:rgba(255,240,230,.12)}
+.fq.anim .fq-col i{transition:height .45s cubic-bezier(.25,.8,.25,1),background .3s}
 .fq-col span{position:absolute;top:100%;margin-top:6px;font-size:10px;line-height:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .fq.picked .fq-col:not(.sel){opacity:.4}
-.fq-goal{position:absolute;left:0;right:38px;border-top:1px dashed rgba(var(--ink-rgb),.3);pointer-events:none}
+.fq-goal{position:absolute;left:0;right:38px;border-top:1px dashed rgba(var(--ink-rgb),.3);pointer-events:none;transition:opacity .3s}
+.fq-goal.off{opacity:0}
 .fq-goal b{position:absolute;left:100%;top:-7px;padding-left:6px;font-size:10px;line-height:12px;font-weight:400;color:var(--muted);white-space:nowrap}
 .fq-cap{margin-top:10px;font-size:12px;line-height:18px;color:var(--text2);font-variant-numeric:tabular-nums}
 .fq-cap b{font-weight:600;color:var(--text)}
@@ -897,7 +900,7 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
       <div id="data-bench"></div>
     </div>
     <div class="data-card" data-card="freq">
-      <div class="data-card-title"><span>每週訓練次數</span><span class="data-sub">近 12 週</span></div>
+      <div class="data-card-title"><span id="freq-title">每週訓練次數</span><div class="vol-toggle sm" id="seg-freq"><button class="vol-toggle-btn on" data-r="w" onclick="setFreqR('w')">週</button><button class="vol-toggle-btn" data-r="m" onclick="setFreqR('m')">月</button></div></div>
       <div id="data-freq"></div>
     </div>
     </div>
@@ -4003,16 +4006,31 @@ function renderStuck(){
   }).join('')+(rows.length>5?moreBtn('data-stuck'):''):'<div class="empty-hint">目前沒有卡關的動作</div>';
   moreSync('data-stuck');
 }
-// 每週訓練次數：近 12 週長條＋目標線；點長條看那一週。平均與達標只算已結束的週（從第一次有紀錄那週起）
-let _freqSel=-1,_freqWk=[];
-function renderFreq(){
-  const mon=today0(),dw=mon.getDay();mon.setDate(mon.getDate()-(dw===0?6:dw-1));
+// 每週／每月訓練次數：近 12 週（有目標線）或近 12 個月（不畫目標線，本月淡色）；點長條看那一週／月。
+// 平均只算已結束的週／月（從第一次有紀錄那週／月起）
+let _freqSel=-1,_freqWk=[],_freqR=localStorage.getItem('wt_freq_r')==='m'?'m':'w';
+function setFreqR(r){if(r===_freqR)return;_freqR=r;localStorage.setItem('wt_freq_r',r);
+  document.querySelectorAll('#seg-freq .vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.r===r));syncToggles(true);renderFreq(true);}
+function renderFreq(anim){
+  const M=_freqR==='m';
+  document.getElementById('freq-title').textContent=M?'每月訓練次數':'每週訓練次數';
+  document.querySelectorAll('#seg-freq .vol-toggle-btn').forEach(b=>b.classList.toggle('on',b.dataset.r===_freqR));
   const ds=loadLogs().map(l=>dayOf(l.date)),goal=loadWeekGoal(),box=document.getElementById('data-freq');
   if(!ds.length){box.innerHTML='<div class="empty-hint">還沒有紀錄</div>';return;}
-  _freqWk=Array.from({length:12},(_,i)=>{const a=new Date(mon);a.setDate(a.getDate()-(11-i)*7);const z=new Date(a);z.setDate(z.getDate()+6);return{a,z,n:ds.filter(d=>d>=a&&d<=z).length};});
+  const t=today0(),mon=today0(),dw=mon.getDay();mon.setDate(mon.getDate()-(dw===0?6:dw-1));
+  _freqWk=Array.from({length:12},(_,i)=>{let a,z;
+    if(M){a=new Date(t.getFullYear(),t.getMonth()-(11-i),1);z=new Date(a.getFullYear(),a.getMonth()+1,0);}
+    else{a=new Date(mon);a.setDate(a.getDate()-(11-i)*7);z=new Date(a);z.setDate(z.getDate()+6);}
+    return{a,z,n:ds.filter(d=>d>=a&&d<=z).length};});
   _freqSel=-1;
-  const max=Math.max(goal,..._freqWk.map(w=>w.n)),H=88;
-  box.innerHTML=`<div class="fq" id="fq">${_freqWk.map((w,i)=>`<button class="fq-col${w.n>=goal?' ok':''}${w.n?'':' zero'}" onclick="pickFreq(${i})" aria-label="${w.a.getMonth()+1}/${w.a.getDate()} 那週 ${w.n} 次"><i style="height:${w.n/max*(H-8)}px"></i>${i===11?'<span>本週</span>':i%4===0?`<span>${w.a.getMonth()+1}/${w.a.getDate()}</span>`:''}</button>`).join('')}<div class="fq-goal" style="bottom:${20+goal/max*(H-8)}px"><b>目標 ${goal}</b></div></div><div class="fq-cap" id="fq-cap"></div>`;
+  const max=Math.max(M?1:goal,..._freqWk.map(w=>w.n)),H=88;
+  const old=anim?[...box.querySelectorAll('.fq-col i')].map(i=>i.style.height):[]; // 切換時長條從舊高度長到新高度
+  const lab=(w,i)=>i===11?(M?'本月':'本週'):i%4===0?(M?`${w.a.getMonth()+1}月`:`${w.a.getMonth()+1}/${w.a.getDate()}`):'';
+  box.innerHTML=`<div class="fq${anim?' anim':''}" id="fq">${_freqWk.map((w,i)=>`<button class="fq-col${(M?i<11:w.n>=goal)?' ok':''}${w.n?'':' zero'}" onclick="pickFreq(${i})" aria-label="${M?`${w.a.getFullYear()}/${w.a.getMonth()+1} 月`:`${w.a.getMonth()+1}/${w.a.getDate()} 那週`} ${w.n} 次"><i style="height:${old[i]||w.n/max*(H-8)+'px'}" data-h="${w.n/max*(H-8)}"></i>${lab(w,i)?`<span>${lab(w,i)}</span>`:''}</button>`).join('')}<div class="fq-goal${anim?(M?'':' off'):(M?' off':'')}" style="bottom:${20+goal/max*(H-8)}px"><b>目標 ${goal}</b></div></div><div class="fq-cap" id="fq-cap"></div>`;
+  if(anim)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    box.querySelectorAll('.fq-col i').forEach(i=>{i.style.height=i.dataset.h+'px';});
+    box.querySelector('.fq-goal').classList.toggle('off',M);
+  }));
   freqCap();
 }
 function pickFreq(i){
@@ -4023,9 +4041,12 @@ function pickFreq(i){
 }
 function freqCap(){
   const el=document.getElementById('fq-cap'),goal=loadWeekGoal(),f=d=>`${d.getMonth()+1}/${d.getDate()}`;
-  if(_freqSel>=0){const w=_freqWk[_freqSel];el.innerHTML=`${f(w.a)} – ${f(w.z)}　<b>${w.n} 次</b>`;return;}
+  const M=_freqR==='m';
+  if(_freqSel>=0){const w=_freqWk[_freqSel];el.innerHTML=M?`${w.a.getFullYear()}/${w.a.getMonth()+1}${_freqSel===11?'（本月）':''}　<b>${w.n} 次</b>`:`${f(w.a)} – ${f(w.z)}　<b>${w.n} 次</b>`;return;}
   const first=Math.min(...loadLogs().map(l=>+dayOf(l.date))),done=_freqWk.slice(0,11).filter(w=>+w.z>=first);
-  if(!done.length){el.textContent='這是第一週，下週開始會有平均';return;}
+  if(!done.length){el.textContent=M?'這是第一個月，下個月開始會有平均':'這是第一週，下週開始會有平均';return;}
+  if(M){const best=done.reduce((a,w)=>w.n>a.n?w:a);
+    el.innerHTML=`平均每月 <b>${Math.round(done.reduce((a,w)=>a+w.n,0)/done.length*10)/10} 次</b>　最多 <b>${best.n}</b> 次（${best.a.getMonth()+1}月）`;return;}
   el.innerHTML=`平均每週 <b>${Math.round(done.reduce((a,w)=>a+w.n,0)/done.length*10)/10} 次</b>　達標 <b>${done.filter(w=>w.n>=goal).length}</b> / ${done.length} 週`;
 }
 // 指標挑戰：自己挑動作設目標 [{n:動作,g:目標,by:'YYYY-MM-DD'|''}]，存在 wt_data_cards.challenges
