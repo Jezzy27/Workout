@@ -176,6 +176,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .workout-note-count{position:absolute;right:10px;bottom:6px;font-size:10px;color:var(--text3);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .2s;pointer-events:none}
 .np-box:focus-within .workout-note-count{opacity:1}
 .muscle-row{display:flex;gap:6px;padding:2px 20px 14px;overflow-x:auto;scrollbar-width:none}.muscle-row::-webkit-scrollbar{display:none}
+/* 訓練頁的肌群：文字分頁（選中＝深色粗字＋橘色短底線），跟下面「點了就加入」的動作膠囊區分開 */
+#muscle-row{gap:18px;padding-bottom:12px}
+#muscle-row .mchip{background:none;box-shadow:none;padding:6px 0 7px;border-radius:0;font-size:13px;color:var(--text3);position:relative}
+#muscle-row .mchip.on{background:none;box-shadow:none;color:var(--text);font-weight:600}
+#muscle-row .mchip.on::after{content:'';position:absolute;left:50%;bottom:0;width:16px;height:2.5px;border-radius:2px;background:var(--coral);transform:translateX(-50%)}
+/* 動作膠囊的 ＋ 改灰：橘色只留給主要操作 */
+#ex-lists .echip:not(.eadd):not(.in) .eplus{color:var(--text3)}
 .mchip{padding:5px 12px;border-radius:20px;border:.5px solid transparent;background:rgba(var(--ink-rgb),0.07);font-size:12px;color:var(--text4);transition:background .2s,color .2s;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
 .mchip.on{background:var(--card);color:var(--coral);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.07),0 3px 10px rgba(var(--sh-rgb),.07)}.mchip .edit-m{font-size:11px;opacity:.6}
 .ex-section{padding:0 20px 12px}
