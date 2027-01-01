@@ -279,6 +279,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .wkp .lp-chip{display:inline-flex;max-width:60px;overflow:hidden;white-space:nowrap;transition:max-width .3s,opacity .25s,margin .3s,padding .3s}
 .wkp.no-last .lp-chip{max-width:0;opacity:0;margin-left:0;padding-left:0;padding-right:0}
 .wkp .nval{display:block;line-height:18.5px}
+.wkp-sw{display:inline-flex;max-width:14px;overflow:hidden;transition:max-width .3s,opacity .25s}
+.wkp.no-lbtog .wkp-sw{max-width:0;opacity:0}
 .wk-opts .settings-row{padding-left:0;padding-right:0}
 .set-empty{padding:14px 0 10px;text-align:center;font-size:12px;color:var(--text3);border-top:.5px solid var(--border)}
 .sa-btn{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;padding:6px 0}
@@ -2490,7 +2492,7 @@ function renderRecCards(){
     </div>`;
     return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
       <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip${_lpOpen.has(name)?' on':''}" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
-      ${sets.length?`<div class="set-cols"><span></span><button class="set-col-lbl wu-tog${lb?' lb':''}" onclick="toggleLb('${name}')" aria-label="切換公斤／磅">重量(${lb?'lb':'kg'})<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button><div class="set-col-lbl">次數</div><span></span></div>
+      ${sets.length?`<div class="set-cols"><span></span>${wkOpt('lbtog')?`<button class="set-col-lbl wu-tog${lb?' lb':''}" onclick="toggleLb('${name}')" aria-label="切換公斤／磅">重量(${lb?'lb':'kg'})<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>`:`<div class="set-col-lbl">重量(${lb?'lb':'kg'})</div>`}<div class="set-col-lbl">次數</div><span></span></div>
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
         <div class="nctrl"><button class="nbtn" onclick="adjW('${name}',${i},-1)">−</button>${lb?`<span class="nwrap"><input class="nval lbv" type="number" inputmode="decimal" value="${toLb(s.w)}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><span class="lb-kg" data-k="${name}-${i}">≈ ${kgTxt(s.w)} kg</span></span>`:`<input class="nval" type="number" inputmode="decimal" value="${s.w}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)">`}<button class="nbtn" onclick="adjW('${name}',${i},1)">＋</button></div>
@@ -2531,7 +2533,7 @@ function delFromSession(n){
 // 第一組預填上次最好的那組（沒做過用預設值），之後每組複製上一組
 function firstSet(n){const last=getLastWeight(n),u=exUnits()[n];return u?{w:0,r:last?last.r:(u==='秒'?30:5)}:{w:last?last.w:(isLb(n)?fromLb(45):20),r:last?last.r:10};}
 // ── 訓練頁小功能開關（存在 data_cards，會同步；沒設定過＝全開）──
-const WK_OPTS=[['rest','組間休息計時','新增組數後，在最後一組下方往上數'],['last','上次紀錄','動作名稱旁的「上次」，點開看上次每一組'],['ghost','第 1 組預覽','還沒新增組數時，半透明顯示上次的數字'],['ord','順序數字','卡片左邊的 1、2、3，今天第幾個做的']];
+const WK_OPTS=[['rest','組間休息計時','新增組數後，在最後一組下方往上數'],['last','上次紀錄','動作名稱旁的「上次」，點開看上次每一組'],['ghost','第 1 組預覽','還沒新增組數時，半透明顯示上次的數字'],['ord','順序數字','卡片左邊的 1、2、3，今天第幾個做的'],['lbtog','kg／lb 切換','重量欄的 ⇄，點了可以切換公斤和磅']];
 function wkOpt(k){return((loadDataCards()||{}).wkOpts||{})[k]!==false;}
 function editWkOpts(){
   const chev='<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg>';
@@ -2543,7 +2545,7 @@ function editWkOpts(){
     <div class="excard"><span class="wkp-o">2</span>${head('蝴蝶機夾胸')}
       <div class="wkp-x" data-k="ghost"><div>${cols}<div class="set-row gh-row"><span class="snum">1</span>${box(30)}${box(12)}</div><div class="gh-hint">點一下開始第 1 組</div></div></div>
       <div class="wkp-x" data-k="ghost" data-inv="1"><div><div class="set-empty">按「＋ 新增組數」新增</div></div></div>${acts}</div>
-    <div class="excard"><span class="wkp-o">1</span>${head('器械胸推')}${cols}
+    <div class="excard"><span class="wkp-o">1</span>${head('器械胸推')}<div class="set-cols"><span></span><div class="set-col-lbl wu-tog">重量(kg)<span class="wkp-sw"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></span></div><div class="set-col-lbl">次數</div></div>
       <div class="set-row"><span class="snum">1</span>${box(45)}${box(11)}</div><div class="set-row"><span class="snum">2</span>${box(45)}${box(10)}</div>
       <div class="wkp-x" data-k="rest"><div><div class="rest">休息 <b>1:23</b></div></div></div>${acts}</div>
   </div>`;
@@ -2554,7 +2556,7 @@ function editWkOpts(){
 function syncWkPrev(){
   const p=document.getElementById('wkp');if(!p)return;
   WK_OPTS.forEach(([k])=>{const on=wkOpt(k);const sw=document.getElementById('wk-sw-'+k);if(sw)sw.classList.toggle('on',on);});
-  p.classList.toggle('no-ord',!wkOpt('ord'));p.classList.toggle('no-last',!wkOpt('last'));
+  p.classList.toggle('no-ord',!wkOpt('ord'));p.classList.toggle('no-lbtog',!wkOpt('lbtog'));p.classList.toggle('no-last',!wkOpt('last'));
   p.querySelectorAll('.wkp-x').forEach(x=>{const on=wkOpt(x.dataset.k);x.classList.toggle('off',x.dataset.inv?on:!on);});
 }
 function toggleWkOpt(k){
