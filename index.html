@@ -265,9 +265,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .gh-row>*{pointer-events:none}
 .gh-row .nval{display:block;line-height:18.5px}
 .gh-hint{text-align:center;font-size:11.5px;color:var(--text3);padding:2px 0 6px;cursor:pointer}
-.rest{text-align:center;font-size:11.5px;color:var(--text3);padding:8px 0 2px;border-top:.5px solid var(--border);font-variant-numeric:tabular-nums;transition:color .4s}
-.rest b{font-weight:600;color:var(--text2);transition:color .4s}
-.rest.over,.rest.over b{color:var(--coral)}
+.rest{text-align:center;font-size:11.5px;color:var(--text3);padding:8px 0 2px;border-top:.5px solid var(--border);font-variant-numeric:tabular-nums}
+.rest .tx{display:inline-flex;align-items:baseline;gap:4px}
+.rest .c{display:inline-block;transition:color .35s}
+.rest .t{display:inline-flex;font-weight:600;color:var(--text2)}
+.rest .t .c{color:inherit}
+/* 超過 3 分鐘：每個字依序變橘（transition-delay 由左到右），看起來像橘色掃過去 */
+.rest.over .c,.rest.over .t{color:var(--coral)}
+/* 出現：字距從很開收攏 */
+.rest.rest-in .tx{animation:restIn .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes restIn{from{opacity:0;letter-spacing:.5em}to{opacity:1;letter-spacing:0}}
+/* 每秒：變的那一位往上滾走、新的從下面滾上來 */
+.rest .d{position:relative;overflow:hidden;height:1.25em;line-height:1.25em;vertical-align:bottom}
+.rest .d i{font-style:normal;display:block}
+.rest .d i.in{animation:dIn .32s cubic-bezier(.2,.8,.2,1)}
+.rest .d i.out{position:absolute;left:0;top:0;animation:dOut .32s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes dIn{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}
+@keyframes dOut{to{transform:translateY(-100%);opacity:0}}
 /* 設定 › 訓練頁：上面範例卡片，下面開關；切開關時範例上那一塊滑出來／收起來 */
 .wkp{position:sticky;top:-20px;z-index:2;background:var(--cream);padding:8px 0 4px 18px;margin:-4px 0 4px;pointer-events:none;zoom:.8;box-shadow:0 10px 12px -12px rgba(var(--sh-rgb),.25)}
 .wkp .excard{position:relative;margin:0 0 10px}
@@ -2568,21 +2582,32 @@ function addSet(n){haptic();const s=session[n];s.push(s.length?{...s[s.length-1]
 function rmSet(n){if(session[n].length)session[n].pop();if(!session[n].length&&_rest&&_rest.n===n)clearRest();renderRecCards();autoSaveDraft()}
 // 組間休息計時：按「＋ 新增組數」那一刻開始往上數，只顯示在最近一次新增的那張卡片最後一組下面。
 // 記的是開始的時間點（不是每秒加一），所以鎖螢幕、切 App 回來也準；超過 3 分鐘變橘，超過 10 分鐘就收起來
-let _rest=null;const REST_OVER=180,REST_MAX=600;
-function startRest(n){_rest={d:workoutDate,n,t:Date.now()};localStorage.setItem('wt_rest',JSON.stringify(_rest));}
+let _rest=null,_restIn=false;const REST_OVER=180,REST_MAX=600;
+function startRest(n){_rest={d:workoutDate,n,t:Date.now()};_restIn=true;localStorage.setItem('wt_rest',JSON.stringify(_rest));}
 function clearRest(){_rest=null;localStorage.removeItem('wt_rest');}
 function loadRest(){try{const r=JSON.parse(localStorage.getItem('wt_rest')||'null');_rest=r&&r.d===workoutDate&&Date.now()-r.t<REST_MAX*1000?r:null;}catch(e){_rest=null}}
 function restTxt(){const s=Math.floor((Date.now()-_rest.t)/1000);return{s,txt:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};}
 function restLine(n){
   if(!wkOpt('rest')||!_rest||_rest.n!==n||!session[n]||!session[n].length)return'';
   const{s,txt}=restTxt();if(s>=REST_MAX)return'';
-  return`<div class="rest${s>=REST_OVER?' over':''}" id="rest-line">休息 <b>${txt}</b></div>`;
+  const anim=_restIn;_restIn=false; // 出現動畫只在剛按新增組數時播，其他重畫不播
+  return`<div class="rest${s>=REST_OVER?' over':''}${anim?' rest-in':''}" id="rest-line" data-s="${txt}"><span class="tx"><span><span class="c" style="transition-delay:0ms">休</span><span class="c" style="transition-delay:60ms">息</span></span><b class="t">${restDigits(txt)}</b></span></div>`;
 }
+const restDigits=txt=>[...txt].map((c,i)=>`<span class="d c" style="transition-delay:${(i+2)*60}ms"><i>${c}</i></span>`).join('');
 function tickRest(){
   const el=document.getElementById('rest-line');if(!el||!_rest)return;
   const{s,txt}=restTxt();
   if(s>=REST_MAX){clearRest();el.remove();return}
-  el.querySelector('b').textContent=txt;el.classList.toggle('over',s>=REST_OVER);
+  const prev=el.dataset.s,t=el.querySelector('.t');
+  if(txt!==prev){
+    if(txt.length!==prev.length)t.innerHTML=restDigits(txt); // 9:59 → 10:00 位數變了就直接換
+    else [...txt].forEach((c,i)=>{if(c===prev[i])return;const d=t.children[i],old=d.querySelector('i:not(.out)');
+      if(document.hidden){d.innerHTML=`<i>${c}</i>`;return}
+      if(old){old.className='out';old.addEventListener('animationend',()=>old.remove(),{once:true});}
+      d.insertAdjacentHTML('beforeend',`<i class="in">${c}</i>`);});
+    el.dataset.s=txt;
+  }
+  el.classList.toggle('over',s>=REST_OVER);
 }
 setInterval(tickRest,500);document.addEventListener('visibilitychange',tickRest);
 function adjW(n,i,d){
