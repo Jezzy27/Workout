@@ -255,6 +255,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tbtn{width:32px;height:32px;background:var(--coral-l);border:none;border-radius:7px;color:var(--coral);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 .set-actions{display:flex;justify-content:space-between;margin-top:6px}
 .sa-btn:disabled{opacity:.35;cursor:default}
+.gh-row{display:grid;grid-template-columns:18px 1fr 1fr;gap:4px;align-items:center;padding:12px 0 6px;border-top:.5px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gh-row .snum{color:rgba(var(--ink-rgb),.25)}
+.gh-v{text-align:center;font-size:15px;color:rgba(var(--ink-rgb),.28);font-variant-numeric:tabular-nums}
+.gh-v small{font-size:11px;margin-left:2px}
+.gh-hint{text-align:center;font-size:11.5px;color:var(--text3);padding:2px 0 6px;cursor:pointer}
 .set-empty{padding:14px 0 10px;text-align:center;font-size:12px;color:var(--text3);border-top:.5px solid var(--border)}
 .sa-btn{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;padding:6px 0}
 .mv{display:flex;gap:6px;align-items:center}
@@ -2416,6 +2421,14 @@ function renderRecCards(){
    document.getElementById('fb-sum').textContent=n?`  ·  ${ex.length} 個動作 ${n} 組`:'';}
   const order=Object.keys(session),keys=[...order].reverse(),bu=exUnits();
   const EMPTY_SETS='<div class="set-empty">按「＋ 新增組數」新增</div>';
+  // 0 組但有上次紀錄：先用半透明顯示第 1 組會預填的數字，點一下就新增
+  const GHOST=(name,u,lb)=>{
+    if(!getLastWeight(name))return EMPTY_SETS;
+    const f=firstSet(name),a=`onclick="addSet('${name}')"`;
+    const cols=u?`<div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div>`:`<div class="set-col-lbl">重量(${lb?'lb':'kg'})</div><div class="set-col-lbl">次數</div>`;
+    const vals=u?`<span class="gh-v" style="grid-column:2/-1">${f.r}<small>${u==='秒'?'秒':'下'}</small></span>`:`<span class="gh-v">${lb?toLb(f.w):f.w}<small>${lb?'lb':'kg'}</small></span><span class="gh-v">${f.r}<small>下</small></span>`;
+    return`<div class="set-cols"><span></span>${cols}</div><div class="gh-row" ${a}><span class="snum">1</span>${vals}</div><div class="gh-hint" ${a}>點一下開始第 1 組</div>`;
+  };
   // 中間的 ↑↓：跟上／下一張互換（畫面上越上面＝越晚做）；只有一張卡片時不顯示
   const AR=d=>`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const mv=n=>{if(order.length<2)return'';const i=order.indexOf(n);
@@ -2429,7 +2442,7 @@ function renderRecCards(){
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
         <div class="nctrl" style="grid-column:2/-1"><button class="nbtn" onclick="adj('${name}',${i},'r',-${st})">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',${st})">＋</button></div>
-      </div>`).join('')}`:EMPTY_SETS}
+      </div>`).join('')}`:GHOST(name,u,lb)}
       <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')"${sets.length?'':' disabled'}>− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
     return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
@@ -2439,7 +2452,7 @@ function renderRecCards(){
         <span class="snum">${i+1}</span>
         <div class="nctrl"><button class="nbtn" onclick="adjW('${name}',${i},-1)">−</button>${lb?`<span class="nwrap"><input class="nval lbv" type="number" inputmode="decimal" value="${toLb(s.w)}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><span class="lb-kg" data-k="${name}-${i}">≈ ${kgTxt(s.w)} kg</span></span>`:`<input class="nval" type="number" inputmode="decimal" value="${s.w}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)">`}<button class="nbtn" onclick="adjW('${name}',${i},1)">＋</button></div>
         <div class="nctrl"><button class="nbtn" onclick="adj('${name}',${i},'r',-1)">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',1)">＋</button></div>
-      </div>`).join('')}`:EMPTY_SETS}
+      </div>`).join('')}`:GHOST(name,u,lb)}
       <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')"${sets.length?'':' disabled'}>− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
   }).join('');
