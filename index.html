@@ -264,6 +264,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .gh-row>*{pointer-events:none}
 .gh-row .nval{display:block;line-height:18.5px}
 .gh-hint{text-align:center;font-size:11.5px;color:var(--text3);padding:2px 0 6px;cursor:pointer}
+.rest{text-align:center;font-size:11.5px;color:var(--text3);padding:8px 0 2px;border-top:.5px solid var(--border);font-variant-numeric:tabular-nums;transition:color .4s}
+.rest b{font-weight:600;color:var(--text2);transition:color .4s}
+.rest.over,.rest.over b{color:var(--coral)}
 .set-empty{padding:14px 0 10px;text-align:center;font-size:12px;color:var(--text3);border-top:.5px solid var(--border)}
 .sa-btn{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;padding:6px 0}
 .mv{display:flex;gap:6px;align-items:center}
@@ -2274,7 +2277,7 @@ function confirmDeleteDay(ds){askDelete(`確定刪除 <strong>${ds}</strong> 的
 function deleteDay(ds){saveLogs(loadLogs().filter(l=>l.date!==ds));deleteCloudLog(ds);clearDraft(ds);renderCal()}
 
 function startWorkoutOn(ds){
-  workoutDate=ds;_lpOpen.clear();
+  workoutDate=ds;_lpOpen.clear();loadRest();
   {const sp=document.getElementById('rec-spacer');if(sp)sp.style.height='20px';}
   const draft=loadDraft(ds);
   let note='';
@@ -2461,7 +2464,7 @@ function renderRecCards(){
       ${sets.map((s,i)=>`<div class="set-row">
         <span class="snum">${i+1}</span>
         <div class="nctrl" style="grid-column:2/-1"><button class="nbtn" onclick="adj('${name}',${i},'r',-${st})">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',${st})">＋</button></div>
-      </div>`).join('')}`:GHOST(name,u,lb)}
+      </div>`).join('')}${restLine(name)}`:GHOST(name,u,lb)}
       <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')"${sets.length?'':' disabled'}>− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
     return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
@@ -2471,7 +2474,7 @@ function renderRecCards(){
         <span class="snum">${i+1}</span>
         <div class="nctrl"><button class="nbtn" onclick="adjW('${name}',${i},-1)">−</button>${lb?`<span class="nwrap"><input class="nval lbv" type="number" inputmode="decimal" value="${toLb(s.w)}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><span class="lb-kg" data-k="${name}-${i}">≈ ${kgTxt(s.w)} kg</span></span>`:`<input class="nval" type="number" inputmode="decimal" value="${s.w}" data-w="${name}-${i}" onchange="setW('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)">`}<button class="nbtn" onclick="adjW('${name}',${i},1)">＋</button></div>
         <div class="nctrl"><button class="nbtn" onclick="adj('${name}',${i},'r',-1)">−</button><input class="nval" type="number" inputmode="numeric" value="${s.r}" data-r="${name}-${i}" onchange="setR('${name}',${i},this.value)" onfocus="nvalFocus(this)" onblur="nvalBlur(this)"><button class="nbtn" onclick="adj('${name}',${i},'r',1)">＋</button></div>
-      </div>`).join('')}`:GHOST(name,u,lb)}
+      </div>`).join('')}${restLine(name)}`:GHOST(name,u,lb)}
       <div class="set-actions"><button class="sa-btn" onclick="rmSet('${name}')"${sets.length?'':' disabled'}>− 減少組數</button>${mv(name)}<button class="sa-btn" onclick="addSet('${name}')">＋ 新增組數</button></div>
     </div>`;
   }).join('');
@@ -2506,8 +2509,27 @@ function delFromSession(n){
 }
 // 第一組預填上次最好的那組（沒做過用預設值），之後每組複製上一組
 function firstSet(n){const last=getLastWeight(n),u=exUnits()[n];return u?{w:0,r:last?last.r:(u==='秒'?30:5)}:{w:last?last.w:(isLb(n)?fromLb(45):20),r:last?last.r:10};}
-function addSet(n){haptic();const s=session[n];s.push(s.length?{...s[s.length-1]}:firstSet(n));renderRecCards();autoSaveDraft()}
-function rmSet(n){if(session[n].length)session[n].pop();renderRecCards();autoSaveDraft()}
+function addSet(n){haptic();const s=session[n];s.push(s.length?{...s[s.length-1]}:firstSet(n));startRest(n);renderRecCards();autoSaveDraft()}
+function rmSet(n){if(session[n].length)session[n].pop();if(!session[n].length&&_rest&&_rest.n===n)clearRest();renderRecCards();autoSaveDraft()}
+// 組間休息計時：按「＋ 新增組數」那一刻開始往上數，只顯示在最近一次新增的那張卡片最後一組下面。
+// 記的是開始的時間點（不是每秒加一），所以鎖螢幕、切 App 回來也準；超過 3 分鐘變橘，超過 10 分鐘就收起來
+let _rest=null;const REST_OVER=180,REST_MAX=600;
+function startRest(n){_rest={d:workoutDate,n,t:Date.now()};localStorage.setItem('wt_rest',JSON.stringify(_rest));}
+function clearRest(){_rest=null;localStorage.removeItem('wt_rest');}
+function loadRest(){try{const r=JSON.parse(localStorage.getItem('wt_rest')||'null');_rest=r&&r.d===workoutDate&&Date.now()-r.t<REST_MAX*1000?r:null;}catch(e){_rest=null}}
+function restTxt(){const s=Math.floor((Date.now()-_rest.t)/1000);return{s,txt:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};}
+function restLine(n){
+  if(!_rest||_rest.n!==n||!session[n]||!session[n].length)return'';
+  const{s,txt}=restTxt();if(s>=REST_MAX)return'';
+  return`<div class="rest${s>=REST_OVER?' over':''}" id="rest-line">休息 <b>${txt}</b></div>`;
+}
+function tickRest(){
+  const el=document.getElementById('rest-line');if(!el||!_rest)return;
+  const{s,txt}=restTxt();
+  if(s>=REST_MAX){clearRest();el.remove();return}
+  el.querySelector('b').textContent=txt;el.classList.toggle('over',s>=REST_OVER);
+}
+setInterval(tickRest,500);document.addEventListener('visibilitychange',tickRest);
 function adjW(n,i,d){
   const lb=isLb(n);
   const L=toLb(session[n][i].w); // 磅一次跳 5，不在 5 的倍數上就先對齊（44.1 → 45 / 40）
@@ -2539,7 +2561,7 @@ function finishWorkout(){
   const entry={date:workoutDate,exercises:keys.map(n=>({name:n,sets:session[n].map(s=>({...s}))}))};
   if(note)entry.note=note;
   if(idx>=0)logs[idx]=entry;else logs.push(entry);
-  saveLogs(logs);syncLog(entry);clearDraft(workoutDate);_justSaved=workoutDate;go('s-home');showSaveDone();
+  saveLogs(logs);syncLog(entry);clearDraft(workoutDate);clearRest();_justSaved=workoutDate;go('s-home');showSaveDone();
 }
 // ── 儲存完成的儀式感：中央打勾動畫，月曆上那天從淡橘變實心橘並彈一下 ──
 var _justSaved=null;
