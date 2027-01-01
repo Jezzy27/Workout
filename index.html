@@ -2468,7 +2468,7 @@ function renderRecCards(){
   const GHOST=(name,u,lb)=>{
     if(!wkOpt('ghost')||!getLastWeight(name))return EMPTY_SETS;
     const f=firstSet(name),a=`onclick="addSet('${name}')"`;
-    const cols=u?`<div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div>`:`<div class="set-col-lbl">重量(${lb?'lb':'kg'})</div><div class="set-col-lbl">次數</div>`;
+    const cols=u?`<div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div>`:`${wkOpt('lbtog')?`<button class="set-col-lbl wu-tog${lb?' lb':''}" onclick="toggleLb('${name}')" aria-label="切換公斤／磅">重量(${lb?'lb':'kg'})<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>`:`<div class="set-col-lbl">重量(${lb?'lb':'kg'})</div>`}<div class="set-col-lbl">次數</div>`;
     const box=v=>`<div class="nctrl"${u?' style="grid-column:2/-1"':''}><span class="nbtn">−</span><span class="nval">${v}</span><span class="nbtn">＋</span></div>`;
     const vals=u?box(f.r):box(lb?toLb(f.w):f.w)+box(f.r);
     return`<div class="set-cols"><span></span>${cols}</div><div class="set-row gh-row" ${a}><span class="snum">1</span>${vals}</div><div class="gh-hint" ${a}>點一下開始第 1 組</div>`;
@@ -2539,13 +2539,13 @@ function editWkOpts(){
   const chev='<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg>';
   const box=v=>`<div class="nctrl"><span class="nbtn">−</span><span class="nval">${v}</span><span class="nbtn">＋</span></div>`;
   const head=n=>`<div class="excard-head"><span class="excard-name">${n}<span class="lp-chip">上次${chev}</span></span><span class="del-btn">${TRASH_SVG}</span></div>`;
-  const cols='<div class="set-cols"><span></span><div class="set-col-lbl">重量(kg)</div><div class="set-col-lbl">次數</div></div>';
+  const cols='<div class="set-cols"><span></span><div class="set-col-lbl wu-tog">重量(kg)<span class="wkp-sw"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></span></div><div class="set-col-lbl">次數</div></div>';
   const acts='<div class="set-actions"><span class="sa-btn">− 減少組數</span><span class="sa-btn">＋ 新增組數</span></div>';
   const prev=`<div class="wkp" id="wkp">
     <div class="excard"><span class="wkp-o">2</span>${head('蝴蝶機夾胸')}
       <div class="wkp-x" data-k="ghost"><div>${cols}<div class="set-row gh-row"><span class="snum">1</span>${box(30)}${box(12)}</div><div class="gh-hint">點一下開始第 1 組</div></div></div>
       <div class="wkp-x" data-k="ghost" data-inv="1"><div><div class="set-empty">按「＋ 新增組數」新增</div></div></div>${acts}</div>
-    <div class="excard"><span class="wkp-o">1</span>${head('器械胸推')}<div class="set-cols"><span></span><div class="set-col-lbl wu-tog">重量(kg)<span class="wkp-sw"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></span></div><div class="set-col-lbl">次數</div></div>
+    <div class="excard"><span class="wkp-o">1</span>${head('器械胸推')}${cols}
       <div class="set-row"><span class="snum">1</span>${box(45)}${box(11)}</div><div class="set-row"><span class="snum">2</span>${box(45)}${box(10)}</div>
       <div class="wkp-x" data-k="rest"><div><div class="rest">休息 <b>1:23</b></div></div></div>${acts}</div>
   </div>`;
