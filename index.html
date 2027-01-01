@@ -215,6 +215,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .excard{background:var(--card);border-radius:16px;padding:13px 15px;margin:0 20px 10px;border:.5px solid var(--border)}
 /* 卡片外左邊的小灰數字：今天第幾個加入的動作 */
 #rec-cards .excard{position:relative}
+#rec-cards.no-ord .excard::before{content:none}
 #rec-cards .excard::before{content:attr(data-o);position:absolute;left:-17px;top:19px;width:14px;text-align:center;font-size:11px;line-height:14px;font-weight:600;color:rgba(var(--ink-rgb),.25);font-variant-numeric:tabular-nums;pointer-events:none}
 .excard-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .excard-name{font-size:15px;font-weight:500;color:var(--text)}
@@ -267,6 +268,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .rest{text-align:center;font-size:11.5px;color:var(--text3);padding:8px 0 2px;border-top:.5px solid var(--border);font-variant-numeric:tabular-nums;transition:color .4s}
 .rest b{font-weight:600;color:var(--text2);transition:color .4s}
 .rest.over,.rest.over b{color:var(--coral)}
+/* 設定 › 訓練頁：上面範例卡片，下面開關；切開關時範例上那一塊滑出來／收起來 */
+.wkp{position:sticky;top:-20px;z-index:2;background:var(--cream);padding:8px 0 4px 18px;margin:-4px 0 4px;pointer-events:none;zoom:.8;box-shadow:0 10px 12px -12px rgba(var(--sh-rgb),.25)}
+.wkp .excard{position:relative;margin:0 0 10px}
+.wkp-o{position:absolute;left:-17px;top:19px;width:14px;text-align:center;font-size:11px;line-height:14px;font-weight:600;color:rgba(var(--ink-rgb),.25);transition:opacity .3s}
+.wkp.no-ord .wkp-o{opacity:0}
+.wkp-x{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .32s cubic-bezier(.4,0,.2,1),opacity .25s}
+.wkp-x>div{overflow:hidden;min-height:0}
+.wkp-x.off{grid-template-rows:0fr;opacity:0}
+.wkp .lp-chip{display:inline-flex;max-width:60px;overflow:hidden;white-space:nowrap;transition:max-width .3s,opacity .25s,margin .3s,padding .3s}
+.wkp.no-last .lp-chip{max-width:0;opacity:0;margin-left:0;padding-left:0;padding-right:0}
+.wkp .nval{display:block;line-height:18.5px}
+.wk-opts .settings-row{padding-left:0;padding-right:0}
 .set-empty{padding:14px 0 10px;text-align:center;font-size:12px;color:var(--text3);border-top:.5px solid var(--border)}
 .sa-btn{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;padding:6px 0}
 .mv{display:flex;gap:6px;align-items:center}
@@ -1098,6 +1111,13 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
             <div><div class="settings-row-title">深色模式</div></div>
           </div>
           <div class="vol-toggle th-seg" id="th-seg"></div>
+        </div>
+        <div class="settings-row" onclick="editWkOpts()">
+          <div class="settings-row-left">
+            <div class="settings-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h6M7 13h10M7 17h4"/></svg></div>
+            <div><div class="settings-row-title">訓練頁</div><div class="settings-row-sub">開關動作卡片上的小功能</div></div>
+          </div>
+          <span class="settings-arrow">›</span>
         </div>
         <div class="settings-row" onclick="toggleHaptic()">
           <div class="settings-row-left">
@@ -2444,7 +2464,7 @@ function renderRecCards(){
   const EMPTY_SETS='<div class="set-empty">按「＋ 新增組數」新增</div>';
   // 0 組但有上次紀錄：先用半透明顯示第 1 組會預填的數字，點一下就新增
   const GHOST=(name,u,lb)=>{
-    if(!getLastWeight(name))return EMPTY_SETS;
+    if(!wkOpt('ghost')||!getLastWeight(name))return EMPTY_SETS;
     const f=firstSet(name),a=`onclick="addSet('${name}')"`;
     const cols=u?`<div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div>`:`<div class="set-col-lbl">重量(${lb?'lb':'kg'})</div><div class="set-col-lbl">次數</div>`;
     const box=v=>`<div class="nctrl"${u?' style="grid-column:2/-1"':''}><span class="nbtn">−</span><span class="nval">${v}</span><span class="nbtn">＋</span></div>`;
@@ -2456,8 +2476,9 @@ function renderRecCards(){
   const mv=n=>{if(order.length<2)return'';const i=order.indexOf(n);
     return`<span class="mv"><button class="mv-btn" onclick="moveCard('${n}',1)" aria-label="往上移"${i===order.length-1?' disabled':''}>${AR('M12 19V5M6 11l6-6 6 6')}</button><button class="mv-btn" onclick="moveCard('${n}',-1)" aria-label="往下移"${i===0?' disabled':''}>${AR('M12 5v14M6 13l6 6 6-6')}</button></span>`;};
   document.getElementById('ex-empty').style.display=keys.length?'none':'block';
+  document.getElementById('rec-cards').classList.toggle('no-ord',!wkOpt('ord'));
   document.getElementById('rec-cards').innerHTML=keys.map(name=>{
-    const sets=session[name],u=bu[name],st=u==='秒'?5:1,lb=isLb(name),lp=lastPanel(name,u);
+    const sets=session[name],u=bu[name],st=u==='秒'?5:1,lb=isLb(name),lp=wkOpt('last')?lastPanel(name,u):'';
     if(u)return`<div class="excard" data-ex="${name}" data-o="${order.indexOf(name)+1}">
       <div class="excard-head"><span class="excard-name">${name}${lp?`<button class="lp-chip${_lpOpen.has(name)?' on':''}" onclick="toggleLast(this)" aria-label="看上次的紀錄">上次<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg></button>`:''}</span><button class="del-btn" onclick="confirmDelFromSession('${name}')" aria-label="刪除">${TRASH_SVG}</button></div>${lp}
       ${sets.length?`<div class="set-cols"><span></span><div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div></div>
@@ -2509,6 +2530,38 @@ function delFromSession(n){
 }
 // 第一組預填上次最好的那組（沒做過用預設值），之後每組複製上一組
 function firstSet(n){const last=getLastWeight(n),u=exUnits()[n];return u?{w:0,r:last?last.r:(u==='秒'?30:5)}:{w:last?last.w:(isLb(n)?fromLb(45):20),r:last?last.r:10};}
+// ── 訓練頁小功能開關（存在 data_cards，會同步；沒設定過＝全開）──
+const WK_OPTS=[['rest','組間休息計時','新增組數後，在最後一組下方往上數'],['last','上次紀錄','動作名稱旁的「上次」，點開看上次每一組'],['ghost','第 1 組預覽','還沒新增組數時，半透明顯示上次的數字'],['ord','順序數字','卡片左邊的 1、2、3，今天第幾個做的']];
+function wkOpt(k){return((loadDataCards()||{}).wkOpts||{})[k]!==false;}
+function editWkOpts(){
+  const chev='<svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.5l3 3 3-3"/></svg>';
+  const box=v=>`<div class="nctrl"><span class="nbtn">−</span><span class="nval">${v}</span><span class="nbtn">＋</span></div>`;
+  const head=n=>`<div class="excard-head"><span class="excard-name">${n}<span class="lp-chip">上次${chev}</span></span><span class="del-btn">${TRASH_SVG}</span></div>`;
+  const cols='<div class="set-cols"><span></span><div class="set-col-lbl">重量(kg)</div><div class="set-col-lbl">次數</div></div>';
+  const acts='<div class="set-actions"><span class="sa-btn">− 減少組數</span><span class="sa-btn">＋ 新增組數</span></div>';
+  const prev=`<div class="wkp" id="wkp">
+    <div class="excard"><span class="wkp-o">2</span>${head('蝴蝶機夾胸')}
+      <div class="wkp-x" data-k="ghost"><div>${cols}<div class="set-row gh-row"><span class="snum">1</span>${box(30)}${box(12)}</div><div class="gh-hint">點一下開始第 1 組</div></div></div>
+      <div class="wkp-x" data-k="ghost" data-inv="1"><div><div class="set-empty">按「＋ 新增組數」新增</div></div></div>${acts}</div>
+    <div class="excard"><span class="wkp-o">1</span>${head('器械胸推')}${cols}
+      <div class="set-row"><span class="snum">1</span>${box(45)}${box(11)}</div><div class="set-row"><span class="snum">2</span>${box(45)}${box(10)}</div>
+      <div class="wkp-x" data-k="rest"><div><div class="rest">休息 <b>1:23</b></div></div></div>${acts}</div>
+  </div>`;
+  const rows=WK_OPTS.map(([k,t,d])=>`<div class="settings-row" onclick="toggleWkOpt('${k}')"><div class="settings-row-left"><div><div class="settings-row-title">${t}</div><div class="settings-row-sub">${d}</div></div></div><span class="sw" id="wk-sw-${k}"></span></div>`).join('');
+  showModal('訓練頁',prev+'<div class="wk-opts">'+rows+'</div>');
+  syncWkPrev();
+}
+function syncWkPrev(){
+  const p=document.getElementById('wkp');if(!p)return;
+  WK_OPTS.forEach(([k])=>{const on=wkOpt(k);const sw=document.getElementById('wk-sw-'+k);if(sw)sw.classList.toggle('on',on);});
+  p.classList.toggle('no-ord',!wkOpt('ord'));p.classList.toggle('no-last',!wkOpt('last'));
+  p.querySelectorAll('.wkp-x').forEach(x=>{const on=wkOpt(x.dataset.k);x.classList.toggle('off',x.dataset.inv?on:!on);});
+}
+function toggleWkOpt(k){
+  const o={...((loadDataCards()||{}).wkOpts||{})};if(wkOpt(k))o[k]=false;else delete o[k];
+  saveDC({wkOpts:o});syncWkPrev();haptic();
+  if(workoutDate)renderRecCards();
+}
 function addSet(n){haptic();const s=session[n];s.push(s.length?{...s[s.length-1]}:firstSet(n));startRest(n);renderRecCards();autoSaveDraft()}
 function rmSet(n){if(session[n].length)session[n].pop();if(!session[n].length&&_rest&&_rest.n===n)clearRest();renderRecCards();autoSaveDraft()}
 // 組間休息計時：按「＋ 新增組數」那一刻開始往上數，只顯示在最近一次新增的那張卡片最後一組下面。
@@ -2519,7 +2572,7 @@ function clearRest(){_rest=null;localStorage.removeItem('wt_rest');}
 function loadRest(){try{const r=JSON.parse(localStorage.getItem('wt_rest')||'null');_rest=r&&r.d===workoutDate&&Date.now()-r.t<REST_MAX*1000?r:null;}catch(e){_rest=null}}
 function restTxt(){const s=Math.floor((Date.now()-_rest.t)/1000);return{s,txt:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};}
 function restLine(n){
-  if(!_rest||_rest.n!==n||!session[n]||!session[n].length)return'';
+  if(!wkOpt('rest')||!_rest||_rest.n!==n||!session[n]||!session[n].length)return'';
   const{s,txt}=restTxt();if(s>=REST_MAX)return'';
   return`<div class="rest${s>=REST_OVER?' over':''}" id="rest-line">休息 <b>${txt}</b></div>`;
 }
