@@ -255,10 +255,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .tbtn{width:32px;height:32px;background:var(--coral-l);border:none;border-radius:7px;color:var(--coral);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 .set-actions{display:flex;justify-content:space-between;margin-top:6px}
 .sa-btn:disabled{opacity:.35;cursor:default}
-.gh-row{display:grid;grid-template-columns:18px 1fr 1fr;gap:4px;align-items:center;padding:12px 0 6px;border-top:.5px solid var(--border);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.gh-row .snum{color:rgba(var(--ink-rgb),.25)}
-.gh-v{text-align:center;font-size:15px;color:rgba(var(--ink-rgb),.28);font-variant-numeric:tabular-nums}
-.gh-v small{font-size:11px;margin-left:2px}
+.gh-row{opacity:.38;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gh-row>*{pointer-events:none}
+.gh-row .nval{display:block;line-height:18.5px}
 .gh-hint{text-align:center;font-size:11.5px;color:var(--text3);padding:2px 0 6px;cursor:pointer}
 .set-empty{padding:14px 0 10px;text-align:center;font-size:12px;color:var(--text3);border-top:.5px solid var(--border)}
 .sa-btn{font-size:12px;color:var(--coral);background:none;border:none;cursor:pointer;padding:6px 0}
@@ -2426,8 +2425,9 @@ function renderRecCards(){
     if(!getLastWeight(name))return EMPTY_SETS;
     const f=firstSet(name),a=`onclick="addSet('${name}')"`;
     const cols=u?`<div class="set-col-lbl" style="grid-column:2/-1">${u==='秒'?'秒數':'次數'}</div>`:`<div class="set-col-lbl">重量(${lb?'lb':'kg'})</div><div class="set-col-lbl">次數</div>`;
-    const vals=u?`<span class="gh-v" style="grid-column:2/-1">${f.r}<small>${u==='秒'?'秒':'下'}</small></span>`:`<span class="gh-v">${lb?toLb(f.w):f.w}<small>${lb?'lb':'kg'}</small></span><span class="gh-v">${f.r}<small>下</small></span>`;
-    return`<div class="set-cols"><span></span>${cols}</div><div class="gh-row" ${a}><span class="snum">1</span>${vals}</div><div class="gh-hint" ${a}>點一下開始第 1 組</div>`;
+    const box=v=>`<div class="nctrl"${u?' style="grid-column:2/-1"':''}><span class="nbtn">−</span><span class="nval">${v}</span><span class="nbtn">＋</span></div>`;
+    const vals=u?box(f.r):box(lb?toLb(f.w):f.w)+box(f.r);
+    return`<div class="set-cols"><span></span>${cols}</div><div class="set-row gh-row" ${a}><span class="snum">1</span>${vals}</div><div class="gh-hint" ${a}>點一下開始第 1 組</div>`;
   };
   // 中間的 ↑↓：跟上／下一張互換（畫面上越上面＝越晚做）；只有一張卡片時不顯示
   const AR=d=>`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
