@@ -350,6 +350,12 @@ html[data-theme=dark] #ex-sheet{background:#1C1917;--card:#2A2522;--card-rgb:42,
 .cancel-btn{flex:1;padding:14px;border:.5px solid var(--border);background:var(--card);border-radius:14px;font-size:14px;color:var(--muted);cursor:pointer}
 .fb-sum{font-weight:400;opacity:.75;white-space:pre}
 .finish-btn{flex:2;padding:14px;background:var(--coral);border:none;border-radius:14px;font-size:14px;font-weight:500;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+/* 還沒記任何一組：儲存鈕先低調；記下第一組慢慢亮成橘色，亮起那一下有道光掃過去一次 */
+.finish-btn{position:relative;overflow:hidden;transition:background .5s ease,color .5s ease}
+.finish-btn.idle{background:rgba(var(--ink-rgb),.07);color:var(--text3)}
+.finish-btn.lit::after{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.38),rgba(255,255,255,0));transform:translateX(-130%) skewX(-18deg);animation:fbShine 1s .3s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+@keyframes fbShine{to{transform:translateX(330%) skewX(-18deg)}}
+@media (prefers-reduced-motion:reduce){.finish-btn.lit::after{animation:none;opacity:0}}
 .timer-screen{background:var(--cream);align-items:center;justify-content:center;gap:22px;padding:40px 20px}
 .timer-title{font-size:15px;color:var(--muted)}.timer-big{font-size:72px;font-weight:500;color:var(--text);letter-spacing:-2px}
 .tbar-wrap{width:100%;height:4px;background:var(--border);border-radius:2px}.tbar{height:4px;background:var(--coral);border-radius:2px;transition:width 1s linear}
@@ -1904,7 +1910,7 @@ function updateNoteCount(){
 function saveDraftAndLeave(){closeExSheet();autoSaveDraft();go('s-home');if(Object.keys(session).length)showToast('已暫存草稿');}
 
 let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
-let workoutDate='',curMuscle='',session={};
+let workoutDate='',curMuscle='',session={},_fbQuiet=false;
 let selectedEx=null,prChartInst=null,prFilter='',_openSwipe=null,prMode='pr',volWeekIdx=7,_volWeeks=[],_volData={};
 // 訓練量卡片右上：近 8 週（長條）／長期（折線，跟最大重量折線同做法：只取有練的週，最多 10 點）
 let volRange=localStorage.getItem('wt_vol_range')==='long'?'long':'w8';
@@ -2412,7 +2418,7 @@ function startWorkoutOn(ds){
   document.getElementById('note-panel').classList.remove('open');document.getElementById('note-tog').classList.remove('on');
   const noteEl=document.getElementById('workout-note');
   noteEl.value=note;
-  renderMuscleTabs();renderExLists();renderRecCards();
+  renderMuscleTabs();renderExLists();_fbQuiet=true;renderRecCards();_fbQuiet=false;
   go('s-workout');updateNoteCount();
   const ws=document.getElementById('s-workout');
   ws.classList.remove('slide-in','exs-open');void ws.offsetWidth;ws.classList.add('slide-in');
@@ -2617,7 +2623,10 @@ function renderRecCards(){
   markChips();
   // 儲存按鈕顯示今天的量（只算有記組數的動作）
   {const ex=Object.values(session).filter(a=>a.length),n=ex.reduce((t,a)=>t+a.length,0);
-   document.getElementById('fb-sum').textContent=n?`  ·  ${ex.length} 個動作 ${n} 組`:'';}
+   document.getElementById('fb-sum').textContent=n?`  ·  ${ex.length} 個動作 ${n} 組`:'';
+   const fb=document.querySelector('#s-workout .finish-btn');
+   if(n&&fb.classList.contains('idle')&&!_fbQuiet){fb.classList.remove('lit');void fb.offsetWidth;fb.classList.add('lit');fb.addEventListener('animationend',()=>fb.classList.remove('lit'),{once:true})}
+   fb.classList.toggle('idle',!n);if(_fbQuiet)fb.classList.remove('lit');}
   const order=Object.keys(session),keys=[...order].reverse(),bu=exUnits();
   const EMPTY_SETS='<div class="set-empty">按「＋ 新增組數」新增</div>';
   // 0 組但有上次紀錄：先用半透明顯示第 1 組會預填的數字，點一下就新增
