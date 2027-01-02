@@ -71,6 +71,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-arrow{background:var(--card);border:none;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(var(--sh-rgb),.16);width:32px;height:32px;cursor:pointer;color:var(--muted);font-size:16px;transition:color .15s,background .15s;-webkit-tap-highlight-color:transparent}
 .cal-arrow:disabled{opacity:.35;box-shadow:none;background:none;cursor:default}
 .cal-arrow:active:not(:disabled){color:var(--coral);background:var(--coral-l)}
+.cal-vp{position:relative;overflow:hidden}
+.cal-vp .cal-old,.cal-vp .cal-dows{position:absolute;left:0;right:0;top:0;pointer-events:none}
+.cal-vp .cal-dows{background:var(--card);padding-bottom:0;grid-template-rows:auto!important}
+.cal-grid.sliding .cal-dow{visibility:hidden}
 .cal-grid{padding:0 24px 20px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .cal-dow{text-align:center;font-size:11px;color:rgba(var(--muted-rgb),.65);padding:4px 0}
 .cal-card .cal-month{font-size:17px;font-weight:600;letter-spacing:-.2px}
@@ -881,11 +885,11 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
     </div>
     <div class="cal-card">
       <div class="cal-nav">
-        <button class="cal-arrow" onclick="changeMonth(-1)">‹</button>
+        <button class="cal-arrow" onclick="slideMonth(-1)">‹</button>
         <span class="cal-month" id="cal-month-label"></span>
-        <span class="cal-rg"><button class="cal-arrow cal-plan-btn" id="cal-plan-btn" onclick="openPlan()" aria-label="訓練計劃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button><button class="cal-arrow" onclick="changeMonth(1)">›</button></span>
+        <span class="cal-rg"><button class="cal-arrow cal-plan-btn" id="cal-plan-btn" onclick="openPlan()" aria-label="訓練計劃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button><button class="cal-arrow" onclick="slideMonth(1)">›</button></span>
       </div>
-      <div class="cal-grid" id="cal-grid" onclick="calGapTap(event)"></div>
+      <div class="cal-vp" id="cal-vp"><div class="cal-grid" id="cal-grid" onclick="calGapTap(event)"></div></div>
     </div>
     <div class="week-muscle-card" id="week-muscle-card">
       <div class="week-muscle-header">
@@ -2076,7 +2080,35 @@ function goTab(id,btn){
 }
 window.addEventListener('resize',()=>syncPill(-1));
 
-function changeMonth(d){calMonth+=d;if(calMonth>11){calMonth=0;calYear++}if(calMonth<0){calMonth=11;calYear--}renderCal()}
+function changeMonth(d){calMonth+=d;if(calMonth>11){calMonth=0;calYear++}if(calMonth<0){calMonth=11;calYear--}renderCal();
+}
+// 切月份：舊的整頁被推出去、新的從另一邊推進來（星期列不動）；高度不同時一起平順變化
+let _calSlide=null;
+function slideMonth(d){
+  if(_calSlide)_calSlide();
+  const vp=document.getElementById('cal-vp'),g=document.getElementById('cal-grid');
+  if(!vp||!g.animate||!g.offsetHeight){changeMonth(d);return}
+  const h0=vp.offsetHeight,old=g.cloneNode(true);old.removeAttribute('id');old.removeAttribute('onclick');old.className='cal-grid cal-old sliding';
+  changeMonth(d);
+  const h1=g.offsetHeight,dows=g.cloneNode(false);dows.removeAttribute('id');dows.removeAttribute('onclick');dows.className='cal-grid cal-dows';
+  dows.innerHTML=[...g.querySelectorAll('.cal-dow')].map(x=>x.outerHTML).join('');
+  vp.append(old,dows);g.classList.add('sliding');
+  const o={duration:380,easing:'cubic-bezier(.2,.8,.2,1)'};
+  const a=[old.animate([{transform:'none'},{transform:`translateX(${-d*100}%)`}],o),g.animate([{transform:`translateX(${d*100}%)`},{transform:'none'}],o),vp.animate([{height:h0+'px'},{height:h1+'px'}],o)];
+  const done=()=>{if(_calSlide!==done)return;_calSlide=null;a.forEach(x=>x.cancel());old.remove();dows.remove();g.classList.remove('sliding');};
+  _calSlide=done;a[1].onfinish=done;
+}
+// 在月曆上左右滑動也能切換月份：橫向滑超過 40px 且明顯比直向多才算，滑完那一下不當成點日期
+(function(){
+  const card=document.querySelector('.cal-card');if(!card)return;
+  let x0=null,y0=0,swiped=0;
+  card.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;},{passive:true});
+  card.addEventListener('touchend',e=>{
+    if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){swiped=Date.now();slideMonth(dx<0?1:-1);}
+  },{passive:true});
+  card.addEventListener('click',e=>{if(Date.now()-swiped<400){e.stopPropagation();e.preventDefault();}},true);
+})();
 function fmtDate(d){return`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`}
 
 function loadWeekGoal(){const v=parseInt(localStorage.getItem('wt_week_goal'));return(!isNaN(v)&&v>0)?v:3;}
