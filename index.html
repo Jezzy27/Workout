@@ -233,6 +233,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .excard.ex-hl{animation:exHl 1.9s ease-in-out}
 .excard.ex-new.ex-hl{animation:exIn .45s cubic-bezier(.2,.8,.2,1),exHl 1.9s ease-in-out}
 .echip .edel{width:17px;height:17px;background:#fee;border-radius:50%;color:var(--coral);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;cursor:pointer}
+/* 加動作：頁面上只留一顆按鈕，選動作改從下方抽屜拉出 */
+.wk-add{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 20px 14px;padding:11px;border-radius:12px;border:1px dashed rgba(var(--coral-rgb),.45);background:none;color:var(--coral);font:500 14px inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.wk-add:active{background:rgba(var(--coral-rgb),.06)}
+#ex-sheet-bg{position:absolute;inset:0;background:rgba(44,31,26,.5);opacity:0;pointer-events:none;transition:opacity .3s;z-index:60}
+/* 抽屜固定高度：切肌群不會忽高忽低；動作多就在裡面上下捲，左右滑換肌群 */
+#ex-sheet{position:absolute;left:0;right:0;bottom:0;height:64%;display:flex;flex-direction:column;padding-top:10px;background:var(--cream);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.08);z-index:61;transform:translateY(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+#s-workout.exs-open #ex-sheet{transform:none;visibility:visible;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#s-workout.exs-open #ex-sheet-bg{opacity:1;pointer-events:auto}
+#ex-sheet .modal-grab{margin:0 auto 8px;flex-shrink:0}
+#ex-sheet #muscle-row{flex-shrink:0}
+#ex-lists{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#ex-lists::-webkit-scrollbar{display:none}
+.ex-page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain;padding:4px 0 max(24px,env(safe-area-inset-bottom));scrollbar-width:none}
+.ex-page::-webkit-scrollbar{display:none}
+html[data-theme=dark] #ex-sheet{background:#1C1917;--card:#2A2522;--card-rgb:42,37,34;--cream:#24201D}
 .rec-label{height:.5px;background:rgba(var(--ink-rgb),.1);margin:20px 20px 16px} /* 選動作區和紀錄區之間的細分隔線 */
 .excard{background:var(--card);border-radius:16px;padding:13px 15px;margin:0 20px 10px;border:.5px solid var(--border)}
 /* 卡片外左邊的小灰數字：今天第幾個加入的動作 */
@@ -938,16 +953,20 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
     <textarea class="workout-note-input" id="workout-note" maxlength="500" onpaste="planPaste(event)" placeholder="寫點什麼…" oninput="updateNoteCount()"></textarea>
     <span class="workout-note-count"><span id="note-count">0</span>/500</span>
   </div></div></div>
-  <div class="muscle-row" id="muscle-row"></div>
+  <button type="button" class="wk-add" onclick="openExSheet()">＋ 加動作</button>
   <div class="scroll">
-    <div id="ex-lists"></div>
-    <div class="rec-label" aria-hidden="true"></div>
     <div id="rec-cards"></div>
-    <div id="ex-empty" class="empty-hint">點擊上方動作加入訓練</div>
+    <div id="ex-empty" class="empty-hint">點上面的「＋ 加動作」開始</div>
     <div id="rec-spacer" style="height:20px"></div>
   </div>
   <div class="btm-actions">
     <button class="finish-btn" onclick="finishWorkout()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>儲存紀錄<span class="fb-sum" id="fb-sum"></span></button>
+  </div>
+  <div id="ex-sheet-bg" onclick="closeExSheet()"></div>
+  <div id="ex-sheet" role="dialog" aria-label="加動作">
+    <div class="modal-grab"></div>
+    <div class="muscle-row" id="muscle-row"></div>
+    <div id="ex-lists"></div>
   </div>
 </div>
 
@@ -1876,7 +1895,7 @@ function updateNoteCount(){
   if(el.scrollHeight>36)el.style.height=Math.min(240,el.scrollHeight+2)+'px';
   if(sc)sc.scrollTop=y;
 }
-function saveDraftAndLeave(){autoSaveDraft();go('s-home');if(Object.keys(session).length)showToast('已暫存草稿');}
+function saveDraftAndLeave(){closeExSheet();autoSaveDraft();go('s-home');if(Object.keys(session).length)showToast('已暫存草稿');}
 
 let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
 let workoutDate='',curMuscle='',session={};
@@ -2390,7 +2409,7 @@ function startWorkoutOn(ds){
   renderMuscleTabs();renderExLists();renderRecCards();
   go('s-workout');updateNoteCount();
   const ws=document.getElementById('s-workout');
-  ws.classList.remove('slide-in');void ws.offsetWidth;ws.classList.add('slide-in');
+  ws.classList.remove('slide-in','exs-open');void ws.offsetWidth;ws.classList.add('slide-in');
 }
 
 function renderMuscleTabs(){
@@ -2424,21 +2443,80 @@ function selMuscle(m){
   r.querySelectorAll('.mchip').forEach(c=>c.classList.toggle('on',c.dataset.m===m));
   const on=r.querySelector('.mchip.on');
   if(!on){renderMuscleTabs();renderExLists();return}
-  placeMBar(true);
-  // 選到被切到一半的肌群，就把它輕輕滑進畫面
-  const L=on.offsetLeft-28,Rt=on.offsetLeft+on.offsetWidth+40-r.clientWidth;
-  if(L<r.scrollLeft)r.scrollTo({left:L,behavior:'smooth'});
-  else if(Rt>r.scrollLeft)r.scrollTo({left:Rt,behavior:'smooth'});
-  renderExLists();
+  tabIntoView(r,on);
+  // 點上面的肌群：抽屜翻到那一頁，底線跟著頁面一起滑過去
+  const pg=document.getElementById('ex-lists'),i=Object.keys(loadDB()).indexOf(m);
+  if(i<0||!pg.clientWidth){placeMBar(true);return}
+  _exJump=i;clearTimeout(_exJumpT);_exJumpT=setTimeout(()=>{_exJump=null},900);
+  pg.scrollTo({left:i*pg.clientWidth,behavior:'smooth'});
 }
+// 每個肌群一頁，左右滑切換
 function renderExLists(){
-  const db=loadDB(),cats=db[curMuscle]||{};
-  document.getElementById('ex-lists').innerHTML=Object.entries(cats).map(([cat,exs])=>`
+  const db=loadDB(),pg=document.getElementById('ex-lists');
+  const tops={};pg.querySelectorAll('.ex-page').forEach(x=>tops[x.dataset.m]=x.scrollTop);
+  pg.innerHTML=Object.keys(db).map(m=>`<div class="ex-page" data-m="${htmlEsc(m)}">${Object.entries(db[m]||{}).map(([cat,exs])=>`
     <div class="ex-section">
       <div class="ex-sec-title"><span>${cat}</span></div>
-      <div class="ex-chips">${exs.map(e=>`<div class="echip${session[e]?' in':''}" data-ex="${htmlEsc(e)}"><span onclick="addToSession('${e}')">${e}</span><span class="eplus" onclick="addToSession('${e}')">${session[e]?'✓':'+'}</span></div>`).join('')}<div class="echip eadd" data-c="${htmlEsc(cat)}" onclick="addExercise(curMuscle,this.dataset.c)"><span class="eplus">+</span>新增</div></div>
-    </div>`).join('');
+      <div class="ex-chips">${exs.map(e=>`<div class="echip${session[e]?' in':''}" data-ex="${htmlEsc(e)}" onclick="pickEx(this.dataset.ex)"><span>${e}</span><span class="eplus">${session[e]?'✓':'+'}</span></div>`).join('')}<div class="echip eadd" data-c="${htmlEsc(cat)}" onclick="addExercise(this.closest('.ex-page').dataset.m,this.dataset.c)"><span class="eplus">+</span>新增</div></div>
+    </div>`).join('')}</div>`).join('');
+  pg.querySelectorAll('.ex-page').forEach(x=>{if(tops[x.dataset.m])x.scrollTop=tops[x.dataset.m]});
+  exPagerTo();
 }
+let _exJump=null,_exJumpT=0;
+function exPagerTo(){const pg=document.getElementById('ex-lists'),i=Math.max(0,Object.keys(loadDB()).indexOf(curMuscle));if(pg.clientWidth){pg.scrollLeft=i*pg.clientWidth;exPagerSync()}}
+// 抽屜左右滑：底線照手指位置連續跟著走；過一半就換成那個肌群
+function exPagerSync(){
+  const pg=document.getElementById('ex-lists'),r=document.getElementById('muscle-row'),tabs=[...r.querySelectorAll('.mchip')],b=r.querySelector('.mr-bar');
+  if(!pg.clientWidth||!tabs.length)return;
+  const p=Math.max(0,Math.min(tabs.length-1,pg.scrollLeft/pg.clientWidth)),i=Math.floor(p),f=p-i,a=tabs[i],c=tabs[Math.min(i+1,tabs.length-1)];
+  if(b&&a.offsetWidth){b.classList.remove('anim');b.style.transform=`translateX(${a.offsetLeft+(c.offsetLeft-a.offsetLeft)*f}px)`;b.style.width=(a.offsetWidth+(c.offsetWidth-a.offsetWidth)*f)+'px';b.style.opacity=1}
+  const k=Math.round(p);
+  if(_exJump!==null){if(k!==_exJump)return;_exJump=null}
+  if(tabs[k].dataset.m!==curMuscle){curMuscle=tabs[k].dataset.m;tabs.forEach(t=>t.classList.toggle('on',t===tabs[k]));tabIntoView(r,tabs[k])}
+}
+document.getElementById('ex-lists').addEventListener('scroll',exPagerSync,{passive:true});
+function openExSheet(){
+  const ws=document.getElementById('s-workout');
+  exPagerTo();requestAnimationFrame(()=>{exPagerTo();const r=document.getElementById('muscle-row'),on=r.querySelector('.on');if(on){const L=on.offsetLeft-28,R=on.offsetLeft+on.offsetWidth+40-r.clientWidth;if(L<r.scrollLeft)r.scrollLeft=L;else if(R>r.scrollLeft)r.scrollLeft=R}mrFade();exPagerSync()});
+  ws.classList.add('exs-open');
+}
+function closeExSheet(){document.getElementById('s-workout').classList.remove('exs-open')}
+// 點動作：抽屜收起，卡片加到下面（已經加過就捲到那張卡片）
+function pickEx(n){closeExSheet();addToSession(n)}
+// 往下拉關抽屜：拉桿／肌群列隨時可拉；動作區要先捲到最上面才算拉抽屜；左右滑留給換頁
+(function(){
+  const ws=document.getElementById('s-workout'),sh=document.getElementById('ex-sheet'),bg=document.getElementById('ex-sheet-bg');
+  let x0=0,y0=0,dy=0,mode=null,ok=false,lastY=0,lastT=0,vel=0;
+  sh.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1){mode='no';return}
+    const t=e.target,pgEl=t.closest('.ex-page');
+    ok=!!t.closest('.modal-grab,#muscle-row')||(pgEl?pgEl.scrollTop<=0:true);
+    x0=e.touches[0].clientX;y0=lastY=e.touches[0].clientY;lastT=performance.now();dy=0;vel=0;mode=null;
+  },{passive:true});
+  sh.addEventListener('touchmove',e=>{
+    const x=e.touches[0].clientX,y=e.touches[0].clientY,now=performance.now();
+    if(mode===null){const ax=Math.abs(x-x0),ay=Math.abs(y-y0);if(ax<6&&ay<6)return;mode=(ay>ax&&y>y0&&ok)?'drag':'no'}
+    if(mode!=='drag')return;
+    e.preventDefault();
+    dy=Math.max(0,y-y0);vel=(y-lastY)/Math.max(1,now-lastT);lastY=y;lastT=now;
+    sh.style.transition='none';sh.style.translate=`0 ${dy}px`;
+    bg.style.transition='none';bg.style.opacity=Math.max(0,1-dy/sh.offsetHeight).toFixed(3);
+  },{passive:false});
+  const end=()=>{
+    if(mode!=='drag'){mode=null;return}
+    mode=null;
+    if(dy>sh.offsetHeight*.25||vel>.6){
+      sh.style.transition='translate .22s ease-in';sh.style.translate='0 100%';
+      bg.style.transition='opacity .22s';bg.style.opacity=0;
+      setTimeout(()=>{sh.style.transition='none';ws.classList.remove('exs-open');sh.style.translate='';bg.style.transition=bg.style.opacity='';void sh.offsetWidth;sh.style.transition=''},230);
+    }else{
+      sh.style.transition='translate .25s cubic-bezier(.3,1.2,.5,1)';sh.style.translate='0 0';
+      bg.style.transition='opacity .25s';bg.style.opacity='';
+      setTimeout(()=>{sh.style.transition=bg.style.transition=''},260);
+    }
+  };
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end);
+})();
 // 卡片標題旁「上次 ▾」：點了展開上次（今天以前最近一次）的每一組；沒做過就不顯示
 function lastSets(name){
   const logs=loadLogs().filter(l=>l.date!==workoutDate&&dayOf(l.date)<dayOf(workoutDate)).sort((a,b)=>dayOf(b.date)-dayOf(a.date));
