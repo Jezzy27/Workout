@@ -234,8 +234,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .excard.ex-new.ex-hl{animation:exIn .45s cubic-bezier(.2,.8,.2,1),exHl 1.9s ease-in-out}
 .echip .edel{width:17px;height:17px;background:#fee;border-radius:50%;color:var(--coral);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;cursor:pointer}
 /* 加動作：頁面上只留一顆按鈕，選動作改從下方抽屜拉出 */
-.wk-add{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 20px 14px;padding:11px;border-radius:12px;border:1px dashed rgba(var(--coral-rgb),.45);background:none;color:var(--coral);font:500 14px inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.wk-add{display:flex;align-items:center;justify-content:center;gap:6px;margin:22px 20px 16px;padding:11px;border-radius:12px;border:1px dashed rgba(var(--coral-rgb),.45);background:none;color:var(--coral);font:500 14px inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
 .wk-add:active{background:rgba(var(--coral-rgb),.06)}
+/* 還沒加動作時，按鈕跟月曆上的今天一樣慢慢呼吸發光，加了第一個就停 */
+.wk-add.nudge{animation:wkNudge 2.6s ease-in-out infinite}
+@keyframes wkNudge{0%,100%{background:rgba(var(--coral-rgb),0);border-color:rgba(var(--coral-rgb),.45);box-shadow:0 0 0 0 rgba(var(--coral-rgb),0)}50%{background:rgba(var(--coral-rgb),.08);border-color:rgba(var(--coral-rgb),.7);box-shadow:0 0 0 4px rgba(var(--coral-rgb),.08),0 0 16px 2px rgba(var(--coral-rgb),.25)}}
+@media (prefers-reduced-motion:reduce){.wk-add.nudge{animation:none}}
+/* 還沒加動作時，提示放在整個畫面正中央 */
+#s-workout #ex-empty{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:0;pointer-events:none}
 #ex-sheet-bg{position:absolute;inset:0;background:rgba(44,31,26,.5);opacity:0;pointer-events:none;transition:opacity .3s;z-index:60}
 /* 抽屜固定高度：切肌群不會忽高忽低；動作多就在裡面上下捲，左右滑換肌群 */
 #ex-sheet{position:absolute;left:0;right:0;bottom:0;height:64%;display:flex;flex-direction:column;padding-top:10px;background:var(--cream);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.08);z-index:61;transform:translateY(100%);visibility:hidden;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
@@ -2628,6 +2634,7 @@ function renderRecCards(){
   const mv=n=>{if(order.length<2)return'';const i=order.indexOf(n);
     return`<span class="mv"><button class="mv-btn" onclick="moveCard('${n}',1)" aria-label="往上移"${i===order.length-1?' disabled':''}>${AR('M12 19V5M6 11l6-6 6 6')}</button><button class="mv-btn" onclick="moveCard('${n}',-1)" aria-label="往下移"${i===0?' disabled':''}>${AR('M12 5v14M6 13l6 6 6-6')}</button></span>`;};
   document.getElementById('ex-empty').style.display=keys.length?'none':'block';
+  document.querySelector('#s-workout .wk-add').classList.toggle('nudge',!keys.length);
   document.getElementById('rec-cards').classList.toggle('no-ord',!wkOpt('ord'));
   document.getElementById('rec-cards').innerHTML=keys.map(name=>{
     const sets=session[name],u=bu[name],st=u==='秒'?5:1,lb=isLb(name),lp=wkOpt('last')?lastPanel(name,u):'';
