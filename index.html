@@ -200,6 +200,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 @property --mfr{syntax:'<number>';inherits:false;initial-value:1}
 #muscle-row{--mfl:1;--mfr:1;transition:--mfl .25s,--mfr .25s;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,var(--mfl)) 8px,#000 48px,#000 calc(100% - 56px),rgba(0,0,0,var(--mfr)) calc(100% - 8px));mask-image:linear-gradient(90deg,rgba(0,0,0,var(--mfl)) 8px,#000 48px,#000 calc(100% - 56px),rgba(0,0,0,var(--mfr)) calc(100% - 8px))}
 #muscle-row.fl{--mfl:0}#muscle-row.fr{--mfr:0}
+/* 趨勢頁的肌群：跟訓練頁同一套（文字分頁＋滑動底線＋兩邊淡出），最後的 ✎ 編輯鈕維持原樣 */
+#pr-filters{position:relative;gap:18px;padding-bottom:12px;align-items:center;--mfl:1;--mfr:1;transition:--mfl .25s,--mfr .25s;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,var(--mfl)) 8px,#000 48px,#000 calc(100% - 56px),rgba(0,0,0,var(--mfr)) calc(100% - 8px));mask-image:linear-gradient(90deg,rgba(0,0,0,var(--mfl)) 8px,#000 48px,#000 calc(100% - 56px),rgba(0,0,0,var(--mfr)) calc(100% - 8px))}
+#pr-filters.fl{--mfl:0}#pr-filters.fr{--mfr:0}
+#pr-filters .fchip:not(.fchip-edit){background:none;box-shadow:none;padding:6px 0 7px;border-radius:0;font-size:15px;color:var(--text3)}
+#pr-filters .fchip.on{background:none;box-shadow:none;color:var(--text);font-weight:600}
+#pr-filters .mr-bar{position:absolute;left:0;bottom:12px;height:2.5px;width:0;border-radius:2px;background:var(--coral);pointer-events:none;opacity:0}
+#pr-filters .mr-bar.anim{transition:transform .32s cubic-bezier(.4,0,.2,1),width .32s cubic-bezier(.4,0,.2,1)}
 /* 動作膠囊的 ＋ 改灰：橘色只留給主要操作 */
 #ex-lists .echip:not(.eadd):not(.in) .eplus{color:var(--text3)}
 .mchip{padding:5px 12px;border-radius:20px;border:.5px solid transparent;background:rgba(var(--ink-rgb),0.07);font-size:12px;color:var(--text4);transition:background .2s,color .2s;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
@@ -1599,8 +1606,12 @@ function prVisibleMuscles(db){const{ordered,hidden}=prMuscleOrder(db);return ord
 const TRASH_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>';
 const PENCIL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M14.5 5.5l3 3"/></svg>';
 function renderPRFilters(muscles){
-  document.getElementById('pr-filters').innerHTML=muscles.map(t=>`<div class="fchip ${t===prFilter?'on':''}" onclick="setPRFilter('${t}')">${mName(t)}</div>`).join('')
-    +`<div class="fchip fchip-edit" onclick="editPRMuscles()" aria-label="編輯肌群">${PENCIL_SVG}</div>`;
+  const r=document.getElementById('pr-filters'),ob=r.querySelector('.mr-bar'),prev=ob&&ob.style.opacity==='1'?[ob.style.transform,ob.style.width]:null;
+  r.innerHTML=muscles.map(t=>`<div class="fchip ${t===prFilter?'on':''}" onclick="setPRFilter('${t}')">${mName(t)}</div>`).join('')
+    +`<div class="fchip fchip-edit" onclick="editPRMuscles()" aria-label="編輯肌群">${PENCIL_SVG}</div><i class="mr-bar"></i>`;
+  const b=r.querySelector('.mr-bar');
+  if(prev){b.style.transform=prev[0];b.style.width=prev[1];b.style.opacity=1;} // 從上一個位置滑過去
+  requestAnimationFrame(()=>{placeMBar(!!prev,'pr-filters');mrFade('pr-filters');const on=r.querySelector('.on');if(prev&&on)tabIntoView(r,on);});
 }
 function editPRMuscles(){
   const{ordered,hidden}=prMuscleOrder(loadDB());
@@ -2384,18 +2395,24 @@ function renderMuscleTabs(){
   requestAnimationFrame(()=>{placeMBar(false);mrFade()});
 }
 // 底線移到選中的肌群底下；anim=true 時用滑的過去
-function placeMBar(anim){
-  const r=document.getElementById('muscle-row'),b=r.querySelector('.mr-bar'),on=r.querySelector('.mchip.on');
+function placeMBar(anim,id='muscle-row'){
+  const r=document.getElementById(id),b=r.querySelector('.mr-bar'),on=r.querySelector('.on');
   if(!b||!on||!on.offsetWidth)return;
   b.classList.toggle('anim',anim);
   b.style.transform=`translateX(${on.offsetLeft}px)`;b.style.width=on.offsetWidth+'px';b.style.opacity=1;
 }
-function mrFade(){
-  const r=document.getElementById('muscle-row');
+function mrFade(id='muscle-row'){
+  const r=document.getElementById(typeof id==='string'?id:'muscle-row');
   r.classList.toggle('fl',r.scrollLeft>2);
   r.classList.toggle('fr',r.scrollLeft+r.clientWidth<r.scrollWidth-2);
 }
-document.getElementById('muscle-row').addEventListener('scroll',mrFade,{passive:true});
+// 選到被切一半的分頁，就把它輕輕滑進畫面
+function tabIntoView(r,on){
+  const L=on.offsetLeft-28,Rt=on.offsetLeft+on.offsetWidth+40-r.clientWidth;
+  if(L<r.scrollLeft)r.scrollTo({left:L,behavior:'smooth'});else if(Rt>r.scrollLeft)r.scrollTo({left:Rt,behavior:'smooth'});
+}
+document.getElementById('muscle-row').addEventListener('scroll',()=>mrFade(),{passive:true});
+document.getElementById('pr-filters').addEventListener('scroll',()=>mrFade('pr-filters'),{passive:true});
 function selMuscle(m){
   curMuscle=m;
   const r=document.getElementById('muscle-row');
