@@ -62,6 +62,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;di
 .cal-sub{font-size:13px;color:var(--muted);margin-top:4px}
 .cal-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 24px}
 .cal-month{font-size:16px;font-weight:500;color:var(--text)}
+/* 標題固定正中間：左右兩組各自靠邊，右邊多一顆訓練計劃按鈕也不會把標題擠偏 */
+.cal-nav{display:grid;grid-template-columns:1fr auto 1fr}
+.cal-nav>.cal-arrow{justify-self:start}
+.cal-rg{justify-self:end;display:flex;align-items:center;gap:6px}
+.cal-plan-btn{transition:color .25s}
+.cal-plan-btn.on{color:var(--coral)}
 .cal-arrow{background:var(--card);border:none;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(var(--sh-rgb),.16);width:32px;height:32px;cursor:pointer;color:var(--muted);font-size:16px;transition:color .15s,background .15s;-webkit-tap-highlight-color:transparent}
 .cal-arrow:disabled{opacity:.35;box-shadow:none;background:none;cursor:default}
 .cal-arrow:active:not(:disabled){color:var(--coral);background:var(--coral-l)}
@@ -877,14 +883,11 @@ html[data-theme=dark] .rc-legend .rest::before{background:#5A504B}
       <div class="cal-nav">
         <button class="cal-arrow" onclick="changeMonth(-1)">‹</button>
         <span class="cal-month" id="cal-month-label"></span>
-        <button class="cal-arrow" onclick="changeMonth(1)">›</button>
+        <span class="cal-rg"><button class="cal-arrow cal-plan-btn" id="cal-plan-btn" onclick="openPlan()" aria-label="訓練計劃"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button><button class="cal-arrow" onclick="changeMonth(1)">›</button></span>
       </div>
       <div class="cal-grid" id="cal-grid" onclick="calGapTap(event)"></div>
     </div>
     <div class="week-muscle-card" id="week-muscle-card">
-      <div class="week-muscle-header plan-header">
-        <span class="week-muscle-title" style="display:flex;align-items:center;gap:4px;cursor:pointer" role="button" aria-label="訓練計劃" onclick="openPlan()">訓練計劃<span class="week-muscle-edit">›</span></span>
-      </div>
       <div class="week-muscle-header">
         <span class="week-muscle-title" style="display:flex;align-items:center;gap:4px;cursor:pointer" role="button" aria-label="編輯追蹤肌群" onclick="editMusclePins()">本週目標組數<span class="week-muscle-edit">›</span></span>
         <span class="wm-sum" id="wm-sum"></span>
@@ -2141,6 +2144,7 @@ function renderCal(){
   const now=new Date(),today=fmtDate(now);
   const mn=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
   document.getElementById('cal-month-label').textContent=`${calYear} 年 ${mn[calMonth]}`;
+  updatePlanBtn();
   const first=new Date(calYear,calMonth,1).getDay(),days=new Date(calYear,calMonth+1,0).getDate();
   let html=['日','一','二','三','四','五','六'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
   const prevDays=new Date(calYear,calMonth,0).getDate();
@@ -3955,6 +3959,12 @@ function planRange(){
   const d=loadPlanDates(),a=p(d.from),z=p(d.to);
   return a&&z&&a<=z?{a,z,days:Math.round((z-a)/864e5)+1}:null;
 }
+// 月曆標題旁的訓練計劃按鈕：有計劃（還沒結束的期間，或寫了課表）時變橘
+function updatePlanBtn(){
+  const b=document.getElementById('cal-plan-btn');if(!b)return;
+  const r=planRange(),today=new Date();today.setHours(0,0,0,0);
+  b.classList.toggle('on',r?r.z>=today:!!loadPlan().trim());
+}
 function planDatesChanged(clear){
   const f=document.getElementById('plan-from'),t=document.getElementById('plan-to');
   if(clear)f.value=t.value='';
@@ -4038,7 +4048,7 @@ function openPlan(){
       <label>開始<b id="plan-from-t"></b><input id="plan-from" type="date" aria-label="開始日期" onclick="planPick(this)" onchange="planDatesChanged()"></label>
       <label>結束<b id="plan-to-t"></b><input id="plan-to" type="date" aria-label="結束日期" onclick="planPick(this)" onchange="planDatesChanged()"></label>
     </div>
-    <textarea class="plan-ta" id="plan-ta" placeholder="貼上或寫下你的課表" onfocus="planTyping(true)" onblur="planTyping(false)" onpaste="planPaste(event)" oninput="localStorage.setItem('wt_plan',this.value)" onchange="syncSettings()"></textarea></div>
+    <textarea class="plan-ta" id="plan-ta" placeholder="貼上或寫下你的課表" onfocus="planTyping(true)" onblur="planTyping(false)" onpaste="planPaste(event)" oninput="localStorage.setItem('wt_plan',this.value);updatePlanBtn()" onchange="syncSettings()"></textarea></div>
     <div class="plan-info" id="plan-info"></div>
     <div class="plan-btns">
       <button class="m-ok" style="flex:none;display:flex;align-items:center;justify-content:center" onclick="closeModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>完成</button>
